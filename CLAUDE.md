@@ -1,14 +1,16 @@
 # Golpe Maestro
 
-Juego de cartas web (fan game no oficial, sin monetización) con las reglas de Pokémon TCG Pocket y cartas reales. El jugador es un ladrón que roba a las organizaciones villanas (Team Star, Team Skull, Fundación Æther, Equipo Galaxia, Team Rocket) y construye su mazo con las cartas robadas. Entre duelos hay diálogos cortos y decisiones.
+Juego de cartas web (fan game no oficial, sin monetización) que usa cartas reales del Pokémon TCG clásico jugadas con las reglas de Pokémon TCG Pocket. El jugador es un ladrón que se infiltra en organizaciones villanas y las desvalija. Cada organización es una run independiente, y todas las cartas de esa run (las del jugador y las de los rivales) son de la época del TCG de esa organización: por ejemplo, la run del Team Plasma solo usa cartas de la serie Blanco y Negro. Una historia ligera enlaza las runs, con diálogos cortos antes y después de cada duelo.
+
+El diseño completo está en `docs/diseno.md`.
 
 ## Stack
 
-- Vite + React + TypeScript (modo estricto)
-- Zustand para el estado de la interfaz
-- Vitest para tests
-- Datos de cartas de TCGdex (https://tcgdex.dev), en español, volcados a `data/cartas.json` con un script
-- Despliegue estático en Vercel; sin backend; partida guardada en localStorage con número de versión
+- Vite + React + TypeScript (modo estricto, `noUncheckedIndexedAccess`)
+- Zustand para el estado de la interfaz (a partir de la fase 4)
+- Vitest + jsdom + Testing Library
+- Datos de cartas de TCGdex (https://tcgdex.dev), en español, volcados a `data/` con un script, un archivo por época
+- Despliegue estático en Vercel; sin backend; guardado en localStorage con número de versión
 
 ## Estructura
 
@@ -17,42 +19,68 @@ src/
   engine/   motor de reglas: TypeScript puro, sin React ni DOM
   cards/    registro de efectos de carta, indexado por id de TCGdex
   ai/       IA rival heurística
-  story/    golpes y escenas en JSON
-  ui/       pantallas: guarida, mapa, escena, duelo
-data/       catálogo de cartas generado (no editar a mano)
+  story/    runs y escenas en JSON
+  ui/       pantallas: guarida, selección de run, escena, duelo
+data/       catálogo de cartas por época, generado (no editar a mano)
 scripts/    script de volcado desde TCGdex
 ```
+
+## Épocas por organización
+
+| Run | Organización | Series del TCG permitidas |
+|---|---|---|
+| A | Team Rocket | Original (Base, Jungla, Fósil, Team Rocket) |
+| B | Team Aqua y Team Magma | EX |
+| C | Equipo Galaxia | Diamante y Perla / Platino |
+| D | Team Plasma | Blanco y Negro |
+| E | Team Flare | XY |
+| F | Team Skull y Fundación Æther | Sol y Luna |
+| G | Team Yell y Macrocosmos | Espada y Escudo |
+| Final | Team Rocket | Escarlata y Púrpura |
+
+Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo con un test sobre los mazos.
+
+## Reglas de duelo (base: Pocket)
+
+- Mazo de 20 cartas, máximo 2 copias por nombre, al menos un Pokémon Básico, como mucho 1 carta AS TÁCTICO.
+- Mano inicial de 5 cartas con al menos un Básico. 1 Activo y hasta 3 en Banca.
+- Turno: robar (con el mazo vacío no se roba y no se pierde), la Zona de Energía genera 1 Energía de los tipos del mazo (el que empieza no la recibe en su primer turno), acciones, atacar (termina el turno).
+- Acciones: unir 1 Energía de la Zona, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, 1 Estadio en juego compartido, habilidades, retirada (descartar Energías según el coste).
+- Victoria: 3 puntos o el rival sin Pokémon en juego.
+- Estados: Envenenado, Quemado, Dormido, Paralizado, Confundido.
+- Comprobar cada regla con el juego oficial antes de darla por buena.
+
+## Reglamento de conversión (cartas clásicas → reglas de Pocket)
+
+- Energía básica: no va en el mazo; la genera la Zona de Energía. Los costes de ataque impresos se respetan.
+- Energía especial: carta del mazo que se une desde la mano como efecto. No gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Incolora = 2 Incoloras).
+- Premios → puntos: cada Pokémon da tantos puntos como Premios daba (normal 1; EX, GX, V y ex 2; VMAX 3).
+- «Busca Energía en tu mazo o pila de descartes» → se toma de la Zona de Energía.
+- Banca de 5 → banca de 3.
+- Debilidad ×2 → +20 de daño. Resistencia: se ignora.
+- Si una carta no se puede adaptar con sentido, no entra en el catálogo.
 
 ## Reglas del proyecto
 
 - El motor es puro: `aplicarAccion(estado, accion) => nuevoEstado`. Nada de React, fetch ni Math.random dentro de `src/engine`.
-- Toda aleatoriedad (barajar, monedas) usa un RNG con semilla guardado en el estado, para que las partidas sean reproducibles en los tests.
-- Solo cartas reales de Pokémon TCG Pocket. No inventar cartas ni modificar sus textos o números.
+- Toda aleatoriedad usa el RNG con semilla de `src/engine/rng.ts`, guardado en el estado.
+- Solo cartas reales del TCG clásico. No inventar cartas ni cambiar sus textos o números: la adaptación se hace en el efecto programado, siguiendo el reglamento de conversión.
 - Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (validarlo en un test).
-- Los mazos son de 20 cartas, máximo 2 copias por nombre y al menos un Pokémon Básico.
+- El estado de la run en curso (mazo, botín, reintentos) y el progreso entre runs (reputación, mejoras, trofeos, historia) se guardan por separado.
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
 - Las imágenes de las cartas se cargan desde el CDN de TCGdex; no se guardan en el repositorio.
 - Interfaz y comentarios del código en español.
-- Mostrar en la web un aviso visible: proyecto de fans no oficial, sin relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company.
-
-## Reglas de duelo (Pocket)
-
-- Mano inicial de 5 cartas con al menos un Básico. 1 Activo y hasta 3 en Banca.
-- Turno: robar (con el mazo vacío no se roba y no se pierde), la Zona de Energía genera 1 Energía de los tipos del mazo (el que empieza no la recibe en su primer turno), acciones, atacar (termina el turno).
-- Acciones: unir 1 Energía, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, habilidades, retirada (descartar Energías según el coste).
-- Debilidad +20. Sin Resistencia. Estados: Envenenado, Quemado, Dormido, Paralizado, Confundido.
-- Victoria: 3 puntos (normal 1, ex 2, Mega ex 3) o el rival sin Pokémon en juego.
-- Comprobar cada regla con el juego oficial antes de darla por buena.
+- El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas.
 
 ## Comandos
 
 - `npm run dev`: servidor local
 - `npm test`: tests
-- `npm run build`: build de producción
-- `npm run cartas`: regenera `data/cartas.json` desde TCGdex
+- `npm run build`: comprobación de tipos y build de producción
+- `npm run cartas`: regenera el catálogo de `data/` desde TCGdex
 
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
-- Ejecutar los tests antes de dar algo por terminado.
-- Orden de fases: base del proyecto → catálogo → motor → duelo jugable → golpe 1 → guarida y guardado → resto de golpes.
+- Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época → 3 motor → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

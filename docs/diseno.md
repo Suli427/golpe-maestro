@@ -4,71 +4,79 @@ Dec 6, 2026 · @Marc
 
 ## Concepto
 
-Golpe Maestro es un juego de cartas web, gratuito y sin monetización, con las reglas de Pokémon TCG Pocket y cartas reales. El jugador es un ladrón sin bando que asalta las bases de las organizaciones villanas y se queda con sus cartas.
+Golpe Maestro es un juego de cartas web, gratuito y sin monetización, que usa cartas reales del Pokémon TCG clásico jugadas con las reglas de Pokémon TCG Pocket. El jugador es un ladrón que se infiltra en las organizaciones villanas como topo y las desvalija desde dentro.
 
-**Premisa.** Las organizaciones (Team Rocket, Equipo Galaxia, Team Skull, Fundación Æther, Team Star...) han acumulado Pokémon y tecnología. El protagonista no quiere salvar a nadie: quiere el botín. Cada golpe le da cartas, fama y enemigos. Al final funda su propia organización.
+**Premisa.** Cada organización (Team Rocket, Aqua, Magma, Galaxia, Plasma, Flare, Skull, Yell...) guarda Pokémon y tecnología. El protagonista no quiere salvar a nadie: quiere el botín. Cada infiltración es una run independiente, y una historia ligera las enlaza hasta un golpe final.
 
 **Pilares**
 
-- **Tu mazo es tu botín.** Empiezas con un mazo pobre y lo mejoras exclusivamente con cartas robadas a los rivales.
-- **Duelos cortos y claros.** Reglas de Pocket: 20 cartas, 3 puntos para ganar, partidas de 5-10 minutos.
-- **Trama ligera entre duelos.** Diálogos breves antes y después de cada duelo y textos de transición con alguna decisión.
-- **Cartas reales, nada inventado.** Todas las cartas existen en Pocket; lo único original son el protagonista, los diálogos y la historia.
+- **Una run, una época.** Si te infiltras en el Team Plasma, todas las cartas de esa run, las tuyas y las de los rivales, son de la época Blanco y Negro.
+- **Tu mazo es tu botín.** Empiezas cada run con un mazo flojo de la época y lo mejoras con cartas robadas a los rivales.
+- **Cartas clásicas, reglas de Pocket.** Mazos de 20 cartas, Zona de Energía y 3 puntos para ganar; partidas de 5-10 minutos.
+- **Trama ligera.** Diálogos breves antes y después de cada duelo y textos de transición con alguna decisión.
+- **Nada inventado.** Todas las cartas existen; lo único original son el protagonista, los diálogos y la historia.
 - **Web y gratis.** Se juega en el navegador, sin cuentas, desplegado en Vercel.
 
 ## Historia
 
-La campaña tiene un prólogo, cinco golpes (uno por organización) y un final. Cada golpe sube la dificultad y deja una pista que lleva al siguiente.
+La campaña tiene un prólogo, una run por organización que se juega en el orden que quieras y un golpe final que se desbloquea al completar cuatro runs. Cada run cuenta su propia infiltración, y la trama común es que alguien empieza a fijarse en el ladrón.
 
-**Protagonista.** Un ladrón anónimo con alias elegible (provisional: «La Urraca»). No tiene equipo ni ideales: roba a quien tiene algo que merece la pena.
+**Protagonista.** Un ladrón anónimo con alias elegible (provisional: «La Urraca»). No tiene equipo ni ideales: se une a quien tenga algo que merezca la pena robar.
 
-**Perseguidor.** Handsome (Looker), el agente de la Policía Internacional, aparece al final de cada golpe y estrecha el cerco. Tiene carta propia en Pocket, así que puede ser un rival opcional.
+**Hilo común.** Handsome (Looker), de la Policía Internacional, aparece al final de cada run y estrecha el cerco. A la vez, Giovanni descubre que alguien está desvalijando a sus rivales y quiere reclutarlo, o eliminarlo.
 
-| Golpe | Objetivo | Personajes | Botín y gancho |
+| Run | Organización | Época de las cartas | Personajes |
 | --- | --- | --- | --- |
-| Prólogo | Un almacén de barrio | Un recluta despistado | Primer mazo; tutorial de reglas |
-| 1 | Team Star | Reclutas del Team Star | Cartas de Paldea; un mapa que apunta a Alola |
-| 2 | Team Skull | Guzmán | Cartas de Alola; rumores de un laboratorio |
-| 3 | Fundación Æther | Samina | Cartas de Ultraentes; un contacto en Sinnoh |
-| 4 | Equipo Galaxia | Reclutas, Venus, Helio | Cartas de Sinnoh; descubres que Giovanni te vigila |
-| 5 | Team Rocket | Reclutas, Giovanni | Cartas «del Team Rocket»; final |
-| Final | Tu propia organización | Handsome | Epílogo: fundas tu banda |
+| Prólogo | Un almacén de barrio | Mazo de tutorial | Un recluta despistado |
+| A | Team Rocket | Original (Base, Jungla, Fósil, Team Rocket) | Reclutas, Giovanni |
+| B | Team Aqua y Team Magma | EX | Aquiles, Magno |
+| C | Equipo Galaxia | Diamante y Perla / Platino | Comandantes, Helio |
+| D | Team Plasma | Blanco y Negro | Sabios, N, Ghechis |
+| E | Team Flare | XY | Reclutas, Lysson |
+| F | Team Skull y Fundación Æther | Sol y Luna | Guzmán, Samina |
+| G | Team Yell y Macrocosmos | Espada y Escudo | Reclutas, Rose |
+| Final | Team Rocket | Escarlata y Púrpura (Destined Rivals) | Giovanni, Handsome |
 
-El orden va de la organización más débil a la más poderosa. El Team Rocket cierra la historia porque es la facción con más cartas propias en Pocket.
+La primera versión publicada no necesita todas: con el prólogo y dos o tres runs ya es un juego completo.
 
-**Estructura de un golpe**
+El orden va de la organización más débil a la más fuerte solo como recomendación: cualquier run desbloqueada se puede jugar.
 
-1. **Reconocimiento.** Texto de entrada con una decisión (entrar por los conductos, sobornar o ir de frente).
-2. **Duelo 1 — Recluta.** Mazo sencillo de la facción.
+**Estructura de una run**
+
+1. **Reclutamiento.** Te presentas como recluta. Texto de entrada con una decisión (falsificar credenciales, sobornar o ganarte el puesto en un duelo).
+2. **Duelo 1 — Recluta.** Mazo sencillo de la época.
 3. **Duelo 2 — Comandante.** Mazo más fuerte; la decisión anterior aplica una ventaja o desventaja.
-4. **Duelo 3 — Jefe.** Mazo completo de la facción con su carta estrella.
+4. **Duelo 3 — Jefe.** El líder de la organización con su mazo completo y su carta estrella.
 5. **Huida.** Diálogo de cierre, reparto del botín y aparición de Handsome.
 
 Cada duelo lleva un diálogo corto antes (3-6 líneas) y otro después, distinto según ganes o pierdas.
 
 ## Facciones y mazos
 
-Cinco organizaciones tienen cartas de Partidario propias en Pocket, así que cada golpe puede usar solo cartas reales. El Team Rocket es la facción más completa gracias a la expansión Team Rocket's Ambition (B4a, agosto de 2026).
+Cada run solo admite cartas de las series del TCG clásico de su época, tanto en tu mazo como en los rivales. Como todas las cartas de una run son de la misma época, sus PS y daños están equilibrados entre sí.
 
-| Facción | Cartas de personaje en Pocket | Expansión | Idea de mazo |
-| --- | --- | --- | --- |
-| Team Star | Recluta del Team Star | Paldean Wonders (B2a) | Pokémon de Paldea, mazo agresivo y simple |
-| Team Skull | Guzmán | Celestial Guardians (A3) | Pokémon Siniestro y Veneno de Alola |
-| Fundación Æther | Samina | Extradimensional Crisis (A3a) | Ultraentes |
-| Equipo Galaxia | Helio, Venus, Recluta del Equipo Galaxia | Space-Time Smackdown (A2) | Pokémon de Sinnoh, Dialga y Palkia |
-| Team Rocket | Giovanni, Recluta del Team Rocket, Team Rocket's Boss | Genetic Apex (A1), Shining Revelry (A2b), Team Rocket's Ambition (B4a) | Articuno ex, Zapdos ex y Moltres ex del Team Rocket, Mewtwo, Persian, Arbok |
+| Organización | Series del TCG | Cartas de la organización (ejemplos) |
+| --- | --- | --- |
+| Team Rocket (run A) | Original (1999-2000) | Expansión *Team Rocket*: los Pokémon «Oscuros» |
+| Aqua y Magma | EX | *EX Team Magma vs Team Aqua* |
+| Galaxia | Diamante y Perla / Platino | Partidarios del Equipo Galaxia y Helio de la era Platino |
+| Plasma | Blanco y Negro | *Plasma Storm*, *Plasma Freeze*, *Plasma Blast*; Ghechis |
+| Flare | XY | Lysson; Recluta del Team Flare |
+| Skull y Æther | Sol y Luna | Guzmán; Recluta del Team Skull |
+| Yell y Macrocosmos | Espada y Escudo | Recluta del Team Yell |
+| Team Rocket (final) | Escarlata y Púrpura | *Destined Rivals*: 83 cartas «del Team Rocket» |
 
-Team Rocket's Ambition también trae las cartas de Entrenador Master Plan y Thieving Machine, perfectas como botín final.
+**Mazo inicial de cada run.** 20 cartas comunes de la época: Pokémon Básicos y de Fase 1 y Entrenadores genéricos. Jugable pero claramente más débil que el mazo del jefe.
 
-**Mazo inicial del jugador.** 20 cartas básicas de Genetic Apex (Pokémon comunes y Poké Ball, Investigación de Profesores). Debe ser jugable pero claramente más débil que los mazos de los jefes.
+**Mazos rivales.** Recluta, comandante y jefe usan cartas de la organización y de su época, de menos a más fuertes. El jefe lleva la carta estrella que te llevas al ganar.
 
-**Cómo se eligen las cartas.** La lista exacta de cada mazo se monta al empezar el desarrollo, consultando los datos reales de cada carta en TCGdex. Cada mazo de jefe tiene 20 cartas legales (máximo 2 copias por nombre).
+**Cómo se eligen las cartas.** La lista de cada mazo se monta consultando los datos reales de cada carta en TCGdex, filtrando por la serie de su época. Los ejemplos de la tabla se comprueban ahí antes de usarlos.
 
-Fuentes: [lista de Partidarios de Pocket en Bulbapedia](<https://bulbapedia.bulbagarden.net/wiki/Supporter_(TCG_Pocket)>), [Team Rocket's Ambition en Dexerto](https://www.dexerto.com/pokemon/pokemon-tcg-pocket-team-rockets-ambition-cards-set-3400588/).
+Fuentes: [Partidarios del TCG en Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Category:Supporter_cards), [Destined Rivals en pokemon.com](https://www.pokemon.com/us/pokemon-news/preview-five-team-rockets-cards-from-pokemon-tcg-scarlet-violet-destined-rivals).
 
 ## Reglas del duelo
 
-El duelo replica las reglas de Pokémon TCG Pocket para que las cartas funcionen tal como están escritas. Antes de programar el motor hay que contrastar esta lista con las reglas oficiales del juego.
+El duelo usa las reglas de Pokémon TCG Pocket con cartas del TCG clásico, adaptadas con el reglamento de conversión de más abajo. Antes de programar el motor hay que contrastar cada regla con el juego oficial.
 
 **Preparación**
 
@@ -96,29 +104,57 @@ El duelo replica las reglas de Pokémon TCG Pocket para que las cartas funcionen
 - Estados: Envenenado, Quemado, Dormido, Paralizado y Confundido, resueltos entre turnos.
 - Lanzamientos de moneda con un generador aleatorio con semilla, para poder repetir partidas en los tests.
 
+**Reglamento de conversión (cartas clásicas → reglas de Pocket)**
+
+| Elemento de la carta clásica | Cómo funciona aquí |
+| --- | --- |
+| Energía básica | No va en el mazo; la genera la Zona de Energía. Los costes de ataque impresos se respetan |
+| Energía especial | Carta del mazo que se une desde la mano como efecto: no gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Incolora = 2 Incoloras) |
+| Cartas de Premio | Se convierten en puntos: cada Pokémon da los que daba en Premios (normal 1; EX, GX, V y ex 2; VMAX 3) |
+| «Busca Energía en tu mazo o pila de descartes» | Se toma de la Zona de Energía |
+| Banca de 5 | Banca de 3 |
+| Mazo de 60, 4 copias | Mazo de 20, máximo 2 copias; 1 carta AS TÁCTICO como mucho |
+| Estadio | Se permite: 1 en juego, compartido por ambos jugadores |
+| Debilidad ×2 | +20 de daño, como en Pocket |
+| Resistencia | Se ignora |
+
+Cada carta se revisa con este reglamento al programar su efecto. Si una carta no se puede adaptar con sentido, no entra en el catálogo.
+
 ## Bucle de juego
 
-El ciclo es: elegir golpe → decisión de entrada → tres duelos → botín → ajustar el mazo en la guarida → siguiente golpe. La progresión sale entera de las cartas robadas.
+Cada run es independiente: empiezas con el mazo inicial de la época, robas cartas duelo a duelo y lo pierdes al terminar. Entre runs se conservan la reputación, las mejoras de la guarida, los trofeos y el avance de la historia.
 
-**Decisiones de entrada.** Cada golpe ofrece 2-3 opciones con efecto en los duelos:
+**Dentro de una run**
+
+1. Eliges la organización y recibes el mazo inicial de su época.
+2. Decisión de reclutamiento, con efecto en los duelos.
+3. Tres duelos (recluta, comandante, jefe). Tras cada victoria eliges botín y ajustas el mazo.
+4. Huida: la run termina y se reparte la reputación.
+
+**Decisiones de reclutamiento.** Punto de partida, a equilibrar jugando:
 
 | Opción | Efecto en el duelo |
 | --- | --- |
-| Sigilo (conductos, disfraz) | El rival empieza con 4 cartas en mano en vez de 5 |
+| Credenciales falsas | El rival empieza con 4 cartas en mano en vez de 5 |
 | Soborno | Empiezas con 1 punto, pero el botín es menor |
-| A lo bruto | Sin ventaja, pero el botín es mayor |
+| Ganarte el puesto | Sin ventaja, pero el botín es mayor |
 
-Los valores exactos se equilibran jugando; esta tabla es el punto de partida.
-
-**Objetivos de atraco.** Retos opcionales por duelo, como «gana antes del turno 8» o «noquea a su Pokémon ex». Cumplirlos mejora el botín.
+**Objetivos de atraco.** Retos opcionales por duelo, como «gana antes del turno 8» o «noquea a su Pokémon EX». Cumplirlos mejora el botín y la reputación.
 
 **Botín.** Al ganar eliges 1 carta entre 3 sacadas del mazo rival; cada objetivo cumplido añade una elección. Al vencer al jefe te llevas además su carta estrella.
 
-**Derrota.** Puedes repetir el duelo sin perder lo ya robado en ese golpe. Así se evita la frustración en un juego centrado en la historia.
+**Derrota.** Cada run tiene 2 reintentos. Si se agotan, la run fracasa y solo cobras la reputación de los duelos ganados.
 
-**Guarida.** Pantalla entre golpes con la colección, el editor de mazos y el mapa de golpes desbloqueados.
+**Entre runs**
 
-**Rejugabilidad.** Al terminar la historia se desbloquean los golpes en modo difícil (mazos de jefe mejorados) y un modo libre contra cualquier facción.
+| Qué se conserva | Para qué sirve |
+| --- | --- |
+| Reputación | Moneda para mejorar la guarida |
+| Mejoras de la guarida | Ventajas para todas las runs: elegir botín entre 4 cartas, un reintento más, mazos iniciales alternativos |
+| Trofeos | La carta estrella de cada jefe vencido queda expuesta en la vitrina de la guarida |
+| Historia | Las runs completadas desbloquean diálogos nuevos y, con cuatro, el golpe final |
+
+**Rejugabilidad.** Cada run vuelve a empezar desde cero, así que se puede repetir con otras decisiones y otro botín. Al terminar la historia se desbloquea un modo difícil con mazos de jefe mejorados.
 
 ## Escenas y diálogos
 
@@ -132,24 +168,25 @@ Toda la narrativa vive en archivos de datos, separada del código, para poder es
 - `duelo`: referencia al mazo rival, objetivos de atraco y escenas de victoria o derrota.
 - `botin`: reparto de cartas.
 
-**Ejemplo (golpe 1, Team Star)**
+**Ejemplo (run del Team Plasma)**
 
 ```json
 {
-  "id": "golpe-1-team-star",
+  "id": "run-plasma",
+  "epoca": "blanco-y-negro",
   "escenas": [
-    { "tipo": "narracion", "texto": "La base del Team Star huele a pintura fresca y a exceso de confianza." },
+    { "tipo": "narracion", "texto": "El Team Plasma recluta gente con buenas intenciones. Por suerte, nadie comprueba las tuyas." },
     { "tipo": "decision", "opciones": [
-      { "texto": "Colarse por el garaje", "efecto": "sigilo" },
-      { "texto": "Entrar por la puerta principal", "efecto": "bruto" }
+      { "texto": "Presentar credenciales falsas", "efecto": "credenciales" },
+      { "texto": "Ganarte el puesto en un duelo", "efecto": "ganarte-puesto" }
     ]},
     { "tipo": "dialogo", "lineas": [
-      { "quien": "recluta", "texto": "¡Eh! ¡Esta base es del Team Star!" },
-      { "quien": "urraca", "texto": "Lo era. Ahora es un punto de recogida." }
+      { "quien": "recluta-plasma", "texto": "¿Tú también quieres liberar a los Pokémon?" },
+      { "quien": "urraca", "texto": "Algo así. Liberarlos de sus dueños actuales." }
     ]},
-    { "tipo": "duelo", "mazo": "team-star-recluta",
+    { "tipo": "duelo", "mazo": "plasma-recluta",
       "objetivos": ["ganar-antes-turno-8"],
-      "victoria": "golpe-1-tras-recluta", "derrota": "golpe-1-reintento" }
+      "victoria": "plasma-tras-recluta", "derrota": "plasma-reintento" }
   ]
 }
 ```
@@ -170,12 +207,12 @@ Las cartas se descargan una sola vez al compilar; en el navegador, la interfaz s
 | Estado de la UI | Zustand | Simple; el estado del duelo lo lleva el motor |
 | Motor | TypeScript puro, acciones → nuevo estado | Testeable y reproducible |
 | Tests | Vitest | Mismo ecosistema que Vite |
-| Datos de cartas | [TCGdex](https://tcgdex.dev) en español, volcado a JSON en tiempo de build | Sin depender de la API mientras se juega |
+| Datos de cartas | [TCGdex](https://tcgdex.dev) con cartas del TCG clásico en español, agrupadas por época y volcadas a JSON en tiempo de build | Sin depender de la API mientras se juega |
 | Imágenes | Cargadas desde el CDN de TCGdex | No se alojan en el repositorio |
-| Guardado | localStorage con número de versión | Sin cuentas ni backend |
+| Guardado | localStorage con número de versión | Run en curso y progreso entre runs por separado; sin cuentas ni backend |
 | Despliegue | GitHub + Vercel, vista previa por rama | Gratis para proyectos personales |
 
-**Efectos de carta.** TCGdex da el texto de cada carta, pero no su lógica. Cada carta del catálogo tiene un efecto programado a mano en un registro indexado por su id, con su test. Una carta sin efecto implementado no puede entrar en ningún mazo.
+**Efectos de carta.** TCGdex da el texto de cada carta, pero no su lógica. Cada carta del catálogo tiene un efecto programado a mano, adaptado con el reglamento de conversión, en un registro indexado por su id y con su test. Una carta sin efecto implementado no puede entrar en ningún mazo.
 
 **IA rival.** Heurística por prioridades (atacar si noquea, evolucionar, cargar Energía en el atacante principal, usar el Partidario). Cada jefe ajusta sus pesos para tener personalidad.
 
@@ -184,9 +221,9 @@ src/
   engine/      motor de reglas (sin React)
   cards/       registro de efectos por id de carta
   ai/          IA rival
-  story/       golpes y escenas en JSON
+  story/       runs y escenas en JSON
   ui/          pantallas: guarida, mapa, escena, duelo
-data/          cartas volcadas de TCGdex (generado)
+data/          cartas volcadas de TCGdex, un archivo por época (generado)
 scripts/       script que descarga el catálogo
 ```
 
@@ -196,17 +233,17 @@ Siete fases, cada una jugable o comprobable al terminar. El primer hito es un du
 
 1. **Base del proyecto.** Repositorio, Vite + React + TypeScript, Vitest, `CLAUDE.md` y despliegue en Vercel.
    - Hecho cuando: una página en blanco está publicada en Vercel.
-2. **Catálogo de cartas.** Script que descarga de TCGdex, en español, las cartas de una lista y genera `data/cartas.json`.
-   - Hecho cuando: el JSON tiene las 40 cartas de los dos primeros mazos con texto e imagen.
+2. **Catálogo de cartas.** Script que descarga de TCGdex, en español, las cartas de una lista para una época y genera `data/cartas.json`.
+   - Hecho cuando: el JSON tiene las cartas de la primera run (mazo inicial y recluta) con texto e imagen.
 3. **Motor de reglas.** Preparación, turnos, Energía, ataques, debilidad, retirada, estados y puntos, con tests.
    - Hecho cuando: una partida completa se juega por código y los tests pasan.
 4. **Duelo jugable.** Pantalla de duelo y una IA básica.
    - Hecho cuando: se puede ganar y perder contra la IA en el navegador.
-5. **Golpe 1 completo.** Motor de escenas, diálogos, decisión de entrada, tres duelos del Team Star y botín.
-   - Hecho cuando: el prólogo y el golpe 1 se juegan de principio a fin.
-6. **Guarida y guardado.** Colección, editor de mazos y partida guardada.
+5. **Primera run completa.** Motor de escenas, diálogos, decisión de reclutamiento, tres duelos de la primera organización y botín.
+   - Hecho cuando: el prólogo y la primera run se juegan de principio a fin.
+6. **Guarida y guardado.** Reputación, mejoras, vitrina de trofeos, editor del mazo de la run y partida guardada.
    - Hecho cuando: las cartas robadas se pueden meter en el mazo y la partida sobrevive a recargar la página.
-7. **Resto de golpes.** Un golpe por iteración: mazos, efectos de sus cartas, escenas y pruebas.
+7. **Resto de runs.** Una run por iteración: catálogo de su época, mazos, efectos, escenas y pruebas.
    - Hecho cuando: el final se puede jugar.
 
 **Cómo trabajar con Claude Code**
@@ -222,7 +259,7 @@ El mayor riesgo es legal: las cartas, sus ilustraciones y los nombres son propie
 | Riesgo | Qué hacer |
 | --- | --- |
 | Petición de retirada por propiedad intelectual | Aviso visible de proyecto de fans no oficial; sin logos oficiales; imágenes cargadas desde TCGdex, no alojadas en el repositorio; sin anuncios ni donaciones; tener copia del código para seguir en local |
-| Demasiadas cartas que programar | Catálogo cerrado (unas 100 cartas para toda la historia); una carta sin efecto programado no entra en ningún mazo |
-| Reglas de Pocket mal entendidas | Contrastar cada regla con el juego oficial y cubrirla con un test |
+| Demasiadas cartas que programar | Catálogo cerrado por época (unas 60-80 cartas por run) y publicar con pocas runs; una carta sin efecto programado no entra en ningún mazo |
+| Reglas de Pocket mal entendidas | Contrastar cada regla con el juego oficial y cubrirla con un test; aplicar siempre el reglamento de conversión y descartar las cartas que no encajen |
 | TCGdex cambia o cae | El catálogo se guarda como JSON en el repositorio al compilar; solo las imágenes dependen del servicio |
 | Duelos desequilibrados | Ajustar valores de decisiones y botín jugando, empezando por el golpe 1 |
