@@ -1,0 +1,49 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #f2efe6;
+  background: #16141c;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.pagina {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.inicio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.inicio h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  letter-spacing: 0.02em;
+}
+
+.lema {
+  margin: 0.5rem 0 0;
+  color: #b9b3a5;
+}
+
+.aviso-fans {
+  padding: 1rem 1.5rem;
+  font-size: 0.85rem;
+  color: #b9b3a5;
+  text-align: center;
+  border-top: 1px solid #2e2a38;
+}
