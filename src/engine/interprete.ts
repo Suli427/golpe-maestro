@@ -56,6 +56,7 @@ function eleccion(ctx: ContextoEfecto, clave: string): string[] {
 
 function resolverRef(estado: EstadoDuelo, ctx: ContextoEfecto, ref: RefPokemon): PokemonEnJuego | undefined {
   if (ref === 'activoPropio') return estado.jugadores[ctx.jugador].activo ?? undefined;
+  if (ref === 'activoRival') return estado.jugadores[otro(ctx.jugador)].activo ?? undefined;
   if (ref === 'usuario') return ctx.usuario ? buscarPokemon(estado, ctx.usuario)?.pokemon : undefined;
   if (ref === 'atacante' || ref === 'defensor') {
     const ataque = ctx.ataque;
@@ -122,6 +123,10 @@ function cumpleFiltroCarta(estado: EstadoDuelo, ctx: ContextoEfecto, uid: string
       return carta.categoria === 'Pokémon' && carta.fase === 'Básico';
     case 'entrenador':
       return carta.categoria === 'Entrenador';
+    case 'evolucion':
+      return carta.categoria === 'Pokémon' && carta.fase !== 'Básico';
+    case 'evolucionOscura':
+      return carta.categoria === 'Pokémon' && carta.fase !== 'Básico' && carta.nombre.startsWith('Dark ');
     case 'fase2ConBasicoEnJuego':
       return (
         carta.categoria === 'Pokémon' &&
@@ -171,6 +176,8 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
       if (!pokemon) return [];
       return cartasDeEnergia(estado, pokemon)
         .filter((c) => seleccion.tipo === undefined || c.tipos.includes(seleccion.tipo))
+        // La Energía básica es la de la Zona (sin carta).
+        .filter((c) => !seleccion.soloBasica || c.carta === null)
         .map((c) => ({ id: c.id, equivalencia: c.equivalencia, unidades: c.tipos.length }));
     }
     case 'energiaRetirada': {
@@ -669,6 +676,12 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       ataqueEnCurso(estado).ataque.danoExtra += paso.cantidad;
       break;
     case 'estado': {
+      if (paso.objetivo !== undefined && paso.objetivo !== 'defensor') {
+        // Al propio Pokémon (Frenzied Attack) o desde un Poder o un Entrenador (Pollen Stench, Sleep!).
+        const objetivo = resolverRef(estado, ctx, paso.objetivo);
+        if (objetivo) aplicarEstado(estado, objetivo, paso.estado, paso.danoVeneno);
+        break;
+      }
       const { defensor } = ataqueEnCurso(estado);
       if (defensorProtegido()) break;
       aplicarEstado(estado, defensor, paso.estado, paso.danoVeneno);
@@ -1044,9 +1057,13 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
     }
     case 'moverEnergia': {
       const id = eleccion(ctx, paso.clave)[0];
-      const destino = resolverRef(estado, ctx, { clave: paso.destino });
-      const origen = enJuego(propio).find((p) => cartasDeEnergia(estado, p).some((c) => c.id === id));
+      const destino = resolverRef(estado, ctx, paso.destino);
+      // El origen puede ser propio (Energy Trans) o el defensor (Magnetic Lines).
+      const origen = [...enJuego(propio), ...enJuego(estado.jugadores[otro(ctx.jugador)])].find((p) =>
+        cartasDeEnergia(estado, p).some((c) => c.id === id),
+      );
       if (id === undefined || !destino || !origen) break;
+      if (ctx.ataque && origen.carta === ctx.ataque.defensor && defensorProtegido()) break;
       const carta = cartasDeEnergia(estado, origen).find((c) => c.id === id)!;
       // Se quitan las unidades sin descartarlas y se unen al destino.
       const indice = carta.carta === null ? Number(id.split('/e')[1]) : -1;
@@ -1056,7 +1073,7 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       break;
     }
     case 'unirEnergiaExtra': {
-      const destino = resolverRef(estado, ctx, { clave: paso.clave });
+      const destino = resolverRef(estado, ctx, paso.destino);
       if (!destino) break;
       destino.energias.push({ tipo: paso.energia, carta: null });
       registrar(estado, { tipo: 'energiaExtra', destino: destino.carta, energia: paso.energia });

@@ -10,11 +10,11 @@ export type EstadoEspecial = 'envenenado' | 'quemado' | 'dormido' | 'paralizado'
 export type Lado = 'propio' | 'rival';
 
 /**
- * Pokémon al que se refiere un paso: el atacante, el Pokémon Defensor, el Activo propio
- * el Pokémon que usa un Poder Pokémon (`usuario`) o el Pokémon elegido antes en un paso
- * `elegir` con esa clave.
+ * Pokémon al que se refiere un paso: el atacante, el Pokémon Defensor, el Activo propio o
+ * el rival, el Pokémon que usa un Poder Pokémon (`usuario`) o el Pokémon elegido antes en
+ * un paso `elegir` con esa clave.
  */
-export type RefPokemon = 'atacante' | 'defensor' | 'activoPropio' | 'usuario' | { clave: string };
+export type RefPokemon = 'atacante' | 'defensor' | 'activoPropio' | 'activoRival' | 'usuario' | { clave: string };
 
 export type FiltroPokemon =
   | 'conDano'
@@ -36,6 +36,10 @@ export type FiltroCarta =
   | 'pokemon'
   | 'basico'
   | 'entrenador'
+  /** Carta de evolución: Pokémon que no es Básico (Evolutionary Light). */
+  | 'evolucion'
+  /** Carta de evolución con «Dark» en el nombre (The Boss's Way). */
+  | 'evolucionOscura'
   /** Fase 2 con un Básico propio en juego sobre el que se podría poner (Pokémon Breeder). */
   | 'fase2ConBasicoEnJuego';
 
@@ -49,7 +53,8 @@ export type Seleccion =
   /** Cartas del mazo propio entre las posiciones `desde` y `hasta` (Pokédex). */
   | { de: 'topeMazo'; desde: number; hasta: number }
   /** Cartas de Energía unidas a un Pokémon (la Energía de la Zona cuenta como una carta por unidad). */
-  | { de: 'energia'; en: RefPokemon; tipo?: TipoEnergia }
+  /** Con `soloBasica`, solo la Energía básica (la de la Zona), sin las cartas de Energía especial. */
+  | { de: 'energia'; en: RefPokemon; tipo?: TipoEnergia; soloBasica?: boolean }
   /** Combinaciones mínimas de Energías del Activo propio que pagan su coste de retirada. */
   | { de: 'energiaRetirada' }
   /** Ataques de un Pokémon. */
@@ -69,12 +74,19 @@ export type CalculoDano =
   | { tipo: 'fijo' }
   /** Impreso × número de caras al lanzar `monedas` monedas. */
   | { tipo: 'porCaras'; monedas: number }
-  /** Impreso + 10 por cada Energía de `energia` unida y no usada para pagar el coste, hasta `maximo`. */
-  | { tipo: 'masPorEnergiaExtra'; energia: TipoEnergia; maximo: number }
+  /**
+   * Impreso + `porUnidad` (por defecto 10) por cada Energía de `energia` unida y no usada para
+   * pagar el coste, hasta `maximo` Energías.
+   */
+  | { tipo: 'masPorEnergiaExtra'; energia: TipoEnergia; maximo: number; porUnidad?: number }
   /** Impreso + 10 por cada carta de Energía unida al defensor. */
   | { tipo: 'masPorEnergiaDefensor' }
   /** Impreso + 10 por cada contador de daño del defensor. */
   | { tipo: 'masPorContadoresDefensor' }
+  /** Impreso + 10 por cada contador de daño propio (Rage). */
+  | { tipo: 'masPorContadoresPropios' }
+  /** Impreso + 10 por cada Pokémon de la Banca propia con alguno de esos nombres (Magnetism). */
+  | { tipo: 'masPorNombresEnBanca'; nombres: string[] }
   /** Impreso − 10 por cada contador de daño propio (mínimo 0). */
   | { tipo: 'menosPorContadoresPropios' }
   /** Impreso × número de contadores de daño propios. */
@@ -100,8 +112,11 @@ export type Paso =
   | { tipo: 'anular' }
   /** Suma daño al daño principal. */
   | { tipo: 'sumarDano'; cantidad: number }
-  /** Aplica un estado especial al defensor. `danoVeneno` cambia el daño de Envenenado (por defecto 10). */
-  | { tipo: 'estado'; estado: EstadoEspecial; danoVeneno?: number }
+  /**
+   * Aplica un estado especial a `objetivo` (por defecto, el defensor). `danoVeneno` cambia el daño
+   * de Envenenado (por defecto 10).
+   */
+  | { tipo: 'estado'; estado: EstadoEspecial; danoVeneno?: number; objetivo?: RefPokemon }
   /** El atacante se hace daño a sí mismo (sin Debilidad). */
   | { tipo: 'danoPropio'; cantidad: number }
   /** Daño a cada Pokémon de la Banca indicada (sin Debilidad). */
@@ -135,9 +150,9 @@ export type Paso =
   /** Mueve 1 contador de daño (10) entre los Pokémon elegidos (Damage Swap). */
   | { tipo: 'moverDano'; origen: string; destino: string }
   /** Mueve la carta de Energía elegida al Pokémon elegido (Energy Trans). */
-  | { tipo: 'moverEnergia'; clave: string; destino: string }
-  /** Une al Pokémon elegido 1 Energía de ese tipo que no sale de la Zona (Rain Dance). */
-  | { tipo: 'unirEnergiaExtra'; clave: string; energia: TipoEnergia }
+  | { tipo: 'moverEnergia'; clave: string; destino: RefPokemon }
+  /** Une al Pokémon indicado 1 Energía de ese tipo que no sale de la Zona (Rain Dance, Afternoon Nap). */
+  | { tipo: 'unirEnergiaExtra'; destino: RefPokemon; energia: TipoEnergia }
   /** Hasta el final del turno, todas las Energías del usuario cuentan como ese tipo (Energy Burn). */
   | { tipo: 'energiaComoTipo'; energia: TipoEnergia }
   /** El usuario queda fuera de combate y se une como Energía de 2 unidades del tipo elegido al Pokémon elegido (Buzzap). */
@@ -211,8 +226,8 @@ export interface DefinicionAtaque {
   dano?: CalculoDano;
   /** Coste extra para usar el ataque: descartar Energías del atacante. */
   descartarEnergia?: { cantidad: number | 'todas'; tipo?: TipoEnergia };
-  /** Condición para poder usar el ataque. */
-  requisito?: 'defensorDormido';
+  /** Condición para poder usar el ataque: el defensor Dormido o el rival con Pokémon en Banca. */
+  requisito?: 'defensorDormido' | 'rivalConBanca';
   /** No se puede volver a usar mientras el Pokémon siga en juego (Leek Slap). */
   unaVezEnJuego?: boolean;
   efectos?: Paso[];

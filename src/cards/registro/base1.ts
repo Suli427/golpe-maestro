@@ -4,86 +4,35 @@
 // Entrenadores excluidos: Clefairy Doll (base1-70, con Mysterious Fossil en la fase de Fósil)
 // y Energy Retrieval (base1-81, sin Energía básica en el descarte).
 
-import type { DefinicionAtaque, DefinicionEntrenador, EstadoEspecial, Paso, RegistroCarta, Seleccion } from '../efectos';
-
-// --- Atajos para escribir las entradas ---
-
-const moneda = (cara: Paso[] = [], cruz: Paso[] = []): Paso => ({ tipo: 'moneda', cara, cruz });
-const estado = (e: EstadoEspecial, danoVeneno?: number): Paso =>
-  danoVeneno === undefined ? { tipo: 'estado', estado: e } : { tipo: 'estado', estado: e, danoVeneno };
-const siCara = (...pasos: Paso[]): Paso => moneda(pasos, []);
-const siCruz = (...pasos: Paso[]): Paso => moneda([], pasos);
-const danoPropio = (cantidad: number): Paso => ({ tipo: 'danoPropio', cantidad });
-
-/** "Flip a coin. If heads, the Defending Pokémon is now <estado>." */
-const monedaEstado = (nombre: string, e: EstadoEspecial): DefinicionAtaque => ({ nombre, efectos: [siCara(estado(e))] });
-/** "Flip N coins. This attack does X damage times the number of heads." */
-const porCaras = (nombre: string, monedas = 2): DefinicionAtaque => ({ nombre, dano: { tipo: 'porCaras', monedas } });
-/** "Flip a coin. If tails, <atacante> does N damage to itself." */
-const cruzDanoPropio = (nombre: string, cantidad: number): DefinicionAtaque => ({
-  nombre,
-  efectos: [siCruz(danoPropio(cantidad))],
-});
-/** "Flip a coin. If heads, +10 damage; if tails, <atacante> does 10 damage to itself." */
-const caraMasDiezCruzDiez = (nombre: string): DefinicionAtaque => ({
-  nombre,
-  efectos: [moneda([{ tipo: 'sumarDano', cantidad: 10 }], [danoPropio(10)])],
-});
-/** "Discard 1 <tipo> Energy card attached to <atacante> in order to use this attack." */
-const descartaUna = (nombre: string, tipo: 'Fuego' | 'Psíquico' | 'Agua'): DefinicionAtaque => ({
-  nombre,
-  descartarEnergia: { cantidad: 1, tipo },
-});
-/** "Flip a coin. If heads, prevent all damage done to <atacante> during your opponent's next turn." */
-const monedaProtegeDano = (nombre: string): DefinicionAtaque => ({
-  nombre,
-  efectos: [siCara({ tipo: 'proteger', proteccion: 'dano' })],
-});
-/** "+10 damage for each Water Energy attached but not used to pay for this attack's cost (max. 2)." */
-const aguaExtra = (nombre: string): DefinicionAtaque => ({
-  nombre,
-  dano: { tipo: 'masPorEnergiaExtra', energia: 'Agua', maximo: 2 },
-});
-/** "Discard 1 <tipo> Energy card attached in order to use this attack. Remove all damage counters." */
-const recuperar = (tipo: 'Psíquico' | 'Agua'): DefinicionAtaque => ({
-  nombre: 'Recover',
-  descartarEnergia: { cantidad: 1, tipo },
-  efectos: [{ tipo: 'curarPropio', cantidad: 'todo' }],
-});
-const descartaEnergiaDefensor = (nombre: string): DefinicionAtaque => ({
-  nombre,
-  efectos: [{ tipo: 'descartarEnergiaDefensor', cantidad: 1 }],
-});
-/** Whirlwind: el rival elige un Pokémon de su Banca y lo cambia por el Defensor (después del daño). */
-const remolino: DefinicionAtaque = {
-  nombre: 'Whirlwind',
-  efectos: [{ tipo: 'cambiarActivoRival', eligeRival: true }],
-};
-
-// --- Atajos para los Entrenadores ---
-
-/** Elegir exactamente una opción. */
-const elegirUno = (clave: string, seleccion: Seleccion, motivo: string): Paso => ({
-  tipo: 'elegir',
-  clave,
-  seleccion,
-  minimo: 1,
-  maximo: 1,
-  motivo,
-});
-const hay = (seleccion: Seleccion) => ({ tipo: 'hayOpciones' as const, seleccion });
-const partidario = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisitos']): DefinicionEntrenador =>
-  requisitos ? { cuentaComoPartidario: true, requisitos, efectos } : { cuentaComoPartidario: true, efectos };
-const objeto = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisitos']): DefinicionEntrenador =>
-  requisitos ? { cuentaComoPartidario: false, requisitos, efectos } : { cuentaComoPartidario: false, efectos };
-
-const PUEDE_CEDER_DANO: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'puedeCederDano' };
-const CON_PLANTA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: { conEnergiaTipo: 'Planta' } };
-const POKEMON_AGUA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: { deTipo: 'Agua' } };
-const BANCA_RIVAL: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'banca' };
-const BANCA_PROPIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'banca' };
-const RIVAL_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'todos', filtro: 'conEnergia' };
-const PROPIO_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conEnergia' };
+import type { RegistroCarta } from '../efectos';
+import {
+  moneda,
+  estado,
+  siCara,
+  siCruz,
+  danoPropio,
+  monedaEstado,
+  porCaras,
+  cruzDanoPropio,
+  caraMasDiezCruzDiez,
+  descartaUna,
+  monedaProtegeDano,
+  aguaExtra,
+  recuperar,
+  descartaEnergiaDefensor,
+  remolino,
+  elegirUno,
+  hay,
+  partidario,
+  objeto,
+  PUEDE_CEDER_DANO,
+  CON_PLANTA,
+  POKEMON_AGUA,
+  BANCA_RIVAL,
+  BANCA_PROPIA,
+  RIVAL_CON_ENERGIA,
+  PROPIO_CON_ENERGIA,
+} from './atajos';
 
 export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   // Alakazam
@@ -119,7 +68,7 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
         requisitos: [hay(POKEMON_AGUA)],
         efectos: [
           elegirUno('destino', POKEMON_AGUA, 'Pokémon de Agua al que unir la Energía'),
-          { tipo: 'unirEnergiaExtra', clave: 'destino', energia: 'Agua' },
+          { tipo: 'unirEnergiaExtra', destino: { clave: 'destino' }, energia: 'Agua' },
         ],
       },
     },
@@ -207,7 +156,7 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
           elegirUno('origen', CON_PLANTA, 'Pokémon del que mover 1 Energía Planta'),
           elegirUno('energia', { de: 'energia', en: { clave: 'origen' }, tipo: 'Planta' }, 'Energía Planta que mover'),
           elegirUno('destino', { de: 'pokemon', lado: 'propio', zona: 'todos', excluir: { clave: 'origen' } }, 'Pokémon que recibe la Energía'),
-          { tipo: 'moverEnergia', clave: 'energia', destino: 'destino' },
+          { tipo: 'moverEnergia', clave: 'energia', destino: { clave: 'destino' } },
         ],
       },
     },

@@ -68,6 +68,9 @@ export function comprobarAtaque(
       return { error: new AccionInvalida(`${ataque.nombre} solo se puede usar si el Pokémon Defensor está Dormido.`) };
     }
   }
+  if (definicion.requisito === 'rivalConBanca' && estado.jugadores[otro(jugador)].banca.length === 0) {
+    return { error: new AccionInvalida(`${ataque.nombre} solo se puede usar si el rival tiene Pokémon en la Banca.`) };
+  }
   return { definicion };
 }
 
@@ -158,11 +161,17 @@ function danoPrincipal(
       return impreso * caras;
     }
     case 'masPorEnergiaExtra':
-      return impreso + 10 * Math.min(calculo.maximo, energiaExtra(tiposUnidos(estado, atacante), ataque.coste, calculo.energia));
+      return impreso + (calculo.porUnidad ?? 10) * Math.min(calculo.maximo, energiaExtra(tiposUnidos(estado, atacante), ataque.coste, calculo.energia));
     case 'masPorEnergiaDefensor':
       return impreso + 10 * cartasDeEnergia(estado, defensor).length;
     case 'masPorContadoresDefensor':
       return impreso + defensor.dano;
+    case 'masPorContadoresPropios':
+      return impreso + atacante.dano;
+    case 'masPorNombresEnBanca': {
+      const nombres = calculo.nombres;
+      return impreso + 10 * estado.jugadores[jugador].banca.filter((p) => nombres.includes(cartaDe(estado, p.carta).nombre)).length;
+    }
     case 'menosPorContadoresPropios':
       return Math.max(0, impreso - atacante.dano);
     case 'porContadoresPropios':

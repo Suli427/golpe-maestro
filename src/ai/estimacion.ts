@@ -119,13 +119,24 @@ export function danoEsperado(
       base = impreso * calculo.monedas * 0.5;
       break;
     case 'masPorEnergiaExtra':
-      base = impreso + 10 * Math.min(calculo.maximo, energiaExtra(tiposDe(atacante, turno), ataque.coste, calculo.energia));
+      base = impreso + (calculo.porUnidad ?? 10) * Math.min(calculo.maximo, energiaExtra(tiposDe(atacante, turno), ataque.coste, calculo.energia));
       break;
     case 'masPorEnergiaDefensor':
       base = impreso + 10 * (defensor?.energias.length ?? 0);
       break;
     case 'masPorContadoresDefensor':
       base = impreso + (defensor?.dano ?? 0);
+      break;
+    case 'masPorContadoresPropios':
+      base = impreso + atacante.dano;
+      break;
+    case 'masPorNombresEnBanca':
+      {
+        // Banca del dueño del atacante.
+        const dueno = vista.jugadores.find((j) => j.activo?.carta === atacante.carta || j.banca.some((p) => p.carta === atacante.carta));
+        const nombres = calculo.nombres;
+        base = impreso + 10 * (dueno?.banca ?? []).filter((p) => nombres.includes(cartaPokemon(vista, p.carta)?.nombre ?? '')).length;
+      }
       break;
     case 'menosPorContadoresPropios':
       base = Math.max(0, impreso - atacante.dano);

@@ -96,4 +96,33 @@ describe('Registro de efectos', () => {
       expect(typeof REGISTRO[c.id]?.entrenador?.cuentaComoPartidario, c.nombre).toBe('boolean');
     }
   });
+  it('base5: son jugables los Pokémon cuyos ataques y Poderes salen con los bloques actuales', () => {
+    const pokemonBase5 = catalogo.cartas.filter((c) => c.serie === 'base5' && c.categoria === 'Pokémon');
+    const jugables = [...new Set(pokemonBase5.filter((c) => cartaJugable(c)).map((c) => c.nombre))].sort();
+    expect(jugables).toEqual(
+      [
+        'Dark Blastoise', 'Dark Charmeleon', 'Dark Dragonair', 'Dark Flareon', 'Dark Gloom', 'Dark Golduck',
+        'Dark Jolteon', 'Dark Persian', 'Dark Raichu', 'Dark Raticate', 'Dark Vaporeon',
+        'Charmander', 'Dratini', 'Drowzee', 'Eevee', 'Ekans', 'Grimer', 'Koffing', 'Machop', 'Magnemite', 'Mankey',
+        'Oddish', 'Ponyta', 'Porygon', 'Psyduck', 'Slowpoke', 'Squirtle', 'Voltorb', 'Zubat',
+      ].sort(),
+    );
+    // Rattata (Trickery cambia un Premio) queda excluido: Dark Raticate evoluciona del de base1.
+    expect(cartaJugable(porId.get('base5-66')!)).toBe(false);
+    // Las cartas holo y no holo comparten entrada.
+    expect(REGISTRO['base5-3']).toBe(REGISTRO['base5-20']);
+  });
+
+  it('base5: Entrenadores registrados y excluidos, con cuentaComoPartidario según la ilustración', () => {
+    const entrenadores = catalogo.cartas.filter((c) => c.serie === 'base5' && c.categoria === 'Entrenador');
+    const jugables = entrenadores.filter((c) => cartaJugable(c));
+    expect(jugables.map((c) => [c.nombre, REGISTRO[c.id]?.entrenador?.cuentaComoPartidario])).toEqual([
+      ["The Boss's Way", true],
+      ["Imposter Oak's Revenge", true],
+      ['Nightly Garbage Run', false],
+      ['Sleep!', false],
+    ]);
+    // Excluidas: Here Comes Team Rocket! (no hay Premios) y Challenge!.
+    for (const id of ['base5-15', 'base5-71', 'base5-74']) expect(REGISTRO[id], id).toBeUndefined();
+  });
 });
