@@ -3,7 +3,7 @@
 import type { TipoEnergia } from '../../cards/catalogo';
 import type { EstadoEspecial } from '../../cards/efectos';
 import type { EventoVisible, IdJugador, Resultado } from '../../engine';
-import { textoDe } from '../catalogo';
+import { cartaDeCatalogo, textoDe } from '../catalogo';
 
 export const HUMANO: IdJugador = 0;
 export const IA: IdJugador = 1;
@@ -32,14 +32,34 @@ const NOMBRE_PROTECCION = {
   danoHasta30: 'evitará el daño de 30 o menos',
 } as const;
 
-/** Nombre visible de una instancia de carta, si se conoce. */
-export type Nombres = (uid: string | null | undefined) => string;
+/**
+ * Nombre visible de una instancia de carta, si se conoce, y de sus ataques y Poderes
+ * (el motor los nombra en inglés, tal como están impresos).
+ */
+export type Nombres = ((uid: string | null | undefined) => string) & {
+  ataque(uid: string, ingles: string): string;
+  poder(uid: string, ingles: string): string;
+};
 
 export function crearNombres(conocidas: Readonly<Record<string, string>>): Nombres {
-  return (uid) => {
-    const id = uid ? conocidas[uid] : undefined;
-    return id ? textoDe(id).nombre : 'una carta';
+  const traducir = (uid: string, ingles: string, de: 'ataques' | 'poderes') => {
+    const id = conocidas[uid];
+    if (!id) return ingles;
+    const carta = cartaDeCatalogo(id);
+    if (carta.categoria !== 'Pokémon') return ingles;
+    const i = carta[de].findIndex((a) => a.nombre === ingles);
+    return textoDe(id)[de][i]?.nombre ?? ingles;
   };
+  return Object.assign(
+    (uid: string | null | undefined) => {
+      const id = uid ? conocidas[uid] : undefined;
+      return id ? textoDe(id).nombre : 'una carta';
+    },
+    {
+      ataque: (uid: string, ingles: string) => traducir(uid, ingles, 'ataques'),
+      poder: (uid: string, ingles: string) => traducir(uid, ingles, 'poderes'),
+    },
+  );
 }
 
 /** Elige la forma en segunda persona (tú) o en tercera (el rival). */
@@ -103,13 +123,13 @@ export function describirEvento(evento: EventoVisible, n: Nombres): string | nul
     case 'moneda':
       return `Moneda (${evento.motivo}): ${evento.cara ? 'cara' : 'cruz'}`;
     case 'ataque':
-      return `${n(evento.atacante)} usa ${evento.ataque}`;
+      return `${n(evento.atacante)} usa ${n.ataque(evento.atacante, evento.ataque)}`;
     case 'ataqueFallido':
-      return `${n(evento.atacante)} falla ${evento.ataque}${evento.motivo === 'confundido' ? ' por la confusión' : ''}`;
+      return `${n(evento.atacante)} falla ${n.ataque(evento.atacante, evento.ataque)}${evento.motivo === 'confundido' ? ' por la confusión' : ''}`;
     case 'ataqueAnulado':
-      return `${evento.ataque} no hace nada`;
+      return `${n.ataque(evento.atacante, evento.ataque)} no hace nada`;
     case 'ataqueBloqueado':
-      return `${n(evento.carta)} no podrá usar ${evento.ataque}`;
+      return `${n(evento.carta)} no podrá usar ${n.ataque(evento.carta, evento.ataque)}`;
     case 'dano': {
       const origen = { ataque: '', propio: ' (a sí mismo)', banca: ' (Banca)', veneno: ' por el veneno', quemadura: ' por la quemadura', poder: ' (Poder)' }[
         evento.origen
@@ -117,7 +137,7 @@ export function describirEvento(evento: EventoVisible, n: Nombres): string | nul
       return `${n(evento.carta)} recibe ${evento.dano} de daño${evento.debilidad ? ' (Debilidad)' : ''}${origen}`;
     }
     case 'poder':
-      return `${segun(evento.jugador, 'Usas', 'El rival usa')} ${evento.poder}`;
+      return `${segun(evento.jugador, 'Usas', 'El rival usa')} ${n.poder(evento.pokemon, evento.poder)}`;
     case 'contadorMovido':
       return `Un contador de daño pasa de ${n(evento.de)} a ${n(evento.a)}`;
     case 'energiaMovida':

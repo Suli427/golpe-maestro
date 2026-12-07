@@ -7,10 +7,20 @@
     "texto": null
   },
   "base1-2": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Blastoise",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [
+      {
+        "nombre": "Danza Lluvia",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes unir 1 Energía Agua a 1 de tus Pokémon de tipo Agua. Esta Energía no sale de tu Zona de Energía. Solo puedes usar Danza Lluvia una vez por turno, aunque tengas varios Blastoise en juego. Este Poder no funciona si Blastoise está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Hidrobomba",
+        "texto": "Hace 40 de daño más 10 por cada Energía Agua unida a Blastoise que no se haya usado para pagar el coste de este ataque. No cuentan las Energías Agua extra a partir de la segunda."
+      }
+    ],
     "texto": null
   },
   "base1-3": {
@@ -42,17 +52,36 @@
     "texto": null
   },
   "base1-7": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Hitmonchan",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Directo",
+        "texto": null
+      },
+      {
+        "nombre": "Puñetazo Especial",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-8": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Machamp",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [
+      {
+        "nombre": "Contraataque",
+        "texto": "Cada vez que un ataque de tu rival haga daño a Machamp (aunque Machamp quede Fuera de Combate), este Poder hace 10 de daño al Pokémon atacante. (No se aplica la Debilidad.) Este Poder no funciona si Machamp está Dormido, Confundido o Paralizado cuando tu rival ataca."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Movimiento Sísmico",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-9": {
@@ -126,10 +155,19 @@
     "texto": null
   },
   "base1-19": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Dugtrio",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Cuchillada",
+        "texto": null
+      },
+      {
+        "nombre": "Terremoto",
+        "texto": "Hace 10 de daño a cada uno de tus Pokémon en Banca. (No se aplica la Debilidad a los Pokémon en Banca.)"
+      }
+    ],
     "texto": null
   },
   "base1-20": {
@@ -168,10 +206,19 @@
     "texto": null
   },
   "base1-25": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Dewgong",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Aurora",
+        "texto": null
+      },
+      {
+        "nombre": "Rayo Hielo",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "base1-26": {
@@ -231,10 +278,19 @@
     "texto": null
   },
   "base1-34": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Machoke",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Golpe Kárate",
+        "texto": "Hace 50 de daño menos 10 por cada contador de daño que tenga Machoke."
+      },
+      {
+        "nombre": "Sumisión",
+        "texto": "Machoke se hace 20 de daño a sí mismo."
+      }
+    ],
     "texto": null
   },
   "base1-35": {
@@ -280,17 +336,31 @@
     "texto": null
   },
   "base1-41": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Seel",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Golpe Cabeza",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-42": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Wartortle",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Refugio",
+        "texto": "Lanza una moneda. Si sale cara, evita todo el daño que le hagan a Wartortle durante el próximo turno de tu rival. (Los demás efectos de los ataques se siguen aplicando.)"
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-43": {
@@ -322,10 +392,19 @@
     "texto": null
   },
   "base1-47": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Diglett",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Excavar",
+        "texto": null
+      },
+      {
+        "nombre": "Bofetón Lodo",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-48": {
@@ -357,10 +436,15 @@
     "texto": null
   },
   "base1-52": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Machop",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Patada Baja",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-53": {
@@ -434,24 +518,47 @@
     "texto": null
   },
   "base1-63": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Squirtle",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Burbuja",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      },
+      {
+        "nombre": "Refugio",
+        "texto": "Lanza una moneda. Si sale cara, evita todo el daño que le hagan a Squirtle durante el próximo turno de tu rival. (Los demás efectos de los ataques se siguen aplicando.)"
+      }
+    ],
     "texto": null
   },
   "base1-64": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Starmie",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Recuperación",
+        "texto": "Descarta 1 Energía Agua unida a Starmie para poder usar este ataque. Quita todos los contadores de daño de Starmie."
+      },
+      {
+        "nombre": "Congelación Estelar",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "base1-65": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Staryu",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Bofetón",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-66": {
@@ -553,11 +660,11 @@
     "texto": null
   },
   "base1-80": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Defensor",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Une Defensor a 1 de tus Pokémon. Al final del próximo turno de tu rival, descarta Defensor. El daño que los ataques hagan a ese Pokémon se reduce en 20 (después de aplicar la Debilidad)."
   },
   "base1-81": {
     "origen": "pendiente",
@@ -581,11 +688,11 @@
     "texto": null
   },
   "base1-84": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "PlusPower",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Une PlusPower a tu Pokémon Activo. Al final de tu turno, descarta PlusPower. Si el ataque de ese Pokémon hace daño al Pokémon Defensor (después de aplicar la Debilidad), el ataque hace 10 de daño más al Pokémon Defensor."
   },
   "base1-85": {
     "origen": "pendiente",
@@ -609,11 +716,11 @@
     "texto": null
   },
   "base1-88": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Profesor Oak",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Descarta tu mano y roba 4 cartas. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
   },
   "base1-89": {
     "origen": "pendiente",
@@ -623,18 +730,18 @@
     "texto": null
   },
   "base1-90": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Superpoción",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Descarta 1 Energía unida a 1 de tus Pokémon para quitar hasta 4 contadores de daño de ese Pokémon."
   },
   "base1-91": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Bill",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Roba 2 cartas. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
   },
   "base1-92": {
     "origen": "pendiente",
@@ -644,32 +751,32 @@
     "texto": null
   },
   "base1-93": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Ráfaga de Viento",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Elige 1 de los Pokémon en Banca de tu rival y cámbialo por su Pokémon Activo. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
   },
   "base1-94": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Poción",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Quita hasta 2 contadores de daño de 1 de tus Pokémon."
   },
   "base1-95": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Cambio",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Cambia 1 de tus Pokémon en Banca por tu Pokémon Activo."
   },
   "base1-96": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Energía Doble Incolora",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Proporciona 2 Energías Incoloras. Se une a 1 de tus Pokémon desde la mano, sin gastar la Energía de tu Zona; solo puedes unir 1 Energía especial por turno. No es una Energía básica y cuenta como una sola carta de Energía."
   },
   "base1-97": {
     "origen": "pendiente",

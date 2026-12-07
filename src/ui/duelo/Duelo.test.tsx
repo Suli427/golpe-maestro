@@ -37,8 +37,8 @@ describe('Pantalla de duelo', () => {
     expect(screen.getByRole('button', { name: /^Dragonair, 80 de 80 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Hitmonchan, 70 de 70 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Zona de Energía: ahora Lucha, siguiente Lucha/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^Atacar con Jab/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^Atacar con Special Punch/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Atacar con Directo/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Atacar con Puñetazo Especial/ })).toBeDisabled();
     const mano = screen.getByLabelText('Tu mano');
     expect(within(mano).getAllByRole('button')).toHaveLength(2);
     expect(screen.getByText('Partidario disponible', { exact: false })).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('Pantalla de duelo', () => {
 
   it('un ataque desde su botón cambia el estado', () => {
     montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: NEUTRO });
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Jab/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
     expect(useDuelo.getState().estado.jugadores[1].activo?.dano).toBe(20);
     expect(screen.getByRole('button', { name: /^Dragonair, 60 de 80 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Último evento/ })).toHaveTextContent(/Turno 4|Dragonair recibe 20/);
@@ -110,17 +110,23 @@ describe('Pantalla de duelo', () => {
   });
 
   it('el detalle de carta marca el texto en inglés y el historial se abre desde la franja', () => {
-    montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] }, mano: ['base1-91'] }, { activo: NEUTRO });
-    fireEvent.keyDown(screen.getByRole('button', { name: /^Bill/ }), { key: 'i' });
-    const detalle = screen.getByRole('dialog', { name: 'Bill' });
+    montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] }, mano: ['base1-91', 'base1-71'] }, { activo: NEUTRO });
+    // Computer Search sigue sin traducir: se marca. Bill ya está en español.
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Computer Search/ }), { key: 'i' });
+    const detalle = screen.getByRole('dialog', { name: 'Computer Search' });
     expect(within(detalle).getByText(/Texto en inglés/)).toBeInTheDocument();
     fireEvent.click(within(detalle).getByRole('button', { name: 'Cerrar' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Bill/ }), { key: 'i' });
+    const bill = screen.getByRole('dialog', { name: 'Bill' });
+    expect(within(bill).queryByText(/Texto en inglés/)).not.toBeInTheDocument();
+    expect(within(bill).getByText(/Roba 2 cartas/)).toBeInTheDocument();
+    fireEvent.click(within(bill).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Jab/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
     fireEvent.click(screen.getByRole('button', { name: /Abrir el historial/ }));
     const historial = screen.getByRole('dialog', { name: 'Historial de la partida' });
-    expect(within(historial).getByText('Hitmonchan usa Jab')).toBeInTheDocument();
+    expect(within(historial).getByText('Hitmonchan usa Directo')).toBeInTheDocument();
     expect(within(historial).getByText('Dragonair recibe 20 de daño')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -129,7 +135,7 @@ describe('Pantalla de duelo', () => {
   it('al terminar la partida muestra el resultado y permite jugar otra vez', () => {
     // Jab con Debilidad deja KO al último Pokémon del rival.
     montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: ID.rattata });
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Jab/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
     const fin = screen.getByRole('dialog', { name: 'Victoria' });
     fireEvent.click(within(fin).getByRole('button', { name: 'Jugar otra vez' }));
     expect(useDuelo.getState().estado.fase).toBe('preparacion');
