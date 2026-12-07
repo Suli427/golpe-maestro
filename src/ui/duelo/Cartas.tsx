@@ -1,0 +1,225 @@
+// Piezas visuales de las cartas: imagen con hueco de respaldo, Pokémon en juego y cartas de la mano.
+
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import type { CartaPokemon, TipoEnergia } from '../../cards/catalogo';
+import type { EnergiaUnida, PokemonEnJuego } from '../../engine';
+import { cartaDeCatalogo, textoDe } from '../catalogo';
+import { COLOR_TIPO, NOMBRE_ESTADO } from './textos';
+
+const DOBLE_TOQUE_MS = 280;
+const PULSACION_LARGA_MS = 500;
+
+/**
+ * Toque, doble toque y pulsación larga sobre un botón. El toque simple espera un poco por si
+ * llega el segundo; con el teclado (Intro o Espacio) actúa en el acto, y la tecla «i» abre el detalle.
+ */
+export function usePulsacion(alTocar: (() => void) | undefined, alDetalle: () => void) {
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const larga = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abiertoPorLarga = useRef(false);
+
+  const limpiar = () => {
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = null;
+  };
+  const cancelarLarga = () => {
+    if (larga.current) clearTimeout(larga.current);
+    larga.current = null;
+  };
+
+  return {
+    onClick(e: MouseEvent) {
+      if (abiertoPorLarga.current) {
+        abiertoPorLarga.current = false;
+        return;
+      }
+      // detail === 0: clic de teclado o sintético: sin esperar el doble toque.
+      if (e.detail === 0) {
+        alTocar?.();
+        return;
+      }
+      if (temporizador.current) {
+        limpiar();
+        alDetalle();
+        return;
+      }
+      if (!alTocar) {
+        temporizador.current = setTimeout(limpiar, DOBLE_TOQUE_MS);
+        return;
+      }
+      temporizador.current = setTimeout(() => {
+        temporizador.current = null;
+        alTocar();
+      }, DOBLE_TOQUE_MS);
+    },
+    onPointerDown() {
+      cancelarLarga();
+      larga.current = setTimeout(() => {
+        larga.current = null;
+        abiertoPorLarga.current = true;
+        limpiar();
+        alDetalle();
+      }, PULSACION_LARGA_MS);
+    },
+    onPointerUp: cancelarLarga,
+    onPointerLeave: cancelarLarga,
+    onPointerCancel: cancelarLarga,
+    onContextMenu(e: MouseEvent) {
+      e.preventDefault();
+    },
+    onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'i' || e.key === 'I') {
+        e.preventDefault();
+        alDetalle();
+      }
+    },
+  };
+}
+
+/** Imagen de la carta; si no carga, un hueco con su nombre. */
+export function ImagenCarta({ id, grande = false, clase }: { id: string; grande?: boolean; clase?: string }) {
+  const [fallo, setFallo] = useState(false);
+  const carta = cartaDeCatalogo(id);
+  const nombre = textoDe(id).nombre;
+  if (fallo) {
+    return (
+      <span className={`imagen-hueco ${clase ?? ''}`} role="img" aria-label={nombre}>
+        {nombre}
+      </span>
+    );
+  }
+  return (
+    <img
+      className={clase}
+      src={grande ? carta.imagen.grande : carta.imagen.pequena}
+      alt={nombre}
+      loading="lazy"
+      draggable={false}
+      onError={() => setFallo(true)}
+    />
+  );
+}
+
+export function PuntoEnergia({ tipo, tamano = 12 }: { tipo: TipoEnergia; tamano?: number }) {
+  return (
+    <span
+      className="punto-energia"
+      style={{ width: tamano, height: tamano, background: COLOR_TIPO[tipo] }}
+      role="img"
+      aria-label={`Energía ${tipo}`}
+    />
+  );
+}
+
+export function Energias({ energias }: { energias: readonly EnergiaUnida[] }) {
+  return (
+    <span className="energias">
+      {energias.map((e, i) => (
+        <PuntoEnergia key={i} tipo={e.tipo} />
+      ))}
+    </span>
+  );
+}
+
+function estados(p: PokemonEnJuego): string[] {
+  const lista: string[] = [];
+  if (p.estados.rotacion) lista.push(NOMBRE_ESTADO[p.estados.rotacion]);
+  if (p.estados.veneno !== null) lista.push(NOMBRE_ESTADO.envenenado);
+  if (p.estados.quemado) lista.push(NOMBRE_ESTADO.quemado);
+  return lista;
+}
+
+interface PropsPokemon {
+  pokemon: PokemonEnJuego;
+  /** Id de catálogo de la carta de arriba. */
+  id: string;
+  tamano: 'activo' | 'banca';
+  /** Resaltado como destino posible de la acción seleccionada. */
+  destino?: boolean;
+  /** Tu Activo (borde dorado). */
+  propio?: boolean;
+  alTocar?: () => void;
+  alDetalle: () => void;
+  extra?: ReactNode;
+}
+
+/** Un Pokémon en juego: nombre, PS, imagen, barra de vida, Energías y estados. */
+export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, alTocar, alDetalle, extra }: PropsPokemon) {
+  const carta = cartaDeCatalogo(id) as CartaPokemon;
+  const nombre = textoDe(id).nombre;
+  const restante = Math.max(0, carta.ps - pokemon.dano);
+  const pulsacion = usePulsacion(alTocar, alDetalle);
+  const lista = estados(pokemon);
+  const color = COLOR_TIPO[carta.tipos[0] ?? 'Incoloro'];
+  const porcentaje = Math.round((restante / carta.ps) * 100);
+  return (
+    <button
+      type="button"
+      className={`pokemon pokemon-${tamano}${destino ? ' es-destino' : ''}${propio ? ' es-propio' : ''}`}
+      style={{ borderColor: destino ? undefined : color }}
+      aria-label={`${nombre}, ${restante} de ${carta.ps} PS${lista.length ? `, ${lista.join(', ')}` : ''}${
+        pokemon.energias.length ? `, ${pokemon.energias.length} Energías` : ''
+      }`}
+      {...pulsacion}
+    >
+      <span className="pokemon-cabecera">
+        <span className="pokemon-nombre">{nombre}</span>
+        <span className="pokemon-ps">{restante} PS</span>
+      </span>
+      {tamano === 'activo' && <ImagenCarta id={id} clase="pokemon-imagen" />}
+      <span className="barra-vida" aria-hidden="true">
+        <span style={{ width: `${porcentaje}%`, background: porcentaje > 50 ? '#4CAF50' : porcentaje > 25 ? '#F2B544' : '#E8643C' }} />
+      </span>
+      <Energias energias={pokemon.energias} />
+      {lista.length > 0 && <span className="insignia-estado">{lista.join(' · ')}</span>}
+      {pokemon.temporales.length > 0 && (
+        <span className="insignia-objeto">{pokemon.temporales.map((t) => (t.efecto === 'masDano' ? '+10' : '−20')).join(' ')}</span>
+      )}
+      {extra}
+    </button>
+  );
+}
+
+/** Hueco vacío de la Banca; con `alTocar` es un destino (bajar un Básico). */
+export function HuecoBanca({ alTocar, etiqueta }: { alTocar?: () => void; etiqueta: string }) {
+  if (!alTocar) return <span className="hueco-banca" aria-hidden="true" />;
+  return (
+    <button type="button" className="hueco-banca es-destino" onClick={alTocar} aria-label={etiqueta}>
+      +
+    </button>
+  );
+}
+
+/** Subtítulo de una carta de la mano: fase, Partidario, Objeto o Energía especial. */
+export function clase(id: string, cuentaComoPartidario: boolean | undefined): string {
+  const carta = cartaDeCatalogo(id);
+  if (carta.categoria === 'Pokémon') return carta.fase;
+  if (carta.categoria === 'Energía') return 'Energía esp.';
+  return cuentaComoPartidario ? 'Partidario' : 'Objeto';
+}
+
+interface PropsMano {
+  id: string;
+  seleccionada: boolean;
+  jugable: boolean;
+  subtitulo: string;
+  alTocar?: () => void;
+  alDetalle: () => void;
+}
+
+export function CartaMano({ id, seleccionada, jugable, subtitulo, alTocar, alDetalle }: PropsMano) {
+  const pulsacion = usePulsacion(jugable ? alTocar : undefined, alDetalle);
+  const nombre = textoDe(id).nombre;
+  return (
+    <button
+      type="button"
+      className={`carta-mano${seleccionada ? ' seleccionada' : ''}${jugable ? '' : ' no-jugable'}`}
+      aria-pressed={seleccionada}
+      aria-label={`${nombre} (${subtitulo})${jugable ? '' : ', no se puede jugar ahora'}`}
+      {...pulsacion}
+    >
+      <ImagenCarta id={id} clase="carta-mano-imagen" />
+      <span className="carta-mano-tipo">{subtitulo}</span>
+    </button>
+  );
+}

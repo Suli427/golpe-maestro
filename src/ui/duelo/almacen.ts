@@ -1,0 +1,166 @@
+// Estado de la pantalla de duelo (Zustand). Hace de controlador: guarda el estado completo
+// del motor, pero los componentes solo leen la vista del humano, sus acciones legales y
+// los eventos que él puede ver.
+
+import { create } from 'zustand';
+import { crearIA } from '../../ai';
+import {
+  accionesLegalesDe,
+  aplicarAccion,
+  crearDuelo,
+  esLegal,
+  eventosVisibles,
+  quienActua,
+  vistaJugador,
+  type Accion,
+  type EstadoDuelo,
+  type Participante,
+  type VistaJugador,
+} from '../../engine';
+import { JUGADOR, RIVAL } from './mazos';
+import { HUMANO, IA, crearNombres, describirEvento } from './textos';
+
+/** Pausa entre las acciones de la IA, para que se puedan seguir. */
+export const PAUSA_IA_MS = 600;
+
+/** Lo que el humano tiene seleccionado antes de completar una acción. */
+export type Seleccion =
+  | { tipo: 'mano'; carta: string }
+  | { tipo: 'zona' }
+  | { tipo: 'retirada' };
+
+export interface LineaHistorial {
+  id: number;
+  texto: string;
+  /** true si empieza un turno (se resalta en el historial). */
+  inicioTurno: boolean;
+}
+
+export interface AlmacenDuelo {
+  /** Estado completo del motor: solo lo usa el almacén. */
+  estado: EstadoDuelo;
+  vista: VistaJugador;
+  legales: Accion[];
+  /** Id de catálogo de cada carta que el humano ha llegado a ver. */
+  conocidas: Record<string, string>;
+  historial: LineaHistorial[];
+  /** Textos de la última acción, para la franja. */
+  ultima: string[];
+  seleccion: Seleccion | null;
+  /** Carta (id de catálogo) cuyo detalle está abierto. */
+  detalle: string | null;
+  historialAbierto: boolean;
+  ia: Participante;
+
+  /** Empieza un duelo nuevo con los mazos fijos (o con el estado dado, en los tests). */
+  iniciar(opciones?: { semilla?: number; estado?: EstadoDuelo; ia?: Participante }): void;
+  /** Aplica una acción del humano. Ignora las que no son legales. */
+  enviar(accion: Accion): void;
+  /** Juega una carta que pide un Pokémon de destino y responde la decisión con él. */
+  jugarConDestino(carta: string, destino: string): void;
+  /** Aplica una acción de la IA si le toca actuar. Devuelve si actuó. */
+  pasoIA(): boolean;
+  seleccionar(seleccion: Seleccion | null): void;
+  verDetalle(carta: string | null): void;
+  abrirHistorial(abierto: boolean): void;
+}
+
+let contadorLineas = 0;
+
+function derivar(estado: EstadoDuelo) {
+  return { estado, vista: vistaJugador(estado, HUMANO), legales: accionesLegalesDe(estado, HUMANO) };
+}
+
+/** ¿Debe actuar la IA? */
+export function leTocaALaIA(estado: EstadoDuelo): boolean {
+  return estado.fase !== 'terminado' && quienActua(estado).includes(IA);
+}
+
+export const useDuelo = create<AlmacenDuelo>()((set, get) => {
+  const aplicar = (accion: Accion) => {
+    const { estado, conocidas, historial } = get();
+    const resultado = aplicarAccion(estado, accion);
+    const visibles = eventosVisibles(resultado.estado, resultado.eventos, HUMANO);
+    const nuevasConocidas = { ...conocidas, ...visibles.cartas, ...vistaJugador(resultado.estado, HUMANO).cartas };
+    const nombres = crearNombres(nuevasConocidas);
+    const lineas: LineaHistorial[] = [];
+    for (const evento of visibles.eventos) {
+      const texto = describirEvento(evento, nombres);
+      if (texto) lineas.push({ id: ++contadorLineas, texto, inicioTurno: evento.tipo === 'inicioTurno' });
+    }
+    set({
+      ...derivar(resultado.estado),
+      conocidas: nuevasConocidas,
+      historial: [...historial, ...lineas],
+      ultima: lineas.length > 0 ? lineas.map((l) => l.texto) : get().ultima,
+      seleccion: null,
+    });
+  };
+
+  const inicial = crearDuelo({ mazos: [JUGADOR.mazo, RIVAL.mazo], tiposEnergia: [JUGADOR.tiposEnergia, RIVAL.tiposEnergia], semilla: 1 });
+
+  return {
+    ...derivar(inicial),
+    conocidas: { ...vistaJugador(inicial, HUMANO).cartas },
+    historial: [],
+    ultima: ['Coloca tu Activo y tu Banca'],
+    seleccion: null,
+    detalle: null,
+    historialAbierto: false,
+    ia: crearIA(),
+
+    iniciar(opciones = {}) {
+      const estado =
+        opciones.estado ??
+        crearDuelo({
+          mazos: [JUGADOR.mazo, RIVAL.mazo],
+          tiposEnergia: [JUGADOR.tiposEnergia, RIVAL.tiposEnergia],
+          semilla: opciones.semilla ?? Math.floor(Math.random() * 2 ** 31),
+        });
+      set({
+        ...derivar(estado),
+        conocidas: { ...vistaJugador(estado, HUMANO).cartas },
+        historial: [],
+        ultima: [estado.fase === 'preparacion' ? 'Coloca tu Activo y tu Banca' : `Turno ${estado.turno}`],
+        seleccion: null,
+        detalle: null,
+        historialAbierto: false,
+        ia: opciones.ia ?? crearIA(),
+      });
+    },
+
+    enviar(accion) {
+      if (accion.jugador !== HUMANO || !esLegal(accion, get().legales)) return;
+      aplicar(accion);
+    },
+
+    jugarConDestino(carta, destino) {
+      get().enviar({ tipo: 'jugarCarta', jugador: HUMANO, carta });
+      const decision = get().estado.decision;
+      if (decision?.jugador === HUMANO && decision.validas.some((v) => v.length === 1 && v[0] === destino)) {
+        get().enviar({ tipo: 'decidir', jugador: HUMANO, eleccion: [destino] });
+      }
+    },
+
+    pasoIA() {
+      const { estado, ia } = get();
+      if (!leTocaALaIA(estado)) return false;
+      const accion = ia.elegir(vistaJugador(estado, IA), accionesLegalesDe(estado, IA));
+      if (!esLegal(accion, accionesLegalesDe(estado, IA))) throw new Error('La IA ha elegido una acción ilegal.');
+      aplicar(accion);
+      return true;
+    },
+
+    seleccionar(seleccion) {
+      set({ seleccion });
+    },
+
+    verDetalle(detalle) {
+      set({ detalle });
+    },
+
+    abrirHistorial(historialAbierto) {
+      set({ historialAbierto });
+    },
+  };
+});

@@ -31,6 +31,7 @@ export interface JugadorVisible {
   cartasEnMazo: number;
   tiposEnergia: Jugador['tiposEnergia'];
   energiaDisponible: Jugador['energiaDisponible'];
+  energiaSiguiente: Jugador['energiaSiguiente'];
   puntos: number;
   preparado: boolean;
   haRetirado: boolean;
@@ -100,6 +101,7 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
       cartasEnMazo: j.mazo.length,
       tiposEnergia: [...j.tiposEnergia],
       energiaDisponible: j.energiaDisponible,
+      energiaSiguiente: j.energiaSiguiente,
       puntos: j.puntos,
       preparado: j.preparado,
       haRetirado: j.haRetirado,

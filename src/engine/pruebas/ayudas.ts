@@ -94,6 +94,8 @@ export interface JugadorDePrueba {
   descarte?: string[];
   tiposEnergia?: TipoEnergia[];
   energiaDisponible?: TipoEnergia | null;
+  /** Por defecto, el primer tipo de la Zona. */
+  energiaSiguiente?: TipoEnergia;
   puntos?: number;
   haRetirado?: boolean;
   partidarioJugado?: boolean;
@@ -151,6 +153,7 @@ export function estadoDePrueba(opciones: {
       descarte: (datos.descarte ?? []).map(instancia),
       tiposEnergia: datos.tiposEnergia ?? ['Lucha'],
       energiaDisponible: datos.energiaDisponible ?? null,
+      energiaSiguiente: datos.energiaSiguiente ?? (datos.tiposEnergia ?? ['Lucha'])[0]!,
       puntos: datos.puntos ?? 0,
       preparado: true,
       haRetirado: datos.haRetirado ?? false,

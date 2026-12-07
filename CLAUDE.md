@@ -23,7 +23,7 @@ src/
   cards/    tipos del catálogo y registro de efectos de carta, indexado por id (igual en pokemon-tcg-data y TCGdex)
   ai/       IA rival heurística (solo usa la vista y las acciones legales)
   story/    runs y escenas en JSON
-  ui/       pantallas: guarida, selección de run, escena, duelo
+  ui/       pantallas: guarida, selección de run, escena, duelo (ui/duelo: almacén Zustand, pantalla y paneles)
 data/       catálogo de cartas por época (era-original.json), generado (no editar a mano);
             traducciones-es.json es la excepción: las entradas "manual" se escriben a mano
 scripts/    script de volcado del catálogo
@@ -52,6 +52,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - El que empieza NO roba ni recibe Energía en su primer turno. El segundo jugador sí, desde su primer turno.
   - Con el mazo vacío no se roba y no se pierde. Con 10 cartas en la mano (límite) se roba igualmente y la carta robada va al descarte.
   - La Zona genera 1 Energía de un tipo elegido al azar (RNG) entre los del mazo (de 1 a 3 tipos, nunca Incoloro). La Energía no unida se pierde al final del turno.
+  - La Energía siguiente se tira por adelantado (al crear el duelo y cada vez que se genera una) y es pública, como en Pocket: `energiaSiguiente`.
   - Se puede atacar en el primer turno si se tiene la Energía.
 - Acciones: unir 1 Energía de la Zona, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, 1 Estadio en juego compartido, habilidades, retirada (1 vez por turno, descartar Energías según el coste).
 - Evolución: Fase 1 sobre su Básico y Fase 2 sobre su Fase 1 (se compara el nombre de `evolucionaDe`). No en los turnos 1 y 2 (primer turno de cada jugador) ni sobre un Pokémon que entró o evolucionó este turno. Conserva Energías y daño; quita estados y efectos de ataques.
@@ -113,7 +114,9 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
 - Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
 - Interfaz y comentarios del código en español.
-- El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas.
+- El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas (en el duelo, fijo abajo y por encima de los paneles).
+- Interfaz del duelo: el almacén Zustand (`src/ui/duelo/almacen.ts`) hace de controlador y guarda el estado completo; los componentes solo leen `vistaJugador` del humano, sus `accionesLegalesDe` y los eventos visibles, y envían acciones con `enviar`. La IA actúa de una en una con una pausa de 600 ms. Primero móvil (390 px), ancho máximo 480 px, botones reales de 44 px como mínimo y foco visible. Detalle de carta con pulsación larga, doble toque o la tecla «i».
+- Duelo de prueba: mazos fijos de base1 en `src/story/duelo-prueba.json` (Agua contra Lucha, equilibrados en partidas IA contra IA).
 
 ## Comandos
 
@@ -127,4 +130,4 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (4a hecha: vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b: interfaz) → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (hecha: 4a vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b pantalla de duelo contra la IA) → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

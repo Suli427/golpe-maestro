@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { esBasico } from './duelo';
+import { esBasico, otro } from './duelo';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
 import { accionesLegales } from './legales';
 import { ID, carta, estadoDePrueba, tipos, aplicarAccion, type EstadoPrueba, crearDuelo } from './pruebas/ayudas';
@@ -435,5 +435,25 @@ describe('accionesLegales', () => {
       'pasar',
     ]);
     for (const accion of acciones) expect(() => aplicarAccion(e, accion)).not.toThrow();
+  });
+});
+
+describe('Energía siguiente', () => {
+  it('la Zona genera la Energía anunciada y tira por adelantado la siguiente', () => {
+    const nuevo = (n: number) => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Lucha', 'Agua', 'Fuego'], ['Agua']], semilla: n });
+    for (let semilla = 1; semilla <= 5; semilla++) {
+      let e = nuevo(semilla);
+      e = aplicarAccion(e, accionesLegales(e).find((a) => a.jugador === 0)!);
+      e = aplicarAccion(e, accionesLegales(e).find((a) => a.jugador === 1)!);
+      for (let i = 0; i < 6 && e.fase === 'turno'; i++) {
+        const jugador = e.jugadorActual;
+        const siguienteDelOtro = e.jugadores[otro(jugador)].energiaSiguiente;
+        e = aplicarAccion(e, { tipo: 'pasar', jugador });
+        if (e.fase !== 'turno') break;
+        // El otro jugador recibe justo la Energía que se anunciaba.
+        expect(e.jugadores[e.jugadorActual].energiaDisponible).toBe(siguienteDelOtro);
+        expect(['Lucha', 'Agua', 'Fuego']).toContain(e.jugadores[0].energiaSiguiente);
+      }
+    }
   });
 });

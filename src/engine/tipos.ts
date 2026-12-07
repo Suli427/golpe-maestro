@@ -81,6 +81,8 @@ export interface Jugador {
   tiposEnergia: TipoEnergia[];
   /** Energía generada este turno y aún sin unir. */
   energiaDisponible: TipoEnergia | null;
+  /** Energía que generará la Zona en su próximo turno (se tira por adelantado y es pública, como en Pocket). */
+  energiaSiguiente: TipoEnergia;
   puntos: number;
   /** Ya colocó su Activo y su Banca iniciales. */
   preparado: boolean;

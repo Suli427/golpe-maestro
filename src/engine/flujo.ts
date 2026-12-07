@@ -1,11 +1,12 @@
 // Flujo del duelo: turnos, revisión entre turnos, daño, KO y victoria.
 // Estas funciones mutan el borrador que crea aplicarAccion.
 
+import type { TipoEnergia } from '../cards/catalogo';
 import type { EstadoEspecial } from '../cards/efectos';
 import { REGISTRO } from '../cards/registro';
 import { cartaDe, cartasUnidas, duenoDe, enJuego, otro } from './consultas';
 import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO } from './reglas';
-import { enteroEntre, lanzarMoneda } from './rng';
+import { enteroEntre, lanzarMoneda, type EstadoRng } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
 
 // Los eventos no se guardan en el estado: aplicarAccion abre una lista para su borrador
@@ -181,14 +182,22 @@ export function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
 
   robar(estado, indice);
 
-  // La Zona de Energía genera 1 Energía de un tipo al azar entre los del mazo.
-  const tirada = enteroEntre(estado.rng, 0, jugador.tiposEnergia.length - 1);
+  // La Zona de Energía genera la Energía que ya se conocía y tira al azar la siguiente
+  // entre los tipos del mazo.
+  const energia = jugador.energiaSiguiente;
+  jugador.energiaDisponible = energia;
+  registrar(estado, { tipo: 'energiaGenerada', jugador: indice, energia });
+  const tirada = tirarEnergia(estado.rng, jugador.tiposEnergia);
   estado.rng = tirada.rng;
-  const energia = jugador.tiposEnergia[tirada.valor];
-  if (energia !== undefined) {
-    jugador.energiaDisponible = energia;
-    registrar(estado, { tipo: 'energiaGenerada', jugador: indice, energia });
-  }
+  jugador.energiaSiguiente = tirada.valor;
+}
+
+/** Tipo de Energía al azar entre los de la Zona. */
+export function tirarEnergia(rng: EstadoRng, tipos: readonly TipoEnergia[]): { valor: TipoEnergia; rng: EstadoRng } {
+  const tirada = enteroEntre(rng, 0, tipos.length - 1);
+  const valor = tipos[tirada.valor];
+  if (valor === undefined) throw new Error('La Zona de Energía no tiene tipos.');
+  return { valor, rng: tirada.rng };
 }
 
 /** Pasa al turno del otro jugador, o termina en empate si se llegó al límite. */

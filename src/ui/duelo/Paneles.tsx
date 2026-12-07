@@ -1,0 +1,296 @@
+// Paneles del duelo: preparación, retirada, nuevo Activo, fin de partida, historial y detalle de carta.
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { CartaPokemon } from '../../cards/catalogo';
+import type { Accion, PokemonEnJuego, VistaJugador } from '../../engine';
+import { cartaDeCatalogo, textoDe } from '../catalogo';
+import { useDuelo } from './almacen';
+import { ImagenCarta, PuntoEnergia } from './Cartas';
+import { TEXTOS_RESULTADO } from './mazos';
+import { HUMANO, textoResultado } from './textos';
+
+/** Hoja inferior con título y botones. */
+function Hoja({ titulo, etiqueta, texto, children }: { titulo: string; etiqueta?: string; texto?: string; children: ReactNode }) {
+  return (
+    <section className="hoja" aria-label={titulo}>
+      <span className="hoja-asa" aria-hidden="true" />
+      <div className="hoja-cabecera">
+        <h2>{titulo}</h2>
+        {etiqueta && <span className="etiqueta-decides">{etiqueta}</span>}
+      </div>
+      {texto && <p className="hoja-texto">{texto}</p>}
+      {children}
+    </section>
+  );
+}
+
+/** Ventana modal cerrable con Escape, que devuelve el foco al cerrarse. */
+function Modal({ titulo, alCerrar, children, clase }: { titulo: string; alCerrar: () => void; children: ReactNode; clase?: string }) {
+  const cerrar = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const anterior = document.activeElement as HTMLElement | null;
+    cerrar.current?.focus();
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') alCerrar();
+    };
+    window.addEventListener('keydown', tecla);
+    return () => {
+      window.removeEventListener('keydown', tecla);
+      anterior?.focus?.();
+    };
+  }, [alCerrar]);
+  return (
+    <div className="fondo-modal" onClick={alCerrar}>
+      <div className={`modal ${clase ?? ''}`} role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-cabecera">
+          <h2>{titulo}</h2>
+          <button ref={cerrar} type="button" className="boton-cerrar" onClick={alCerrar} aria-label="Cerrar">
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function OpcionPokemon({ id, p, marcada, alTocar, extra }: { id: string; p?: PokemonEnJuego; marcada: boolean; alTocar: () => void; extra?: string }) {
+  const carta = cartaDeCatalogo(id) as CartaPokemon;
+  return (
+    <button type="button" className={`opcion${marcada ? ' marcada' : ''}`} aria-pressed={marcada} onClick={alTocar}>
+      <ImagenCarta id={id} clase="opcion-miniatura" />
+      <span className="opcion-textos">
+        <span className="opcion-titulo">{textoDe(id).nombre}</span>
+        <span className="opcion-detalle">
+          {carta.ps - (p?.dano ?? 0)} de {carta.ps} PS{p && p.energias.length ? ` · ${p.energias.length} Energías` : ''}
+          {extra ? ` · ${extra}` : ''}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Preparación: el primer Básico marcado es el Activo y los demás van a la Banca (hasta 3). */
+export function PanelPreparacion({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+  const enviar = useDuelo((s) => s.enviar);
+  const [marcadas, setMarcadas] = useState<string[]>([]);
+  const basicos = vista.mano.filter((uid) => {
+    const c = vista.definiciones[vista.cartas[uid] ?? ''];
+    return c?.categoria === 'Pokémon' && c.fase === 'Básico';
+  });
+  const alternar = (uid: string) =>
+    setMarcadas((m) => (m.includes(uid) ? m.filter((x) => x !== uid) : m.length >= 4 ? m : [...m, uid]));
+  const [activo, ...banca] = marcadas;
+  const accion: Accion | null = activo ? { tipo: 'colocarInicial', jugador: HUMANO, activo, banca } : null;
+  const legal = accion !== null && legales.some((a) => a.tipo === 'colocarInicial' && a.activo === activo && a.banca.join() === banca.join());
+  return (
+    <Hoja titulo="Prepara tu equipo" etiqueta="Decides tú" texto="El primero que marques será el Activo; los demás van a la Banca (hasta 3).">
+      <div className="opciones">
+        {basicos.map((uid) => {
+          const i = marcadas.indexOf(uid);
+          return (
+            <OpcionPokemon
+              key={uid}
+              id={vista.cartas[uid]!}
+              marcada={i !== -1}
+              alTocar={() => alternar(uid)}
+              extra={i === 0 ? 'Activo' : i > 0 ? 'Banca' : undefined}
+            />
+          );
+        })}
+      </div>
+      <div className="hoja-botones">
+        <button type="button" className="boton-principal" disabled={!legal} onClick={() => accion && legal && enviar(accion)}>
+          Empezar
+        </button>
+      </div>
+    </Hoja>
+  );
+}
+
+/** Retirada, paso 1: elegir el nuevo Activo (se puede cancelar). Las Energías las pide el motor después. */
+export function PanelRetirada({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+  const enviar = useDuelo((s) => s.enviar);
+  const seleccionar = useDuelo((s) => s.seleccionar);
+  const [nuevo, setNuevo] = useState<string | null>(null);
+  const yo = vista.jugadores[HUMANO];
+  const activo = yo.activo;
+  if (!activo) return null;
+  const carta = cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon;
+  const posibles = legales.filter((a): a is Extract<Accion, { tipo: 'retirar' }> => a.tipo === 'retirar');
+  return (
+    <Hoja
+      titulo={`Retirar a ${textoDe(carta.id).nombre}`}
+      etiqueta="Decides tú"
+      texto={`Coste de retirada: ${carta.costeRetirada}. Elige el nuevo Activo.`}
+    >
+      <div className="opciones">
+        {posibles.map((a) => (
+          <OpcionPokemon
+            key={a.nuevoActivo}
+            id={vista.cartas[a.nuevoActivo]!}
+            p={yo.banca.find((p) => p.carta === a.nuevoActivo)}
+            marcada={nuevo === a.nuevoActivo}
+            alTocar={() => setNuevo(a.nuevoActivo)}
+          />
+        ))}
+      </div>
+      <div className="hoja-botones">
+        <button type="button" className="boton-secundario" onClick={() => seleccionar(null)}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="boton-principal"
+          disabled={nuevo === null}
+          onClick={() => nuevo && enviar({ tipo: 'retirar', jugador: HUMANO, nuevoActivo: nuevo })}
+        >
+          Confirmar
+        </button>
+      </div>
+    </Hoja>
+  );
+}
+
+/** Tras un KO: elegir el nuevo Activo de la Banca (no se puede cancelar). */
+export function PanelNuevoActivo({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+  const enviar = useDuelo((s) => s.enviar);
+  const [nuevo, setNuevo] = useState<string | null>(null);
+  const yo = vista.jugadores[HUMANO];
+  const posibles = legales.filter((a): a is Extract<Accion, { tipo: 'elegirActivo' }> => a.tipo === 'elegirActivo');
+  return (
+    <Hoja titulo="Elige tu nuevo Activo" etiqueta="Decides tú" texto="Tu Activo ha quedado fuera de combate.">
+      <div className="opciones">
+        {posibles.map((a) => (
+          <OpcionPokemon
+            key={a.carta}
+            id={vista.cartas[a.carta]!}
+            p={yo.banca.find((p) => p.carta === a.carta)}
+            marcada={nuevo === a.carta}
+            alTocar={() => setNuevo(a.carta)}
+          />
+        ))}
+      </div>
+      <div className="hoja-botones">
+        <button
+          type="button"
+          className="boton-principal"
+          disabled={nuevo === null}
+          onClick={() => nuevo && enviar({ tipo: 'elegirActivo', jugador: HUMANO, carta: nuevo })}
+        >
+          Confirmar
+        </button>
+      </div>
+    </Hoja>
+  );
+}
+
+export function AvisoRivalEligiendo({ motivo }: { motivo: string }) {
+  return (
+    <section className="hoja hoja-espera" aria-live="polite" aria-label="Turno del rival">
+      <p className="hoja-texto">
+        <strong>El rival está eligiendo…</strong> {motivo}
+      </p>
+    </section>
+  );
+}
+
+export function PanelFin({ vista }: { vista: VistaJugador }) {
+  const iniciar = useDuelo((s) => s.iniciar);
+  if (!vista.resultado) return null;
+  const resultado = textoResultado(vista.resultado);
+  const titulo = resultado === 'victoria' ? 'Victoria' : resultado === 'derrota' ? 'Derrota' : 'Empate';
+  return (
+    <div className="fondo-modal">
+      <div className={`modal modal-fin fin-${resultado}`} role="dialog" aria-modal="true" aria-label={titulo}>
+        <h2>{titulo}</h2>
+        <p>{TEXTOS_RESULTADO[resultado]}</p>
+        <p className="marcador">
+          Tú {vista.jugadores[HUMANO].puntos} · Rival {vista.jugadores[1].puntos}
+        </p>
+        <button type="button" className="boton-principal" autoFocus onClick={() => iniciar()}>
+          Jugar otra vez
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function Historial() {
+  const historial = useDuelo((s) => s.historial);
+  const abrir = useDuelo((s) => s.abrirHistorial);
+  const fin = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    fin.current?.scrollIntoView?.({ block: 'end' });
+  }, []);
+  return (
+    <Modal titulo="Historial de la partida" alCerrar={() => abrir(false)} clase="modal-historial">
+      {historial.length === 0 ? (
+        <p className="hoja-texto">Todavía no ha pasado nada.</p>
+      ) : (
+        <ol className="historial">
+          {historial.map((l, i) => (
+            <li key={l.id} ref={i === historial.length - 1 ? fin : undefined} className={l.inicioTurno ? 'historial-turno' : undefined}>
+              {l.texto}
+            </li>
+          ))}
+        </ol>
+      )}
+    </Modal>
+  );
+}
+
+export function DetalleCarta({ id }: { id: string }) {
+  const verDetalle = useDuelo((s) => s.verDetalle);
+  const carta = cartaDeCatalogo(id);
+  const texto = textoDe(id);
+  return (
+    <Modal titulo={texto.nombre} alCerrar={() => verDetalle(null)} clase="modal-detalle">
+      {!texto.enEspanol && <p className="aviso-ingles">Texto en inglés: esta carta aún no tiene traducción completa.</p>}
+      <ImagenCarta id={id} grande clase="detalle-imagen" />
+      {carta.categoria === 'Pokémon' && (
+        <dl className="detalle-datos">
+          <div>
+            <dt>PS</dt>
+            <dd>{carta.ps}</dd>
+          </div>
+          <div>
+            <dt>Fase</dt>
+            <dd>{carta.fase}</dd>
+          </div>
+          <div>
+            <dt>Debilidad</dt>
+            <dd>{carta.debilidades.map((d) => `${d.tipo} (+20)`).join(', ') || 'Ninguna'}</dd>
+          </div>
+          <div>
+            <dt>Retirada</dt>
+            <dd>{carta.costeRetirada}</dd>
+          </div>
+        </dl>
+      )}
+      {carta.categoria === 'Pokémon' &&
+        texto.poderes.map((p) => (
+          <div key={p.nombre} className="detalle-bloque">
+            <h3>Poder Pokémon: {p.nombre}</h3>
+            <p>{p.texto}</p>
+          </div>
+        ))}
+      {carta.categoria === 'Pokémon' &&
+        carta.ataques.map((a, i) => (
+          <div key={i} className="detalle-bloque">
+            <h3>
+              <span className="energias">
+                {a.coste.map((t, j) => (
+                  <PuntoEnergia key={j} tipo={t} />
+                ))}
+              </span>{' '}
+              {texto.ataques[i]?.nombre ?? a.nombre} {a.dano ? <strong>{a.dano}</strong> : null}
+            </h3>
+            {texto.ataques[i]?.texto && <p>{texto.ataques[i]?.texto}</p>}
+          </div>
+        ))}
+      {texto.texto && <p className="detalle-bloque">{texto.texto}</p>}
+    </Modal>
+  );
+}
+

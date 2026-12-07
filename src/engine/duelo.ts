@@ -18,7 +18,7 @@ import {
   pokemonEnJuego,
 } from './consultas';
 import { AccionInvalida } from './errores';
-import { capturarEventos, finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
+import { capturarEventos, tirarEnergia, finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
 import { decidir, iniciarCarta, iniciarPoder, iniciarRetirada, procesarCola } from './interprete';
 import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
 import { barajar, crearRng, lanzarMoneda, type EstadoRng } from './rng';
@@ -79,6 +79,8 @@ function crearJugador(
     barajado.map((_, i) => i + 1),
   );
   estadoRng = numeros.rng;
+  const siguiente = tirarEnergia(estadoRng, tiposEnergia);
+  estadoRng = siguiente.rng;
   const uids = barajado.map((carta, i) => {
     const uid = `j${indice}-${String(numeros.valor[i]).padStart(2, '0')}`;
     instancias[uid] = carta.id;
@@ -95,6 +97,7 @@ function crearJugador(
       banca: [],
       tiposEnergia: [...tiposEnergia],
       energiaDisponible: null,
+      energiaSiguiente: siguiente.valor,
       puntos: 0,
       preparado: false,
       haRetirado: false,
