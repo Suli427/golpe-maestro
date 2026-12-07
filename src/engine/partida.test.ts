@@ -1,0 +1,109 @@
+// Partidas completas entre dos mazos fijos, jugadas solo con accionesLegales y aplicarAccion.
+import { describe, expect, it } from 'vitest';
+import type { Accion } from './acciones';
+import { aplicarAccion, crearDuelo } from './duelo';
+import { accionesLegales } from './legales';
+import { validarMazo } from './mazo';
+import { MAX_BANCA, MAX_MANO } from './reglas';
+import { crearRng, enteroEntre } from './rng';
+import { carta } from './pruebas/ayudas';
+import type { EstadoDuelo } from './tipos';
+
+// Básicos con solo ataques de daño fijo: 10 nombres × 2 copias por mazo.
+// Machop y Voltorb aparecen en dos series: una copia de cada una cuenta como 2 del mismo nombre.
+const doble = (ids: string[]) => ids.flatMap((id) => [carta(id), carta(id)]);
+const MAZO_LUCHA_AGUA = [
+  ...doble(['base1-7', 'base1-47', 'base1-41', 'base1-65', 'base2-53', 'base5-68', 'base1-61', 'base1-26', 'base1-67']),
+  carta('base1-52'),
+  carta('base5-59'),
+]; // Hitmonchan, Diglett, Seel, Staryu, Goldeen, Squirtle, Rattata, Dratini, Voltorb, Machop
+const MAZO_FUEGO_RAYO = [
+  ...doble(['base1-28', 'base1-60', 'base1-61', 'base1-26', 'base5-70', 'base1-41', 'base1-65', 'base5-68', 'base2-53']),
+  carta('base1-67'),
+  carta('base5-69'),
+]; // Growlithe, Ponyta, Rattata, Dratini, Zubat, Seel, Staryu, Squirtle, Goldeen, Voltorb
+
+function nuevoDuelo(semilla: number): EstadoDuelo {
+  return crearDuelo({
+    mazos: [MAZO_LUCHA_AGUA, MAZO_FUEGO_RAYO],
+    tiposEnergia: [['Lucha', 'Agua'], ['Fuego', 'Rayo', 'Agua']],
+    semilla,
+  });
+}
+
+/** Política sencilla: preparar con la Banca más grande, bajar Básicos, unir al Activo y atacar con el ataque más fuerte. */
+function politicaSimple(estado: EstadoDuelo, legales: Accion[]): Accion {
+  const de = <T extends Accion['tipo']>(tipo: T) => legales.filter((a): a is Extract<Accion, { tipo: T }> => a.tipo === tipo);
+  const colocar = de('colocarInicial').sort((a, b) => b.banca.length - a.banca.length)[0];
+  if (colocar) return colocar;
+  const elegir = de('elegirActivo')[0];
+  if (elegir) return elegir;
+  const basico = de('jugarBasico')[0];
+  if (basico) return basico;
+  const activo = estado.jugadores[estado.jugadorActual].activo?.carta;
+  const energia = de('unirEnergia').find((a) => a.destino === activo);
+  if (energia) return energia;
+  const ataque = de('atacar').at(-1);
+  if (ataque) return ataque;
+  return legales.find((a) => a.tipo === 'pasar')!;
+}
+
+/** Juega hasta el final eligiendo acciones con `elegir`. Comprueba invariantes en cada paso. */
+function jugar(estado: EstadoDuelo, elegir: (e: EstadoDuelo, legales: Accion[]) => Accion): EstadoDuelo {
+  let e = estado;
+  for (let pasos = 0; e.fase !== 'terminado'; pasos++) {
+    if (pasos > 2000) throw new Error('La partida no termina');
+    const legales = accionesLegales(e);
+    expect(legales.length).toBeGreaterThan(0);
+    e = aplicarAccion(e, elegir(e, legales));
+    comprobarInvariantes(e);
+  }
+  return e;
+}
+
+function comprobarInvariantes(e: EstadoDuelo): void {
+  for (const j of e.jugadores) {
+    expect(j.banca.length).toBeLessThanOrEqual(MAX_BANCA);
+    expect(j.mano.length).toBeLessThanOrEqual(MAX_MANO);
+    const enJuego = [j.activo, ...j.banca].filter((p) => p !== null).map((p) => p.carta);
+    // Ninguna carta se pierde ni se duplica: siempre 20 por jugador.
+    const todas = [...j.mazo, ...j.mano, ...j.descarte, ...enJuego];
+    expect(todas).toHaveLength(20);
+    expect(new Set(todas).size).toBe(20);
+  }
+}
+
+describe('Partida completa', () => {
+  it('los mazos de prueba son legales', () => {
+    expect(validarMazo(MAZO_LUCHA_AGUA)).toEqual([]);
+    expect(validarMazo(MAZO_FUEGO_RAYO)).toEqual([]);
+  });
+
+  it('una partida termina y es reproducible con la misma semilla', () => {
+    const a = jugar(nuevoDuelo(2026), politicaSimple);
+    const b = jugar(nuevoDuelo(2026), politicaSimple);
+    expect(a.fase).toBe('terminado');
+    expect(a.resultado).not.toBeNull();
+    expect(a).toEqual(b);
+    expect(jugar(nuevoDuelo(2027), politicaSimple).registro).not.toEqual(a.registro);
+  });
+
+  it('con la política simple hay victorias de los dos jugadores según la semilla', () => {
+    const resultados = Array.from({ length: 30 }, (_, s) => jugar(nuevoDuelo(s), politicaSimple).resultado);
+    const ganadores = new Set(resultados.map((r) => (r?.tipo === 'victoria' ? r.ganador : 'empate')));
+    expect(ganadores.has(0)).toBe(true);
+    expect(ganadores.has(1)).toBe(true);
+  });
+
+  it('jugando acciones legales al azar nunca hay errores y se cumplen las invariantes', () => {
+    for (let semilla = 0; semilla < 20; semilla++) {
+      let rng = crearRng(semilla + 1000);
+      const final = jugar(nuevoDuelo(semilla), (_, legales) => {
+        const tirada = enteroEntre(rng, 0, legales.length - 1);
+        rng = tirada.rng;
+        return legales[tirada.valor]!;
+      });
+      expect(final.fase).toBe('terminado');
+    }
+  });
+});

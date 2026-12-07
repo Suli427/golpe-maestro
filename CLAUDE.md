@@ -48,9 +48,14 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 
 - Mazo de 20 cartas, máximo 2 copias por nombre, al menos un Pokémon Básico, como mucho 1 carta AS TÁCTICO.
 - Mano inicial de 5 cartas con al menos un Básico. 1 Activo y hasta 3 en Banca.
-- Turno: robar (con el mazo vacío no se roba y no se pierde), la Zona de Energía genera 1 Energía de los tipos del mazo (el que empieza no la recibe en su primer turno), acciones, atacar (termina el turno).
-- Acciones: unir 1 Energía de la Zona, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, 1 Estadio en juego compartido, habilidades, retirada (descartar Energías según el coste).
+- Turno: robar, la Zona de Energía genera 1 Energía, acciones, atacar (termina el turno).
+  - El que empieza NO roba ni recibe Energía en su primer turno. El segundo jugador sí, desde su primer turno.
+  - Con el mazo vacío no se roba y no se pierde. Con 10 cartas en la mano (límite) no se roba.
+  - La Zona genera 1 Energía de un tipo elegido al azar (RNG) entre los del mazo (de 1 a 3 tipos, nunca Incoloro). La Energía no unida se pierde al final del turno.
+  - Se puede atacar en el primer turno si se tiene la Energía.
+- Acciones: unir 1 Energía de la Zona, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, 1 Estadio en juego compartido, habilidades, retirada (1 vez por turno, descartar Energías según el coste).
 - Victoria: 3 puntos o el rival sin Pokémon en juego.
+- Límite de 30 turnos (contando los de los dos jugadores): al terminar el turno 30 sin ganador, el duelo acaba en empate. Para la run, el empate cuenta como derrota (se aplica en la fase 5).
 - Estados: Envenenado, Quemado, Dormido, Paralizado, Confundido.
 - Comprobar cada regla con el juego oficial antes de darla por buena.
 
@@ -89,4 +94,4 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo hecho: preparación, turnos, Energía, Básicos, retirada, ataques de daño fijo, Debilidad, KO, puntos, empate por límite de turnos) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
