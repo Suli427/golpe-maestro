@@ -3,6 +3,7 @@
 
 import datosCatalogo from '../../../data/era-original.json';
 import type { Carta, CartaPokemon, Catalogo, TipoEnergia } from '../../cards/catalogo';
+import { REGISTRO } from '../../cards/registro';
 import { nuevoPokemon } from '../consultas';
 import { crearRng, lanzarMoneda } from '../rng';
 import type { EstadoDuelo, Estados, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
@@ -54,7 +55,12 @@ export const CRUZ = false;
 
 export interface PokemonDePrueba {
   id: string;
+  /** Energías de la Zona unidas. */
   energias?: TipoEnergia[];
+  /** Ids de catálogo de Energías especiales unidas (después de las de la Zona). */
+  especiales?: string[];
+  /** Ids de catálogo de las fases anteriores, de abajo arriba. */
+  debajo?: string[];
   dano?: number;
   estados?: Partial<Estados>;
   turnoEnJuego?: number;
@@ -65,15 +71,24 @@ export interface JugadorDePrueba {
   banca?: (string | PokemonDePrueba)[];
   mano?: string[];
   mazo?: string[];
+  descarte?: string[];
   tiposEnergia?: TipoEnergia[];
   energiaDisponible?: TipoEnergia | null;
   puntos?: number;
   haRetirado?: boolean;
+  partidarioJugado?: boolean;
+  energiaEspecialJugada?: boolean;
+}
+
+/** Tipos de las Energías unidas a un Pokémon (para comparar en los tests). */
+export function tipos(p: PokemonEnJuego | null | undefined): TipoEnergia[] {
+  return (p?.energias ?? []).map((e) => e.tipo);
 }
 
 /**
  * Monta un estado en fase de turno. Las cartas se indican por id de catálogo y
- * reciben ids de instancia "jN-xx" en el orden activo, banca, mano, mazo.
+ * reciben ids de instancia "jN-xx" en el orden activo, banca, mano, mazo, descarte
+ * (y dentro de cada Pokémon: las fases de debajo, la carta y sus Energías especiales).
  */
 export function estadoDePrueba(opciones: {
   jugadores: [JugadorDePrueba, JugadorDePrueba];
@@ -81,21 +96,29 @@ export function estadoDePrueba(opciones: {
   turno?: number;
   semilla?: number;
 }): EstadoDuelo {
-  const definiciones: Record<string, CartaPokemon> = {};
+  const definiciones: Record<string, Carta> = {};
   const instancias: Record<string, string> = {};
 
   const jugadores = opciones.jugadores.map((datos, indice): Jugador => {
     let n = 0;
     const instancia = (id: string): string => {
-      definiciones[id] = pokemon(id);
+      definiciones[id] = carta(id);
       const uid = `j${indice}-${String(++n).padStart(2, '0')}`;
       instancias[uid] = id;
       return uid;
     };
     const enJuego = (p: string | PokemonDePrueba): PokemonEnJuego => {
       const d: PokemonDePrueba = typeof p === 'string' ? { id: p } : p;
+      const debajo = (d.debajo ?? []).map(instancia);
       const pokemon = nuevoPokemon(instancia(d.id), d.turnoEnJuego ?? 0);
-      pokemon.energias = [...(d.energias ?? [])];
+      pokemon.debajo = debajo;
+      pokemon.energias = (d.energias ?? []).map((tipo) => ({ tipo, carta: null }));
+      for (const id of d.especiales ?? []) {
+        const uid = instancia(id);
+        const definicion = REGISTRO[id]?.energiaEspecial;
+        if (!definicion) throw new Error(`${id} no es una Energía especial registrada`);
+        for (const tipo of definicion.aporta) pokemon.energias.push({ tipo, carta: uid });
+      }
       pokemon.dano = d.dano ?? 0;
       pokemon.estados = { ...pokemon.estados, ...d.estados };
       return pokemon;
@@ -105,12 +128,14 @@ export function estadoDePrueba(opciones: {
       banca: (datos.banca ?? []).map(enJuego),
       mano: (datos.mano ?? []).map(instancia),
       mazo: (datos.mazo ?? []).map(instancia),
-      descarte: [],
+      descarte: (datos.descarte ?? []).map(instancia),
       tiposEnergia: datos.tiposEnergia ?? ['Lucha'],
       energiaDisponible: datos.energiaDisponible ?? null,
       puntos: datos.puntos ?? 0,
       preparado: true,
       haRetirado: datos.haRetirado ?? false,
+      partidarioJugado: datos.partidarioJugado ?? false,
+      energiaEspecialJugada: datos.energiaEspecialJugada ?? false,
     };
   }) as [Jugador, Jugador];
 
@@ -124,6 +149,9 @@ export function estadoDePrueba(opciones: {
     fase: 'turno',
     pendientesSustituir: [],
     trasSustituir: null,
+    cola: [],
+    contexto: null,
+    decision: null,
     resultado: null,
     rng: crearRng(opciones.semilla ?? 1),
     registro: [],

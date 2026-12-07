@@ -6,6 +6,48 @@ import type { TipoEnergia } from './catalogo';
 
 export type EstadoEspecial = 'envenenado' | 'quemado' | 'dormido' | 'paralizado' | 'confundido';
 
+/** Lado relativo al jugador que usa la carta o el ataque. */
+export type Lado = 'propio' | 'rival';
+
+/**
+ * Pokémon al que se refiere un paso: el atacante, el Pokémon Defensor, el Activo propio
+ * o el Pokémon elegido antes en un paso `elegir` con esa clave.
+ */
+export type RefPokemon = 'atacante' | 'defensor' | 'activoPropio' | { clave: string };
+
+export type FiltroPokemon =
+  | 'conDano'
+  | 'conEnergia'
+  | 'conDanoYEnergia'
+  | 'evolucionado'
+  /** Básico propio sobre el que se puede poner la Fase 2 elegida con esa clave (Pokémon Breeder). */
+  | { basicoDe: string };
+
+export type FiltroCarta =
+  | 'pokemon'
+  | 'basico'
+  | 'entrenador'
+  /** Fase 2 con un Básico propio en juego sobre el que se podría poner (Pokémon Breeder). */
+  | 'fase2ConBasicoEnJuego';
+
+/** Qué se puede elegir en un paso `elegir`. */
+export type Seleccion =
+  | { de: 'pokemon'; lado: Lado; zona: 'todos' | 'banca'; filtro?: FiltroPokemon }
+  /** Cartas de la mano propia (sin contar la carta que se está jugando). */
+  | { de: 'mano'; filtro?: FiltroCarta }
+  | { de: 'descarte'; lado: Lado; filtro?: FiltroCarta }
+  | { de: 'mazo'; filtro?: FiltroCarta }
+  /** Cartas del mazo propio entre las posiciones `desde` y `hasta` (Pokédex). */
+  | { de: 'topeMazo'; desde: number; hasta: number }
+  /** Cartas de Energía unidas a un Pokémon (la Energía de la Zona cuenta como una carta por unidad). */
+  | { de: 'energia'; en: RefPokemon; tipo?: TipoEnergia }
+  /** Combinaciones mínimas de Energías del Activo propio que pagan su coste de retirada. */
+  | { de: 'energiaRetirada' }
+  /** Ataques de un Pokémon. */
+  | { de: 'ataque'; en: RefPokemon }
+  /** Cartas de evolución de la pila de un Pokémon (Devolution Spray). */
+  | { de: 'evolucion'; en: RefPokemon };
+
 /**
  * Cómo se calcula el daño principal a partir del daño impreso (el número de "30+", "10×", "50-").
  * Después se suma la Debilidad (+20).
@@ -17,7 +59,7 @@ export type CalculoDano =
   | { tipo: 'porCaras'; monedas: number }
   /** Impreso + 10 por cada Energía de `energia` unida y no usada para pagar el coste, hasta `maximo`. */
   | { tipo: 'masPorEnergiaExtra'; energia: TipoEnergia; maximo: number }
-  /** Impreso + 10 por cada Energía unida al defensor. */
+  /** Impreso + 10 por cada carta de Energía unida al defensor. */
   | { tipo: 'masPorEnergiaDefensor' }
   /** Impreso + 10 por cada contador de daño del defensor. */
   | { tipo: 'masPorContadoresDefensor' }
@@ -39,6 +81,7 @@ export type Proteccion =
 
 /** Pasos de un efecto. Se ejecutan en orden; las monedas usan el RNG del duelo. */
 export type Paso =
+  // --- Ataques ---
   /** Lanza una moneda y ejecuta la rama que salga. */
   | { tipo: 'moneda'; cara?: Paso[]; cruz?: Paso[] }
   /** El ataque no hace nada (ni daño ni efectos). */
@@ -51,14 +94,78 @@ export type Paso =
   | { tipo: 'danoPropio'; cantidad: number }
   /** Daño a cada Pokémon de la Banca indicada (sin Debilidad). */
   | { tipo: 'danoBanca'; banca: 'rival' | 'propia' | 'ambas'; cantidad: number }
-  /** Descarta Energías del defensor. */
+  /** El atacante elige y descarta Energías del defensor. */
   | { tipo: 'descartarEnergiaDefensor'; cantidad: number }
   /** Cura daño del atacante; con `siHizoDano`, solo si el ataque hizo daño. */
   | { tipo: 'curarPropio'; cantidad: number | 'todo'; siHizoDano?: boolean }
   /** Protege al atacante durante el siguiente turno del rival. */
   | { tipo: 'proteger'; proteccion: Proteccion }
   /** Durante el siguiente turno del rival, si el defensor ataca, lanza una moneda: con cruz, el ataque no hace nada. */
-  | { tipo: 'monedaAlAtacarDefensor' };
+  | { tipo: 'monedaAlAtacarDefensor' }
+  /** Cambia el Activo rival por uno de su Banca; elige el atacante (Lure) o el rival (Whirlwind). */
+  | { tipo: 'cambiarActivoRival'; eligeRival: boolean }
+  /** El atacante elige un ataque del defensor, que no podrá usarse en el siguiente turno del rival (Amnesia). */
+  | { tipo: 'bloquearAtaqueDefensor' }
+
+  // --- Genéricos (Entrenadores, Energías especiales y ataques) ---
+  /**
+   * Pide a un jugador que elija entre `minimo` y `maximo` opciones de la selección y guarda
+   * la elección con esa clave. Si solo hay una elección posible, se aplica sin preguntar.
+   */
+  | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string }
+  | { tipo: 'robar'; lado: Lado; cantidad: number }
+  /** Baraja la mano (o solo sus Entrenadores) en el mazo. */
+  | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean }
+  | { tipo: 'descartarMano' }
+  /** Mueve las cartas elegidas (de la mano, el descarte o el mazo de su dueño) a otra zona de su dueño. */
+  | { tipo: 'mover'; clave: string; a: 'mano' | 'descarte' | 'mazo' | 'banca'; danoMitadPS?: boolean }
+  | { tipo: 'barajarMazo'; lado: Lado }
+  /** Ordena las `cantidad` cartas de arriba del mazo propio, eligiendo una a una (Pokédex). */
+  | { tipo: 'ordenarTope'; cantidad: number }
+  /** Pone la carta elegida del mazo en la posición indicada (uso interno de ordenarTope). */
+  | { tipo: 'colocarArriba'; clave: string; posicion: number }
+  | { tipo: 'curar'; objetivo: RefPokemon; cantidad: number | 'todo' }
+  | { tipo: 'quitarEstados'; objetivo: RefPokemon }
+  /** Descarta las Energías elegidas (las especiales van al descarte de su dueño). */
+  | { tipo: 'descartarEnergias'; clave: string }
+  /** Descarta Energías del atacante como coste de un ataque (todas, o eligiendo `cantidad`). */
+  | { tipo: 'descartarEnergiaAtacante'; cantidad: number | 'todas'; tipoEnergia?: TipoEnergia }
+  /** Cambia el Activo del dueño del Pokémon elegido por ese Pokémon de su Banca. */
+  | { tipo: 'cambiarActivo'; clave: string }
+  /** Une la carta jugada a un Pokémon con un efecto temporal sobre el daño (PlusPower, Defender). */
+  | {
+      tipo: 'objetoTemporal';
+      objetivo: RefPokemon;
+      efecto: 'masDano' | 'menosDano';
+      cantidad: number;
+      hasta: 'finTurno' | 'finTurnoRival';
+    }
+  /** Pone la Fase 2 elegida directamente sobre el Básico elegido (Pokémon Breeder). */
+  | { tipo: 'evolucionarSaltando'; claveCarta: string; clavePokemon: string }
+  /** Descarta la carta de evolución elegida y las que tenga encima (Devolution Spray). */
+  | { tipo: 'desevolucionar'; claveFase: string }
+  /**
+   * Devuelve el Básico del Pokémon elegido a la mano y descarta lo demás (Scoop Up).
+   * Si era el Activo, su dueño elige otro como tras un KO.
+   */
+  | { tipo: 'devolverAMano'; clave: string }
+  /** Cura todo el daño de los Pokémon propios dañados y descarta sus Energías (Pokémon Center). */
+  | { tipo: 'centroPokemon' }
+  /** Une la Energía especial jugada al Pokémon elegido. */
+  | { tipo: 'unirEnergiaEspecial'; clave: string }
+  /** Bloquea el ataque elegido del defensor durante el siguiente turno del rival (uso interno). */
+  | { tipo: 'bloquearAtaque'; clave: string };
+
+/** Condición para poder jugar un Entrenador. */
+export type RequisitoEntrenador =
+  /** Tener al menos `cantidad` cartas en la mano además de la que se juega. */
+  | { tipo: 'otrasCartasEnMano'; cantidad: number }
+  /** Que la selección tenga al menos una opción. */
+  | { tipo: 'hayOpciones'; seleccion: Seleccion }
+  | { tipo: 'bancaLibre'; lado: Lado }
+  | { tipo: 'pokemonEnJuego'; minimo: number }
+  | { tipo: 'cartasEnMazo'; minimo: number }
+  | { tipo: 'activoConEstado' };
 
 export interface DefinicionAtaque {
   /** Nombre del ataque en el catálogo (se comprueba en un test). */
@@ -72,17 +179,26 @@ export interface DefinicionAtaque {
   efectos?: Paso[];
 }
 
-/** Poder Pokémon (se implementa en la fase 3c). */
+/** Poder Pokémon (se implementa en la segunda parte de la fase 3c). */
 export interface DefinicionPoder {
   nombre: string;
   efectos: Paso[];
 }
 
-/** Entrenador (se implementa en la fase 3c). */
 export interface DefinicionEntrenador {
-  /** Era original: los Entrenadores que muestran a una persona cuentan como Partidario (1 por turno). */
+  /**
+   * Cuenta como Partidario (1 por turno). Regla general en la era original: los Entrenadores
+   * que muestran a una persona; excepciones documentadas en CLAUDE.md.
+   */
   cuentaComoPartidario: boolean;
+  requisitos?: RequisitoEntrenador[];
   efectos: Paso[];
+}
+
+/** Energía especial: se une desde la mano (máximo 1 por turno, sin gastar la Zona). */
+export interface DefinicionEnergiaEspecial {
+  /** Energía que aporta mientras está unida. */
+  aporta: TipoEnergia[];
 }
 
 /** Entrada del registro de una carta, indexada por id de catálogo. */
@@ -92,4 +208,5 @@ export interface RegistroCarta {
   /** Por índice de Poder Pokémon. */
   poderes?: Record<number, DefinicionPoder>;
   entrenador?: DefinicionEntrenador;
+  energiaEspecial?: DefinicionEnergiaEspecial;
 }

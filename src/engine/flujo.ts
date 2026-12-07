@@ -2,7 +2,7 @@
 // Estas funciones mutan el borrador que crea aplicarAccion.
 
 import type { EstadoEspecial } from '../cards/efectos';
-import { cartaDe, enJuego, otro } from './consultas';
+import { cartaDe, cartasUnidas, enJuego, otro } from './consultas';
 import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO } from './reglas';
 import { enteroEntre, lanzarMoneda } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
@@ -16,6 +16,9 @@ export function terminar(estado: EstadoDuelo, resultado: Resultado): void {
   estado.resultado = resultado;
   estado.pendientesSustituir = [];
   estado.trasSustituir = null;
+  estado.cola = [];
+  estado.contexto = null;
+  estado.decision = null;
   registrar(estado, { tipo: 'fin', resultado });
 }
 
@@ -43,8 +46,8 @@ export function proteccionEvitaEfectos(estado: EstadoDuelo, pokemon: PokemonEnJu
 }
 
 /**
- * Pone daño a un Pokémon. Si viene de un ataque del rival, respeta su protección.
- * Devuelve el daño realmente hecho.
+ * Pone daño a un Pokémon. El daño de ataques se reduce con Defender, y si viene de un
+ * ataque del rival respeta su protección. Devuelve el daño realmente hecho.
  */
 export function hacerDano(
   estado: EstadoDuelo,
@@ -54,6 +57,16 @@ export function hacerDano(
   opciones: { debilidad?: boolean; desdeRival?: boolean } = {},
 ): number {
   if (dano <= 0) return 0;
+  if (origen === 'ataque' || origen === 'banca' || origen === 'propio') {
+    const reduccion = pokemon.temporales
+      .filter((t) => t.efecto === 'menosDano')
+      .reduce((suma, t) => suma + t.cantidad, 0);
+    if (reduccion > 0) {
+      registrar(estado, { tipo: 'danoReducido', carta: pokemon.carta, cantidad: Math.min(dano, reduccion) });
+      dano = Math.max(0, dano - reduccion);
+      if (dano === 0) return 0;
+    }
+  }
   if (opciones.desdeRival && proteccionEvitaDano(estado, pokemon, dano)) {
     registrar(estado, { tipo: 'danoEvitado', carta: pokemon.carta, dano });
     return 0;
@@ -85,7 +98,7 @@ export function aplicarEstado(
 
 // --- Turnos ---
 
-function robar(estado: EstadoDuelo, indice: IdJugador): void {
+export function robar(estado: EstadoDuelo, indice: IdJugador): void {
   const jugador = estado.jugadores[indice];
   const carta = jugador.mazo.shift();
   if (carta === undefined) {
@@ -108,11 +121,14 @@ export function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
   estado.fase = 'turno';
   estado.jugadorActual = indice;
   jugador.haRetirado = false;
+  jugador.partidarioJugado = false;
+  jugador.energiaEspecialJugada = false;
   // Los efectos de ataques que ya caducaron se borran.
   for (const j of estado.jugadores) {
     for (const p of enJuego(j)) {
       if (p.efectos.proteccion && p.efectos.proteccion.turno < estado.turno) p.efectos.proteccion = null;
       if (p.efectos.monedaAlAtacar && p.efectos.monedaAlAtacar.turno < estado.turno) p.efectos.monedaAlAtacar = null;
+      if (p.efectos.ataqueBloqueado && p.efectos.ataqueBloqueado.turno < estado.turno) p.efectos.ataqueBloqueado = null;
     }
   }
   registrar(estado, { tipo: 'inicioTurno', turno: estado.turno, jugador: indice });
@@ -178,7 +194,10 @@ function revision(estado: EstadoDuelo): void {
  * Retira los Pokémon fuera de combate de los dos jugadores, reparte puntos y
  * comprueba la victoria. Si alguien se queda sin Activo, pasa a sustituirActivo.
  */
-export function resolverKOs(estado: EstadoDuelo, despues: 'finTurno' | 'siguienteTurno'): 'terminado' | 'sustituir' | 'sigue' {
+export function resolverKOs(
+  estado: EstadoDuelo,
+  despues: 'finTurno' | 'siguienteTurno' | 'continuarTurno',
+): 'terminado' | 'sustituir' | 'sigue' {
   const orden: IdJugador[] = [otro(estado.jugadorActual), estado.jugadorActual];
 
   for (const indice of orden) {
@@ -188,8 +207,8 @@ export function resolverKOs(estado: EstadoDuelo, despues: 'finTurno' | 'siguient
       if (p.dano < carta.ps) continue;
       const rival = otro(indice);
       const puntos = puntosPorKO(carta);
-      // La carta y las de debajo van al descarte; las Energías venían de la Zona y desaparecen.
-      jugador.descarte.push(...p.debajo, p.carta);
+      // Sus cartas van al descarte; la Energía de la Zona desaparece.
+      jugador.descarte.push(...p.debajo, p.carta, ...cartasUnidas(p));
       if (jugador.activo === p) jugador.activo = null;
       else jugador.banca = jugador.banca.filter((b) => b !== p);
       estado.jugadores[rival].puntos += puntos;
@@ -222,10 +241,24 @@ export function resolverKOs(estado: EstadoDuelo, despues: 'finTurno' | 'siguient
   return 'sigue';
 }
 
-/** Fin del turno: la Energía no unida se pierde, revisión, KO y paso al siguiente turno. */
+/** Descarta los objetos temporales (PlusPower, Defender) que caducan al final de este turno. */
+function descartarTemporales(estado: EstadoDuelo): void {
+  for (const jugador of estado.jugadores) {
+    for (const p of enJuego(jugador)) {
+      for (const t of p.temporales.filter((t) => t.turno <= estado.turno)) {
+        jugador.descarte.push(t.carta);
+        registrar(estado, { tipo: 'objetoDescartado', carta: t.carta, pokemon: p.carta });
+      }
+      p.temporales = p.temporales.filter((t) => t.turno > estado.turno);
+    }
+  }
+}
+
+/** Fin del turno: la Energía no unida se pierde, objetos temporales, revisión, KO y paso al siguiente turno. */
 export function finalizarTurno(estado: EstadoDuelo): void {
   const indice = estado.jugadorActual;
   const jugador = estado.jugadores[indice];
+  descartarTemporales(estado);
   if (jugador.energiaDisponible !== null) {
     registrar(estado, { tipo: 'energiaPerdida', jugador: indice, energia: jugador.energiaDisponible });
     jugador.energiaDisponible = null;

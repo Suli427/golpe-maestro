@@ -5,6 +5,7 @@ import type { Accion } from './acciones';
 import { comprobarAtaque } from './ataque';
 import { cartaDe, enJuego, esBasico, inmovilizado } from './consultas';
 import { motivoNoEvolucion } from './duelo';
+import { motivoNoJugarCarta } from './interprete';
 import { MAX_BANCA } from './reglas';
 import type { EstadoDuelo, IdJugador } from './tipos';
 
@@ -47,6 +48,10 @@ function accionesTurno(estado: EstadoDuelo): Accion[] {
   }
 
   for (const uid of jugador.mano) {
+    if (motivoNoJugarCarta(estado, indice, uid) === null) acciones.push({ tipo: 'jugarCarta', jugador: indice, carta: uid });
+  }
+
+  for (const uid of jugador.mano) {
     if (esBasico(estado, uid)) continue;
     for (const p of propios) {
       if (motivoNoEvolucion(estado, indice, uid, p.carta) === null) {
@@ -79,6 +84,11 @@ export function accionesLegales(estado: EstadoDuelo): Accion[] {
       return [...accionesPreparacion(estado, 0), ...accionesPreparacion(estado, 1)];
     case 'turno':
       return accionesTurno(estado);
+    case 'decision': {
+      const decision = estado.decision;
+      if (!decision) return [];
+      return decision.validas.map((eleccion): Accion => ({ tipo: 'decidir', jugador: decision.jugador, eleccion }));
+    }
     case 'sustituirActivo':
       return estado.pendientesSustituir.flatMap((indice) =>
         estado.jugadores[indice].banca.map((p): Accion => ({ tipo: 'elegirActivo', jugador: indice, carta: p.carta })),

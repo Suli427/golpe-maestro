@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { aplicarAccion, crearDuelo } from './duelo';
+import { aplicarAccion, crearDuelo, esBasico } from './duelo';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
 import { accionesLegales } from './legales';
-import { ID, carta, estadoDePrueba } from './pruebas/ayudas';
+import { ID, carta, estadoDePrueba, tipos } from './pruebas/ayudas';
 import { LIMITE_TURNOS } from './reglas';
 import type { EstadoDuelo, IdJugador } from './tipos';
 
@@ -23,7 +23,7 @@ function duelo(semilla: number): EstadoDuelo {
 function prepararAmbos(estado: EstadoDuelo): EstadoDuelo {
   let e = estado;
   for (const jugador of [0, 1] as IdJugador[]) {
-    const activo = e.jugadores[jugador].mano.find((uid) => e.definiciones[e.instancias[uid]!]!.fase === 'Básico')!;
+    const activo = e.jugadores[jugador].mano.find((uid) => esBasico(e, uid))!;
     e = aplicarAccion(e, { tipo: 'colocarInicial', jugador, activo, banca: [] });
   }
   return e;
@@ -69,7 +69,7 @@ describe('crearDuelo', () => {
     ).toThrow(/Básico/);
     expect(() =>
       crearDuelo({
-        mazos: [[...mazoSimple().slice(1), carta('base1-91')], mazoSimple()],
+        mazos: [[...mazoSimple().slice(1), carta('base1-81')], mazoSimple()],
         tiposEnergia: [['Fuego'], ['Agua']],
         semilla: 1,
       }),
@@ -150,7 +150,7 @@ describe('turno', () => {
 
   it('une 1 Energía por turno, al Activo o a la Banca', () => {
     const e = aplicarAccion(base(), { tipo: 'unirEnergia', jugador: 0, destino: 'j0-02' });
-    expect(e.jugadores[0].banca[0]?.energias).toEqual(['Lucha']);
+    expect(e.jugadores[0].banca[0]?.energias).toEqual([{ tipo: 'Lucha', carta: null }]);
     expect(e.jugadores[0].energiaDisponible).toBeNull();
     expect(() => aplicarAccion(e, { tipo: 'unirEnergia', jugador: 0, destino: 'j0-01' })).toThrow(/No hay Energía/);
   });
@@ -221,17 +221,44 @@ describe('turno', () => {
 });
 
 describe('retirada', () => {
-  it('descarta tantas Energías como el coste (las últimas unidas) y cambia el Activo', () => {
+  it('el jugador elige qué Energías descarta para pagar el coste y cambia el Activo', () => {
     const e = estadoDePrueba({
       jugadores: [
         { activo: { id: ID.hitmonchan, energias: ['Agua', 'Lucha', 'Fuego'], dano: 30 }, banca: [ID.rattata] },
         { activo: ID.rattata },
       ],
     });
-    const e2 = aplicarAccion(e, { tipo: 'retirar', jugador: 0, nuevoActivo: 'j0-02' });
+    const pendiente = aplicarAccion(e, { tipo: 'retirar', jugador: 0, nuevoActivo: 'j0-02' });
+    expect(pendiente.fase).toBe('decision');
+    expect(pendiente.decision?.validas).toEqual([
+      ['j0-01/e0', 'j0-01/e1'],
+      ['j0-01/e0', 'j0-01/e2'],
+      ['j0-01/e1', 'j0-01/e2'],
+    ]);
+    // Mientras hay una decisión pendiente no se puede hacer otra cosa.
+    expect(() => aplicarAccion(pendiente, { tipo: 'pasar', jugador: 0 })).toThrow(AccionInvalida);
+    expect(() => aplicarAccion(pendiente, { tipo: 'decidir', jugador: 0, eleccion: ['j0-01/e0'] })).toThrow(/no válida/);
+    expect(() => aplicarAccion(pendiente, { tipo: 'decidir', jugador: 1, eleccion: ['j0-01/e0', 'j0-01/e2'] })).toThrow(
+      /jugador 0/,
+    );
+
+    // El orden de la elección no importa.
+    const e2 = aplicarAccion(pendiente, { tipo: 'decidir', jugador: 0, eleccion: ['j0-01/e2', 'j0-01/e0'] });
+    expect(e2.fase).toBe('turno');
     expect(e2.jugadores[0].activo?.carta).toBe('j0-02');
-    expect(e2.jugadores[0].banca[0]).toMatchObject({ carta: 'j0-01', energias: ['Agua'], dano: 30, turnoEnJuego: 0 });
+    expect(e2.jugadores[0].banca[0]).toMatchObject({ carta: 'j0-01', dano: 30, turnoEnJuego: 0 });
+    expect(tipos(e2.jugadores[0].banca[0])).toEqual(['Lucha']);
+    expect(e2.registro.at(-1)).toEqual({ tipo: 'retirar', jugador: 0, anterior: 'j0-01', nuevo: 'j0-02', descartadas: ['Agua', 'Fuego'] });
     expect(e2.jugadorActual).toBe(0);
+  });
+
+  it('si solo hay una forma de pagar la retirada, no pregunta', () => {
+    const e = estadoDePrueba({
+      jugadores: [{ activo: { id: ID.hitmonchan, energias: ['Lucha', 'Lucha', 'Lucha'] }, banca: [ID.rattata] }, { activo: ID.rattata }],
+    });
+    const e2 = aplicarAccion(e, { tipo: 'retirar', jugador: 0, nuevoActivo: 'j0-02' });
+    expect(e2.fase).toBe('turno');
+    expect(tipos(e2.jugadores[0].banca[0])).toEqual(['Lucha']);
   });
 
   it('solo una vez por turno, con Energía suficiente y con Banca', () => {

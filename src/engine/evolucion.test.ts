@@ -23,7 +23,7 @@ describe('Evolución', () => {
     const activo = e.jugadores[0].activo!;
     expect(activo.carta).toBe('j0-03');
     expect(activo.debajo).toEqual(['j0-01']);
-    expect(activo.energias).toEqual(['Fuego', 'Agua']);
+    expect(activo.energias.map((u) => u.tipo)).toEqual(['Fuego', 'Agua']);
     expect(activo.dano).toBe(20);
     expect(activo.estados).toEqual({ veneno: null, quemado: false, rotacion: null });
     expect(e.jugadores[0].mano).toEqual(['j0-04', 'j0-05']);

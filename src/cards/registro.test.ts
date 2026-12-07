@@ -29,7 +29,7 @@ describe('Registro de efectos', () => {
     }
   });
 
-  it('implementa 104 de los 114 ataques de los Pokémon de base1; quedan fuera los 10 previstos', () => {
+  it('implementa 108 de los 114 ataques de los Pokémon de base1; quedan fuera los 6 previstos', () => {
     const fuera: string[] = [];
     let total = 0;
     for (const carta of pokemonBase1) {
@@ -42,15 +42,11 @@ describe('Registro de efectos', () => {
     expect(total).toBe(114);
     expect(fuera).toEqual([
       'base1-5 Metronome',
-      'base1-12 Lure',
-      'base1-22 Whirlwind',
       'base1-22 Mirror Move',
       'base1-27 Leek Slap',
-      'base1-38 Amnesia',
       'base1-39 Conversion 1',
       'base1-39 Conversion 2',
       'base1-50 Destiny Bond',
-      'base1-57 Whirlwind',
     ]);
   });
 
@@ -60,8 +56,10 @@ describe('Registro de efectos', () => {
     expect(jugable('base1-58')).toBe(true); // Pikachu: Thunder Jolt registrado
     expect(jugable('base1-5')).toBe(false); // Clefairy: Metronome sin implementar
     expect(jugable('base1-4')).toBe(false); // Charizard: Poder Energy Burn (3c)
-    expect(jugable('base1-91')).toBe(false); // Bill: Entrenador (3c)
-    expect(jugable('base1-96')).toBe(false); // Doble Incolora: Energía especial (3c)
+    expect(jugable('base1-91')).toBe(true); // Bill: Entrenador registrado
+    expect(jugable('base1-96')).toBe(true); // Doble Incolora: Energía especial registrada
+    expect(jugable('base1-70')).toBe(false); // Clefairy Doll: con Fósil
+    expect(jugable('base1-81')).toBe(false); // Energy Retrieval: excluida
     expect(jugable('base1-97')).toBe(false); // Energía básica: no va en el mazo
     expect(jugable('base2-1')).toBe(false); // Clefable de Jungla: aún sin registro
   });
@@ -74,15 +72,35 @@ describe('Registro de efectos', () => {
       'Charizard',
       'Clefairy',
       'Machamp',
-      'Ninetales',
       'Venusaur',
       'Electrode',
       'Pidgeotto',
       "Farfetch'd",
-      'Poliwhirl',
       'Porygon',
       'Gastly',
-      'Pidgey',
     ]);
+  });
+
+  it('registra todos los Entrenadores de base1 menos Clefairy Doll y Energy Retrieval, con cuentaComoPartidario explícito', () => {
+    const entrenadores = catalogo.cartas.filter((c) => c.serie === 'base1' && c.categoria === 'Entrenador');
+    expect(entrenadores.filter((c) => !cartaJugable(c)).map((c) => c.nombre)).toEqual(['Clefairy Doll', 'Energy Retrieval']);
+    const partidarios = entrenadores
+      .filter((c) => REGISTRO[c.id]?.entrenador?.cuentaComoPartidario === true)
+      .map((c) => c.nombre);
+    // Regla general: muestran a una persona. Excepciones: Super Energy Removal, Energy Removal y Gust of Wind.
+    expect(partidarios).toEqual([
+      'Impostor Professor Oak',
+      'Lass',
+      'Pokémon Breeder',
+      'Pokémon Trader',
+      'Super Energy Removal',
+      'Professor Oak',
+      'Bill',
+      'Energy Removal',
+      'Gust of Wind',
+    ]);
+    for (const c of entrenadores.filter((c) => cartaJugable(c))) {
+      expect(typeof REGISTRO[c.id]?.entrenador?.cuentaComoPartidario, c.nombre).toBe('boolean');
+    }
   });
 });

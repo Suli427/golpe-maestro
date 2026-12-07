@@ -1,11 +1,14 @@
-// Efectos de ataque de Edición Básica (base1). Los ataques sin texto y con daño fijo
-// no necesitan entrada. Los Poderes Pokémon llegan en la fase 3c.
+// Efectos de Edición Básica (base1): ataques, Entrenadores y Energía especial. Los ataques
+// sin texto y con daño fijo no necesitan entrada. Los Poderes Pokémon llegan en la segunda
+// parte de la fase 3c.
 //
-// Ataques excluidos de momento (necesitan decisiones pendientes u otras mecánicas, ver CLAUDE.md):
-// Metronome (base1-5), Lure (base1-12), Whirlwind (base1-22, base1-57), Mirror Move (base1-22),
-// Leek Slap (base1-27), Amnesia (base1-38), Conversion 1 y 2 (base1-39), Destiny Bond (base1-50).
+// Ataques excluidos de momento (necesitan otras mecánicas, ver CLAUDE.md):
+// Metronome (base1-5), Mirror Move (base1-22), Leek Slap (base1-27), Conversion 1 y 2 (base1-39),
+// Destiny Bond (base1-50).
+// Entrenadores excluidos: Clefairy Doll (base1-70, con Mysterious Fossil en la fase de Fósil)
+// y Energy Retrieval (base1-81, sin Energía básica en el descarte).
 
-import type { DefinicionAtaque, EstadoEspecial, Paso, RegistroCarta } from '../efectos';
+import type { DefinicionAtaque, DefinicionEntrenador, EstadoEspecial, Paso, RegistroCarta, Seleccion } from '../efectos';
 
 // --- Atajos para escribir las entradas ---
 
@@ -55,6 +58,33 @@ const descartaEnergiaDefensor = (nombre: string): DefinicionAtaque => ({
   nombre,
   efectos: [{ tipo: 'descartarEnergiaDefensor', cantidad: 1 }],
 });
+/** Whirlwind: el rival elige un Pokémon de su Banca y lo cambia por el Defensor (después del daño). */
+const remolino: DefinicionAtaque = {
+  nombre: 'Whirlwind',
+  efectos: [{ tipo: 'cambiarActivoRival', eligeRival: true }],
+};
+
+// --- Atajos para los Entrenadores ---
+
+/** Elegir exactamente una opción. */
+const elegirUno = (clave: string, seleccion: Seleccion, motivo: string): Paso => ({
+  tipo: 'elegir',
+  clave,
+  seleccion,
+  minimo: 1,
+  maximo: 1,
+  motivo,
+});
+const hay = (seleccion: Seleccion) => ({ tipo: 'hayOpciones' as const, seleccion });
+const partidario = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisitos']): DefinicionEntrenador =>
+  requisitos ? { cuentaComoPartidario: true, requisitos, efectos } : { cuentaComoPartidario: true, efectos };
+const objeto = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisitos']): DefinicionEntrenador =>
+  requisitos ? { cuentaComoPartidario: false, requisitos, efectos } : { cuentaComoPartidario: false, efectos };
+
+const BANCA_RIVAL: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'banca' };
+const BANCA_PROPIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'banca' };
+const RIVAL_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'todos', filtro: 'conEnergia' };
+const PROPIO_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conEnergia' };
 
 export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   // Alakazam (Poder Damage Swap: 3c)
@@ -69,7 +99,6 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
     },
   },
   // Charizard (Poder Energy Burn: 3c)
-  // TODO(3c, decisión pendiente): elegir qué 2 Energías se descartan.
   'base1-4': { ataques: { 0: { nombre: 'Fire Spin', descartarEnergia: { cantidad: 2 } } } },
   // Clefairy: Metronome excluido
   'base1-5': { ataques: { 0: monedaEstado('Sing', 'dormido') } },
@@ -99,10 +128,14 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
       1: { nombre: 'Toxic', efectos: [estado('envenenado', 20)] },
     },
   },
-  // Ninetales: Lure excluido
-  'base1-12': { ataques: { 1: descartaUna('Fire Blast', 'Fuego') } },
+  // Ninetales
+  'base1-12': {
+    ataques: {
+      0: { nombre: 'Lure', efectos: [{ tipo: 'cambiarActivoRival', eligeRival: false }] },
+      1: descartaUna('Fire Blast', 'Fuego'),
+    },
+  },
   // Poliwrath
-  // TODO(3c, decisión pendiente): el atacante elige qué Energía del defensor se descarta.
   'base1-13': { ataques: { 0: aguaExtra('Water Gun'), 1: descartaEnergiaDefensor('Whirlpool') } },
   // Raichu
   'base1-14': {
@@ -125,7 +158,8 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-20': { ataques: { 0: monedaEstado('Thundershock', 'paralizado'), 1: caraMasDiezCruzDiez('Thunderpunch') } },
   // Electrode (Poder Buzzap: 3c)
   'base1-21': { ataques: { 0: cruzDanoPropio('Electric Shock', 10) } },
-  // Pidgeotto: Whirlwind y Mirror Move excluidos
+  // Pidgeotto: Mirror Move excluido
+  'base1-22': { ataques: { 0: remolino } },
   // Arcanine
   'base1-23': { ataques: { 0: descartaUna('Flamethrower', 'Fuego'), 1: { nombre: 'Take Down', efectos: [danoPropio(30)] } } },
   // Charmeleon
@@ -163,8 +197,10 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-36': { ataques: { 1: descartaUna('Flamethrower', 'Fuego') } },
   // Nidorino
   'base1-37': { ataques: { 0: porCaras('Double Kick') } },
-  // Poliwhirl: Amnesia excluido
-  'base1-38': { ataques: { 1: porCaras('Doubleslap') } },
+  // Poliwhirl
+  'base1-38': {
+    ataques: { 0: { nombre: 'Amnesia', efectos: [{ tipo: 'bloquearAtaqueDefensor' }] }, 1: porCaras('Doubleslap') },
+  },
   // Porygon: Conversion 1 y 2 excluidos
   // Raticate
   'base1-40': { ataques: { 1: { nombre: 'Super Fang', dano: { tipo: 'mitadPSRestantesDefensor' } } } },
@@ -204,7 +240,8 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-55': { ataques: { 0: { nombre: 'Horn Hazard', efectos: [siCruz({ tipo: 'anular' })] } } },
   // Onix
   'base1-56': { ataques: { 1: { nombre: 'Harden', efectos: [{ tipo: 'proteger', proteccion: 'danoHasta30' }] } } },
-  // Pidgey: Whirlwind excluido
+  // Pidgey
+  'base1-57': { ataques: { 0: remolino } },
   // Pikachu
   'base1-58': { ataques: { 1: cruzDanoPropio('Thunder Jolt', 10) } },
   // Poliwag
@@ -223,4 +260,239 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-68': { ataques: { 0: monedaEstado('Confuse Ray', 'confundido') } },
   // Weedle
   'base1-69': { ataques: { 0: monedaEstado('Poison Sting', 'envenenado') } },
+
+  // --- Entrenadores ---
+  // cuentaComoPartidario es explícito en cada carta (regla en CLAUDE.md): Partidario si la
+  // carta muestra a una persona, más las excepciones Gust of Wind, Energy Removal y
+  // Super Energy Removal.
+
+  // Computer Search: descarta 2 cartas de la mano, busca 1 carta en el mazo.
+  'base1-71': {
+    entrenador: objeto(
+      [
+        { tipo: 'elegir', clave: 'descartes', seleccion: { de: 'mano' }, minimo: 2, maximo: 2, motivo: 'Cartas que descartar' },
+        { tipo: 'mover', clave: 'descartes', a: 'descarte' },
+        elegirUno('buscada', { de: 'mazo' }, 'Carta del mazo que poner en la mano'),
+        { tipo: 'mover', clave: 'buscada', a: 'mano' },
+        { tipo: 'barajarMazo', lado: 'propio' },
+      ],
+      [
+        { tipo: 'otrasCartasEnMano', cantidad: 2 },
+        { tipo: 'cartasEnMazo', minimo: 1 },
+      ],
+    ),
+  },
+  // Devolution Spray: descarta las fases de evolución elegidas de un Pokémon propio.
+  'base1-72': {
+    entrenador: objeto(
+      [
+        elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'evolucionado' }, 'Pokémon que desevolucionar'),
+        elegirUno('fase', { de: 'evolucion', en: { clave: 'pokemon' } }, 'Fase desde la que se descartan las evoluciones'),
+        { tipo: 'desevolucionar', claveFase: 'fase' },
+      ],
+      [hay({ de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'evolucionado' })],
+    ),
+  },
+  // Impostor Professor Oak (adaptado): el rival baraja su mano en el mazo y roba 3.
+  'base1-73': {
+    entrenador: partidario([
+      { tipo: 'barajarManoEnMazo', lado: 'rival' },
+      { tipo: 'robar', lado: 'rival', cantidad: 3 },
+    ]),
+  },
+  // Item Finder: descarta 2 cartas de la mano, recupera un Entrenador del descarte.
+  'base1-74': {
+    entrenador: objeto(
+      [
+        { tipo: 'elegir', clave: 'descartes', seleccion: { de: 'mano' }, minimo: 2, maximo: 2, motivo: 'Cartas que descartar' },
+        { tipo: 'mover', clave: 'descartes', a: 'descarte' },
+        elegirUno('recuperada', { de: 'descarte', lado: 'propio', filtro: 'entrenador' }, 'Entrenador que recuperar'),
+        { tipo: 'mover', clave: 'recuperada', a: 'mano' },
+      ],
+      [
+        { tipo: 'otrasCartasEnMano', cantidad: 2 },
+        hay({ de: 'descarte', lado: 'propio', filtro: 'entrenador' }),
+      ],
+    ),
+  },
+  // Lass: los dos jugadores barajan los Entrenadores de su mano en su mazo.
+  'base1-75': {
+    entrenador: partidario([
+      { tipo: 'barajarManoEnMazo', lado: 'propio', soloEntrenadores: true },
+      { tipo: 'barajarManoEnMazo', lado: 'rival', soloEntrenadores: true },
+    ]),
+  },
+  // Pokémon Breeder: pone una Fase 2 de la mano sobre su Básico (si ese Básico pudiera evolucionar).
+  'base1-76': {
+    entrenador: partidario(
+      [
+        elegirUno('carta', { de: 'mano', filtro: 'fase2ConBasicoEnJuego' }, 'Fase 2 que poner'),
+        elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: { basicoDe: 'carta' } }, 'Básico que evoluciona'),
+        { tipo: 'evolucionarSaltando', claveCarta: 'carta', clavePokemon: 'pokemon' },
+      ],
+      [hay({ de: 'mano', filtro: 'fase2ConBasicoEnJuego' })],
+    ),
+  },
+  // Pokémon Trader: cambia un Pokémon de la mano por uno del mazo.
+  'base1-77': {
+    entrenador: partidario(
+      [
+        elegirUno('entrega', { de: 'mano', filtro: 'pokemon' }, 'Pokémon de la mano que cambiar'),
+        elegirUno('recibe', { de: 'mazo', filtro: 'pokemon' }, 'Pokémon del mazo que poner en la mano'),
+        { tipo: 'mover', clave: 'recibe', a: 'mano' },
+        { tipo: 'mover', clave: 'entrega', a: 'mazo' },
+        { tipo: 'barajarMazo', lado: 'propio' },
+      ],
+      [hay({ de: 'mano', filtro: 'pokemon' }), hay({ de: 'mazo', filtro: 'pokemon' })],
+    ),
+  },
+  // Scoop Up: devuelve el Básico de un Pokémon propio a la mano y descarta lo demás.
+  'base1-78': {
+    entrenador: objeto(
+      [
+        elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos' }, 'Pokémon que devolver a la mano'),
+        { tipo: 'devolverAMano', clave: 'pokemon' },
+      ],
+      // Sin otro Pokémon en juego, el jugador se quedaría sin Pokémon.
+      [{ tipo: 'pokemonEnJuego', minimo: 2 }],
+    ),
+  },
+  // Super Energy Removal: descarta 1 Energía propia para descartar hasta 2 de un Pokémon rival.
+  'base1-79': {
+    entrenador: partidario(
+      [
+        elegirUno('propio', PROPIO_CON_ENERGIA, 'Pokémon propio del que descartar 1 Energía'),
+        elegirUno('energiaPropia', { de: 'energia', en: { clave: 'propio' } }, 'Energía propia que descartar'),
+        { tipo: 'descartarEnergias', clave: 'energiaPropia' },
+        elegirUno('rival', RIVAL_CON_ENERGIA, 'Pokémon rival del que descartar Energías'),
+        {
+          tipo: 'elegir',
+          clave: 'energiasRival',
+          seleccion: { de: 'energia', en: { clave: 'rival' } },
+          minimo: 1,
+          maximo: 2,
+          motivo: 'Energías del rival que descartar (hasta 2)',
+        },
+        { tipo: 'descartarEnergias', clave: 'energiasRival' },
+      ],
+      [hay(PROPIO_CON_ENERGIA), hay(RIVAL_CON_ENERGIA)],
+    ),
+  },
+  // Defender: −20 al daño de ataques que recibe ese Pokémon hasta el final del siguiente turno rival.
+  'base1-80': {
+    entrenador: objeto([
+      elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos' }, 'Pokémon al que unir Defender'),
+      { tipo: 'objetoTemporal', objetivo: { clave: 'pokemon' }, efecto: 'menosDano', cantidad: 20, hasta: 'finTurnoRival' },
+    ]),
+  },
+  // Full Heal (adaptado): el Activo propio se cura de todos los estados, también Quemado.
+  'base1-82': {
+    entrenador: objeto([{ tipo: 'quitarEstados', objetivo: 'activoPropio' }], [{ tipo: 'activoConEstado' }]),
+  },
+  // Maintenance: baraja 2 cartas de la mano en el mazo y roba 1.
+  'base1-83': {
+    entrenador: objeto(
+      [
+        { tipo: 'elegir', clave: 'cartas', seleccion: { de: 'mano' }, minimo: 2, maximo: 2, motivo: 'Cartas que barajar en el mazo' },
+        { tipo: 'mover', clave: 'cartas', a: 'mazo' },
+        { tipo: 'barajarMazo', lado: 'propio' },
+        { tipo: 'robar', lado: 'propio', cantidad: 1 },
+      ],
+      [{ tipo: 'otrasCartasEnMano', cantidad: 2 }],
+    ),
+  },
+  // PlusPower: +10 al daño del ataque del Activo este turno.
+  'base1-84': {
+    entrenador: objeto([
+      { tipo: 'objetoTemporal', objetivo: 'activoPropio', efecto: 'masDano', cantidad: 10, hasta: 'finTurno' },
+    ]),
+  },
+  // Pokémon Center: cura todo el daño de los Pokémon propios dañados y descarta sus Energías.
+  'base1-85': {
+    entrenador: objeto([{ tipo: 'centroPokemon' }], [hay({ de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conDano' })]),
+  },
+  // Pokémon Flute: pone un Básico del descarte rival en su Banca.
+  'base1-86': {
+    entrenador: objeto(
+      [
+        elegirUno('carta', { de: 'descarte', lado: 'rival', filtro: 'basico' }, 'Básico del descarte rival'),
+        { tipo: 'mover', clave: 'carta', a: 'banca' },
+      ],
+      [{ tipo: 'bancaLibre', lado: 'rival' }, hay({ de: 'descarte', lado: 'rival', filtro: 'basico' })],
+    ),
+  },
+  // Pokédex: ordena las 5 cartas de arriba del mazo.
+  'base1-87': {
+    entrenador: objeto([{ tipo: 'ordenarTope', cantidad: 5 }], [{ tipo: 'cartasEnMazo', minimo: 1 }]),
+  },
+  // Professor Oak (adaptado): descarta la mano y roba 4.
+  'base1-88': {
+    entrenador: partidario([
+      { tipo: 'descartarMano' },
+      { tipo: 'robar', lado: 'propio', cantidad: 4 },
+    ]),
+  },
+  // Revive: pone un Básico del descarte propio en la Banca con daño igual a la mitad de sus PS.
+  'base1-89': {
+    entrenador: objeto(
+      [
+        elegirUno('carta', { de: 'descarte', lado: 'propio', filtro: 'basico' }, 'Básico que revivir'),
+        { tipo: 'mover', clave: 'carta', a: 'banca', danoMitadPS: true },
+      ],
+      [{ tipo: 'bancaLibre', lado: 'propio' }, hay({ de: 'descarte', lado: 'propio', filtro: 'basico' })],
+    ),
+  },
+  // Super Potion: descarta 1 Energía de un Pokémon propio para curarle 40.
+  'base1-90': {
+    entrenador: objeto(
+      [
+        elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conDanoYEnergia' }, 'Pokémon que curar'),
+        elegirUno('energia', { de: 'energia', en: { clave: 'pokemon' } }, 'Energía que descartar'),
+        { tipo: 'descartarEnergias', clave: 'energia' },
+        { tipo: 'curar', objetivo: { clave: 'pokemon' }, cantidad: 40 },
+      ],
+      [hay({ de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conDanoYEnergia' })],
+    ),
+  },
+  // Bill: roba 2.
+  'base1-91': { entrenador: partidario([{ tipo: 'robar', lado: 'propio', cantidad: 2 }]) },
+  // Energy Removal (Partidario por excepción): descarta 1 Energía de un Pokémon rival.
+  'base1-92': {
+    entrenador: partidario(
+      [
+        elegirUno('rival', RIVAL_CON_ENERGIA, 'Pokémon rival del que descartar 1 Energía'),
+        elegirUno('energia', { de: 'energia', en: { clave: 'rival' } }, 'Energía que descartar'),
+        { tipo: 'descartarEnergias', clave: 'energia' },
+      ],
+      [hay(RIVAL_CON_ENERGIA)],
+    ),
+  },
+  // Gust of Wind (Partidario por excepción): cambia el Activo rival por uno de su Banca.
+  'base1-93': {
+    entrenador: partidario(
+      [elegirUno('nuevo', BANCA_RIVAL, 'Pokémon de la Banca rival que pasa a ser el Activo'), { tipo: 'cambiarActivo', clave: 'nuevo' }],
+      [hay(BANCA_RIVAL)],
+    ),
+  },
+  // Potion: cura 20 a un Pokémon propio.
+  'base1-94': {
+    entrenador: objeto(
+      [
+        elegirUno('pokemon', { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conDano' }, 'Pokémon que curar'),
+        { tipo: 'curar', objetivo: { clave: 'pokemon' }, cantidad: 20 },
+      ],
+      [hay({ de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conDano' })],
+    ),
+  },
+  // Switch: cambia el Activo propio por uno de la Banca.
+  'base1-95': {
+    entrenador: objeto(
+      [elegirUno('nuevo', BANCA_PROPIA, 'Pokémon de la Banca que pasa a ser el Activo'), { tipo: 'cambiarActivo', clave: 'nuevo' }],
+      [hay(BANCA_PROPIA)],
+    ),
+  },
+
+  // --- Energía especial ---
+  // Double Colorless Energy: aporta 2 Energías Incoloras.
+  'base1-96': { energiaEspecial: { aporta: ['Incoloro', 'Incoloro'] } },
 };

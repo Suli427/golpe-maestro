@@ -4,3 +4,4 @@
 export * from './catalogo';
 export * from './efectos';
 export * from './registro';
+export * from './evoluciones';

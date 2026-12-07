@@ -65,17 +65,28 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - Confundido: al atacar, moneda: con cruz el ataque no ocurre (sin daño a sí mismo). Puede retirarse.
   - Dormido, Paralizado y Confundido se sustituyen entre sí; Envenenado y Quemado se acumulan con todo.
   - Retirarse, evolucionar o ir a la Banca quitan los estados.
+- Decisiones: cuando un efecto pide elegir (Energías al retirarse o como coste, objetivos de un Entrenador...), el motor se detiene en la fase `decision` con las combinaciones válidas; las equivalentes (misma carta o mismo tipo de Energía) se ofrecen una sola vez y si solo hay una se aplica sin preguntar. Se responde con la acción `decidir`.
+- Límite de la mano: una carta que iría a una mano con 10 cartas va al descarte, tanto al robar como por efectos (Scoop Up, Computer Search...).
 - Comprobar cada regla con el juego oficial antes de darla por buena.
 
 ## Reglamento de conversión (cartas clásicas → reglas de Pocket)
 
 - Energía básica: no va en el mazo; la genera la Zona de Energía. Los costes de ataque impresos se respetan.
-- Energía especial: carta del mazo que se une desde la mano como efecto. No gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Incolora = 2 Incoloras).
+- Energía especial: carta del mazo que se une desde la mano como efecto. No gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Incolora = 2 Incoloras). Cuenta como una sola carta de Energía (al descartar o al pagar la retirada) y va al descarte de su dueño. Cada Energía de la Zona unida cuenta como una carta de Energía.
 - Premios → puntos: cada Pokémon da tantos puntos como Premios daba (normal 1; EX, GX, V y ex 2; VMAX 3).
 - «Busca Energía en tu mazo o pila de descartes» → se toma de la Zona de Energía.
 - Banca de 5 → banca de 3.
 - Debilidad ×2 → +20 de daño. Resistencia: se ignora.
-- Era original (Base, Jungla, Fósil, Team Rocket): no existían los Partidarios. Los Entrenadores que muestran a una persona (Profesor Oak, Bill, Impostor del Profesor Oak...) cuentan como Partidario: 1 por turno. Al programar cada Entrenador de la era original, su registro en `src/cards` lleva un campo explícito `cuentaComoPartidario` (true o false), y el motor usa ese campo para el límite de 1 Partidario por turno.
+- Era original (Base, Jungla, Fósil, Team Rocket): no existían los Partidarios.
+  - Regla general: los Entrenadores que muestran a una persona (Professor Oak, Bill, Impostor Professor Oak, Lass, Pokémon Breeder, Pokémon Trader...) cuentan como Partidario: 1 por turno. El resto son Objetos, sin límite.
+  - Excepciones que cuentan como Partidario aunque no muestren a una persona, por su fuerza: Gust of Wind, Energy Removal y Super Energy Removal.
+  - Cada Entrenador lleva en su registro de `src/cards` el campo explícito `cuentaComoPartidario` (true o false); nunca se deduce de la imagen. El motor usa ese campo para el límite de 1 Partidario por turno.
+- Entrenadores de base1 adaptados (el resto se juega tal como está impreso):
+  - Professor Oak: descarta la mano y roba 4 (no 7).
+  - Impostor Professor Oak: el rival baraja la mano en su mazo y roba 3 (no 7).
+  - Full Heal: quita todos los estados del Activo, también Quemado.
+  - PlusPower y Defender: Objetos que se unen al Pokémon con un efecto temporal (+10 al daño de su ataque este turno; −20 al daño de ataques que recibe hasta el final del siguiente turno rival) y después se descartan.
+- Entrenadores excluidos: Energy Retrieval (no hay Energía básica en el descarte) y Clefairy Doll (se hará con Mysterious Fossil en la fase de Fósil).
 - Si una carta no se puede adaptar con sentido, no entra en el catálogo.
 
 ## Reglas del proyecto
@@ -84,7 +95,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Toda aleatoriedad usa el RNG con semilla de `src/engine/rng.ts`, guardado en el estado.
 - Solo cartas reales del TCG clásico. No inventar cartas ni cambiar sus textos o números: la adaptación se hace en el efecto programado, siguiendo el reglamento de conversión.
 - Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (`cartaJugable`, comprobado en `validarMazo` y `crearDuelo`).
-- Registro de efectos (`src/cards/registro/`, un archivo por serie): los efectos se describen como datos con los bloques de `src/cards/efectos.ts` y el motor los interpreta (`src/engine/ataque.ts`). Los ataques sin texto y con daño fijo no necesitan entrada. Un efecto que no encaje en los bloques se añade como bloque nuevo, reutilizable, con su test.
+- Registro de efectos (`src/cards/registro/`, un archivo por serie): los efectos se describen como datos con los bloques de `src/cards/efectos.ts` y el motor los interpreta con una cola de tareas que se puede pausar con una decisión (`src/engine/interprete.ts` y `src/engine/ataque.ts`). Los ataques sin texto y con daño fijo no necesitan entrada. Un efecto que no encaje en los bloques se añade como bloque nuevo, reutilizable, con su test.
 - El estado de la run en curso (mazo, botín, reintentos) y el progreso entre runs (reputación, mejoras, trofeos, historia) se guardan por separado.
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
 - Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
@@ -98,16 +109,14 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - `npm run build`: comprobación de tipos y build de producción
 - `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
-## Pendiente para la fase 3c
+## Pendiente para la fase 3c (segunda parte)
 
-- Primero, un mecanismo genérico de «decisión pendiente»: el motor pide a un jugador que elija una carta, un Pokémon o una Energía en mitad de una acción.
-- TODO de elegir Energía (hoy se descartan las últimas unidas): retirada (`retirar` en `src/engine/duelo.ts`), coste de ataque (Fire Spin de Charizard) y descarte de Energía del defensor (Whirlpool, Hyper Beam), en `src/engine/ataque.ts`.
-- Ataques de base1 excluidos (10 de 114): Metronome (Clefairy), Lure (Ninetales), Whirlwind (Pidgeotto, Pidgey), Mirror Move (Pidgeotto), Leek Slap (Farfetch'd), Amnesia (Poliwhirl), Conversion 1 y 2 (Porygon), Destiny Bond (Gastly).
-- Poderes Pokémon de base1 (Alakazam, Blastoise, Charizard, Machamp, Venusaur, Electrode), Entrenadores (con `cuentaComoPartidario`) y Energías especiales.
+- Poderes Pokémon de base1 (Alakazam, Blastoise, Charizard, Machamp, Venusaur, Electrode).
+- Ataques de base1 excluidos (6 de 114): Metronome (Clefairy), Mirror Move (Pidgeotto), Leek Slap (Farfetch'd), Conversion 1 y 2 (Porygon), Destiny Bond (Gastly).
 
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo y 3b evolución, estados y efectos de ataque, hechas; 3c pendiente) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo, 3b evolución, estados y efectos de ataque, y 3c primera parte, decisiones, Entrenadores y Energía especial, hechas; 3c segunda parte, Poderes Pokémon, pendiente) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

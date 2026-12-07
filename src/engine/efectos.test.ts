@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { aplicarAccion } from './duelo';
 import { accionesLegales } from './legales';
-import { CARA, CRUZ, estadoDePrueba, semillaPara, type JugadorDePrueba } from './pruebas/ayudas';
+import { CARA, CRUZ, estadoDePrueba, semillaPara, tipos, type JugadorDePrueba } from './pruebas/ayudas';
 import type { EstadoDuelo } from './tipos';
 
 /** Defensor neutro: Dragonair, PS 80, sin Debilidad. */
@@ -128,7 +128,9 @@ describe('Energía', () => {
   it('descarta Energía propia del tipo pedido como coste: Ember de Charmander', () => {
     const e = duelo({ activo: { id: 'base1-46', energias: ['Fuego', 'Agua', 'Fuego'] } }, { activo: NEUTRO });
     const tras = atacar(e, 1);
-    expect(tras.jugadores[0].activo?.energias).toEqual(['Fuego', 'Agua']);
+    // Las dos Energías Fuego son equivalentes: no hace falta elegir.
+    expect(tras.fase).toBe('turno');
+    expect(tipos(tras.jugadores[0].activo)).toEqual(['Agua', 'Fuego']);
     expect(danoDefensor(tras)).toBe(30);
   });
 
@@ -144,7 +146,17 @@ describe('Energía', () => {
       { activo: { id: 'base1-18', energias: ['Agua', 'Agua', 'Agua', 'Agua'] } },
       { activo: { id: NEUTRO, energias: ['Lucha', 'Agua'] } },
     );
-    expect(atacar(e, 1).jugadores[1].activo?.energias).toEqual(['Lucha']);
+    // El atacante elige cuál de las dos Energías del defensor se descarta.
+    const pendiente = atacar(e, 1);
+    expect(pendiente.fase).toBe('decision');
+    expect(pendiente.decision).toMatchObject({ jugador: 0, validas: [['j1-01/e0'], ['j1-01/e1']] });
+    expect(accionesLegales(pendiente)).toEqual([
+      { tipo: 'decidir', jugador: 0, eleccion: ['j1-01/e0'] },
+      { tipo: 'decidir', jugador: 0, eleccion: ['j1-01/e1'] },
+    ]);
+    const tras = aplicarAccion(pendiente, { tipo: 'decidir', jugador: 0, eleccion: ['j1-01/e1'] });
+    expect(tipos(tras.jugadores[1].activo)).toEqual(['Lucha']);
+    expect(tras.jugadorActual).toBe(1);
   });
 });
 
@@ -225,7 +237,8 @@ describe('Curar', () => {
   it('Recover de Kadabra descarta 1 Energía Psíquica y quita todo el daño', () => {
     const e = duelo({ activo: { id: 'base1-32', energias: ['Psíquico', 'Psíquico', 'Agua'], dano: 40 } }, { activo: NEUTRO });
     const tras = atacar(e, 0);
-    expect(tras.jugadores[0].activo).toMatchObject({ dano: 0, energias: ['Psíquico', 'Agua'] });
+    expect(tras.jugadores[0].activo?.dano).toBe(0);
+    expect(tipos(tras.jugadores[0].activo)).toEqual(['Psíquico', 'Agua']);
     expect(danoDefensor(tras)).toBe(0);
   });
 

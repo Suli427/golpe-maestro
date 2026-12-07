@@ -44,7 +44,7 @@ export function cartaJugable(carta: Carta, registro: Readonly<Record<string, Reg
     case 'Entrenador':
       return entrada?.entrenador !== undefined;
     case 'Energía':
-      // La Energía básica no va en el mazo; las especiales llegan en la fase 3c.
-      return false;
+      // La Energía básica no va en el mazo: la genera la Zona de Energía.
+      return carta.subtipo === 'Especial' && entrada?.energiaEspecial !== undefined;
   }
 }

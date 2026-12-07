@@ -18,6 +18,10 @@ export type Accion =
   /** Terminar el turno sin atacar. */
   | { tipo: 'pasar'; jugador: IdJugador }
   /** Tras un KO, elegir el nuevo Activo de la Banca. */
-  | { tipo: 'elegirActivo'; jugador: IdJugador; carta: string };
+  | { tipo: 'elegirActivo'; jugador: IdJugador; carta: string }
+  /** Jugar un Entrenador o unir una Energía especial desde la mano. */
+  | { tipo: 'jugarCarta'; jugador: IdJugador; carta: string }
+  /** Responder a la decisión pendiente con una de sus elecciones válidas. */
+  | { tipo: 'decidir'; jugador: IdJugador; eleccion: string[] };
 
 export type TipoAccion = Accion['tipo'];

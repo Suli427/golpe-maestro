@@ -1,8 +1,8 @@
 // Tipos del estado del duelo. Todo el estado es serializable (JSON) para poder
 // guardarlo y compararlo en los tests.
 
-import type { CartaPokemon, TipoEnergia } from '../cards/catalogo';
-import type { EstadoEspecial, Proteccion } from '../cards/efectos';
+import type { Carta, TipoEnergia } from '../cards/catalogo';
+import type { EstadoEspecial, Paso, Proteccion } from '../cards/efectos';
 import type { EstadoRng } from './rng';
 
 export type IdJugador = 0 | 1;
@@ -21,6 +21,27 @@ export interface EfectosTemporales {
   proteccion: { tipo: Proteccion; turno: number } | null;
   /** Si ataca en ese turno, lanza una moneda: con cruz, el ataque no hace nada. */
   monedaAlAtacar: { turno: number } | null;
+  /** Ataque (por índice) que no puede usar en ese turno (Amnesia). */
+  ataqueBloqueado: { indice: number; turno: number } | null;
+}
+
+/**
+ * Una unidad de Energía unida. La de la Zona no es una carta del mazo (`carta` null) y
+ * cuenta como una carta de Energía; una Energía especial aporta una unidad por cada
+ * Energía que da, todas con el id de su carta.
+ */
+export interface EnergiaUnida {
+  tipo: TipoEnergia;
+  carta: string | null;
+}
+
+/** Entrenador unido a un Pokémon con un efecto temporal sobre el daño (PlusPower, Defender). */
+export interface ObjetoTemporal {
+  carta: string;
+  efecto: 'masDano' | 'menosDano';
+  cantidad: number;
+  /** Se descarta al final de este turno. */
+  turno: number;
 }
 
 /** Un Pokémon en juego (Activo o en Banca). */
@@ -30,7 +51,8 @@ export interface PokemonEnJuego {
   /** Cartas de las fases anteriores, de abajo arriba. */
   debajo: string[];
   /** Energías unidas, en el orden en que se unieron. */
-  energias: TipoEnergia[];
+  energias: EnergiaUnida[];
+  temporales: ObjetoTemporal[];
   dano: number;
   /** Turno en que entró en juego o evolucionó por última vez. */
   turnoEnJuego: number;
@@ -53,9 +75,57 @@ export interface Jugador {
   /** Ya colocó su Activo y su Banca iniciales. */
   preparado: boolean;
   haRetirado: boolean;
+  /** Ya jugó un Partidario este turno. */
+  partidarioJugado: boolean;
+  /** Ya unió una Energía especial este turno. */
+  energiaEspecialJugada: boolean;
 }
 
-export type Fase = 'preparacion' | 'turno' | 'sustituirActivo' | 'terminado';
+/** `decision`: el motor espera la respuesta de un jugador en mitad de una acción. */
+export type Fase = 'preparacion' | 'turno' | 'decision' | 'sustituirActivo' | 'terminado';
+
+/** Tarea de la cola de efectos. Se ejecutan en orden y pueden pausarse con una decisión. */
+export type Tarea =
+  | { tipo: 'paso'; paso: Paso }
+  /** Ataque: calcula el daño principal y prepara sus efectos. */
+  | { tipo: 'calcularDano' }
+  /** Ataque: hace el daño principal (antes de la Debilidad), o nada si es null. */
+  | { tipo: 'danoPrincipal'; base: number | null }
+  /** Fin del ataque: KO y fin del turno. */
+  | { tipo: 'finAtaque' }
+  /** Fin de una carta jugada desde la mano: al descarte si sigue sin destino, y KO. */
+  | { tipo: 'finCarta' }
+  /** Fin de la retirada, una vez elegidas las Energías. */
+  | { tipo: 'completarRetirada'; nuevoActivo: string };
+
+/** Ataque en curso. */
+export interface AtaqueEnCurso {
+  indice: number;
+  atacante: string;
+  defensor: string;
+  danoExtra: number;
+  hizoDano: boolean;
+}
+
+/** Contexto de la acción cuya cola se está resolviendo. */
+export interface ContextoEfecto {
+  /** Jugador que juega la carta, ataca o se retira. */
+  jugador: IdJugador;
+  /** Carta jugada que aún no está en ninguna zona (va al descarte en finCarta). */
+  carta: string | null;
+  ataque: AtaqueEnCurso | null;
+  /** Elecciones hechas, por clave. */
+  elecciones: Record<string, string[]>;
+}
+
+/** Decisión pendiente: el jugador debe responder con una de las elecciones válidas. */
+export interface Decision {
+  jugador: IdJugador;
+  clave: string;
+  motivo: string;
+  /** Combinaciones válidas (ids de instancia, de carta de Energía o índices de ataque). Las equivalentes aparecen una vez. */
+  validas: string[][];
+}
 
 export type Resultado =
   | { tipo: 'victoria'; ganador: IdJugador; motivo: 'puntos' | 'sinPokemon' }
@@ -70,15 +140,28 @@ export type Evento =
   | { tipo: 'energiaGenerada'; jugador: IdJugador; energia: TipoEnergia }
   | { tipo: 'energiaPerdida'; jugador: IdJugador; energia: TipoEnergia }
   | { tipo: 'unirEnergia'; jugador: IdJugador; destino: string; energia: TipoEnergia }
+  | { tipo: 'unirEnergiaEspecial'; jugador: IdJugador; destino: string; carta: string }
   | { tipo: 'jugarBasico'; jugador: IdJugador; carta: string }
+  | { tipo: 'jugarCarta'; jugador: IdJugador; carta: string }
+  | { tipo: 'eleccion'; jugador: IdJugador; motivo: string; eleccion: string[] }
   | { tipo: 'evolucionar'; jugador: IdJugador; carta: string; sobre: string }
   | { tipo: 'retirar'; jugador: IdJugador; anterior: string; nuevo: string; descartadas: TipoEnergia[] }
+  | { tipo: 'cambioActivo'; jugador: IdJugador; anterior: string; nuevo: string }
+  | { tipo: 'moverCarta'; jugador: IdJugador; carta: string; a: 'mano' | 'descarte' | 'mazo' | 'banca' }
+  | { tipo: 'barajar'; jugador: IdJugador }
+  | { tipo: 'descartarMano'; jugador: IdJugador; cartas: string[] }
+  | { tipo: 'objetoTemporal'; carta: string; pokemon: string }
+  | { tipo: 'objetoDescartado'; carta: string; pokemon: string }
+  | { tipo: 'desevolucionar'; jugador: IdJugador; pokemon: string; descartadas: string[] }
+  | { tipo: 'devolverAMano'; jugador: IdJugador; carta: string; descartadas: string[] }
   | { tipo: 'moneda'; jugador: IdJugador; cara: boolean; motivo: string }
   | { tipo: 'ataque'; jugador: IdJugador; atacante: string; ataque: string; objetivo: string }
   | { tipo: 'ataqueFallido'; jugador: IdJugador; atacante: string; ataque: string; motivo: 'confundido' | 'monedaAlAtacar' }
   | { tipo: 'ataqueAnulado'; jugador: IdJugador; atacante: string; ataque: string }
+  | { tipo: 'ataqueBloqueado'; carta: string; ataque: string }
   | { tipo: 'dano'; carta: string; dano: number; debilidad: boolean; origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' }
   | { tipo: 'danoEvitado'; carta: string; dano: number }
+  | { tipo: 'danoReducido'; carta: string; cantidad: number }
   | { tipo: 'efectoEvitado'; carta: string }
   | { tipo: 'curar'; carta: string; cantidad: number }
   | { tipo: 'energiaDescartada'; carta: string; energias: TipoEnergia[] }
@@ -92,7 +175,7 @@ export type Evento =
 
 export interface EstadoDuelo {
   /** Definiciones de carta usadas en el duelo, por id de catálogo. */
-  definiciones: Record<string, CartaPokemon>;
+  definiciones: Record<string, Carta>;
   /** Id de instancia → id de catálogo. */
   instancias: Record<string, string>;
   jugadores: [Jugador, Jugador];
@@ -103,8 +186,15 @@ export interface EstadoDuelo {
   fase: Fase;
   /** Jugadores que deben elegir nuevo Activo, en orden (fase sustituirActivo). */
   pendientesSustituir: IdJugador[];
-  /** Qué hacer cuando todos hayan sustituido: terminar el turno actual o empezar el siguiente. */
-  trasSustituir: 'finTurno' | 'siguienteTurno' | null;
+  /**
+   * Qué hacer cuando todos hayan sustituido: terminar el turno actual, empezar el siguiente
+   * o seguir con el turno (KO o Activo vacío tras jugar una carta).
+   */
+  trasSustituir: 'finTurno' | 'siguienteTurno' | 'continuarTurno' | null;
+  /** Tareas pendientes de la acción en curso (vacía entre acciones). */
+  cola: Tarea[];
+  contexto: ContextoEfecto | null;
+  decision: Decision | null;
   resultado: Resultado | null;
   rng: EstadoRng;
   registro: Evento[];

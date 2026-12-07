@@ -1,17 +1,18 @@
-// Resolución de ataques: interpreta las definiciones del registro de src/cards.
+// Ataques: comprobación, preparación de la cola y daño principal. Los pasos de efecto
+// los ejecuta el intérprete (interprete.ts).
 //
-// Orden: Confundido / moneda al atacar → coste extra (descartar Energía) → cálculo del
-// daño y pasos que lo modifican (monedas, sumar, anular) → daño principal con Debilidad
-// → resto de efectos en orden → KO (en trasAtaque).
+// Orden: Confundido / moneda al atacar → coste extra (descartar Energía, con elección) →
+// cálculo del daño y pasos que lo modifican (monedas, sumar, anular) → daño principal con
+// Debilidad y PlusPower → resto de efectos en orden → KO y fin del turno (finAtaque).
 
-import type { Ataque, CartaPokemon, TipoEnergia } from '../cards/catalogo';
+import type { Ataque, CartaPokemon } from '../cards/catalogo';
 import type { DefinicionAtaque, Paso } from '../cards/efectos';
 import { definicionAtaque } from '../cards/registro';
-import { cartaDe, inmovilizado, otro } from './consultas';
+import { buscarPokemon, cartaDe, cartasDeEnergia, inmovilizado, otro, tiposUnidos } from './consultas';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
-import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar } from './flujo';
+import { hacerDano, lanzar, registrar } from './flujo';
 import { calcularDano, energiaExtra, puedePagar } from './reglas';
-import type { EstadoDuelo, IdJugador, PokemonEnJuego } from './tipos';
+import type { AtaqueEnCurso, EstadoDuelo, IdJugador, PokemonEnJuego, Tarea } from './tipos';
 
 /** Número impreso del daño ("30+" → 30, "10×" → 10, "?" o sin daño → 0). */
 function danoImpreso(ataque: Ataque): number {
@@ -42,14 +43,20 @@ export function comprobarAtaque(
   if (inmovilizado(activo)) {
     return { error: new AccionInvalida(`${carta.nombre} está ${activo.estados.rotacion} y no puede atacar.`) };
   }
-  if (!puedePagar(activo.energias, ataque.coste)) {
+  const bloqueado = activo.efectos.ataqueBloqueado;
+  if (bloqueado && bloqueado.turno === estado.turno && bloqueado.indice === indice) {
+    return { error: new AccionInvalida(`${carta.nombre} no puede usar ${ataque.nombre} este turno.`) };
+  }
+  if (!puedePagar(tiposUnidos(activo), ataque.coste)) {
     return { error: new AccionInvalida(`${carta.nombre} no tiene Energía suficiente para ${ataque.nombre}.`) };
   }
   const descarte = definicion.descartarEnergia;
   if (descarte && descarte.cantidad !== 'todas') {
-    const disponibles = activo.energias.filter((t) => descarte.tipo === undefined || t === descarte.tipo).length;
+    const disponibles = cartasDeEnergia(estado, activo).filter(
+      (c) => descarte.tipo === undefined || c.tipos.includes(descarte.tipo),
+    ).length;
     if (disponibles < descarte.cantidad) {
-      return { error: new AccionInvalida(`${ataque.nombre} necesita descartar ${descarte.cantidad} Energía(s).`) };
+      return { error: new AccionInvalida(`${ataque.nombre} necesita descartar ${descarte.cantidad} carta(s) de Energía.`) };
     }
   }
   if (definicion.requisito === 'defensorDormido') {
@@ -61,117 +68,76 @@ export function comprobarAtaque(
   return { definicion };
 }
 
-/** Quita Energías del Pokémon: las últimas unidas del tipo pedido (o de cualquiera). */
-function quitarEnergias(pokemon: PokemonEnJuego, cantidad: number | 'todas', tipo?: TipoEnergia): TipoEnergia[] {
-  if (cantidad === 'todas') return pokemon.energias.splice(0);
-  const quitadas: TipoEnergia[] = [];
-  for (let i = pokemon.energias.length - 1; i >= 0 && quitadas.length < cantidad; i--) {
-    if (tipo === undefined || pokemon.energias[i] === tipo) quitadas.push(...pokemon.energias.splice(i, 1));
+/**
+ * Empieza el ataque `indice` del Activo del jugador: comprueba, resuelve Confundido y
+ * prepara la cola (coste, daño, efectos y fin del ataque).
+ */
+export function iniciarAtaque(estado: EstadoDuelo, jugador: IdJugador, indice: number): void {
+  const comprobado = comprobarAtaque(estado, jugador, indice);
+  if ('error' in comprobado) throw comprobado.error;
+  const { definicion } = comprobado;
+
+  const atacante = estado.jugadores[jugador].activo!;
+  const ataque = cartaDe(estado, atacante.carta).ataques[indice]!;
+  const defensor = estado.jugadores[otro(jugador)].activo;
+  if (!defensor) throw new AccionInvalida('El rival no tiene Pokémon Activo.');
+
+  registrar(estado, { tipo: 'ataque', jugador, atacante: atacante.carta, ataque: ataque.nombre, objetivo: defensor.carta });
+  estado.contexto = {
+    jugador,
+    carta: null,
+    ataque: { indice, atacante: atacante.carta, defensor: defensor.carta, danoExtra: 0, hizoDano: false },
+    elecciones: {},
+  };
+
+  // Confundido (Pocket): con cruz el ataque no ocurre.
+  if (atacante.estados.rotacion === 'confundido' && !lanzar(estado, jugador, 'Confundido')) {
+    registrar(estado, { tipo: 'ataqueFallido', jugador, atacante: atacante.carta, ataque: ataque.nombre, motivo: 'confundido' });
+    estado.cola = [{ tipo: 'finAtaque' }];
+    return;
   }
-  return quitadas.reverse();
+  if (atacante.efectos.monedaAlAtacar?.turno === estado.turno && !lanzar(estado, jugador, 'Moneda al atacar')) {
+    registrar(estado, { tipo: 'ataqueFallido', jugador, atacante: atacante.carta, ataque: ataque.nombre, motivo: 'monedaAlAtacar' });
+    estado.cola = [{ tipo: 'finAtaque' }];
+    return;
+  }
+
+  const cola: Tarea[] = [];
+  if (definicion.descartarEnergia) {
+    const { cantidad, tipo } = definicion.descartarEnergia;
+    const paso: Paso =
+      tipo === undefined
+        ? { tipo: 'descartarEnergiaAtacante', cantidad }
+        : { tipo: 'descartarEnergiaAtacante', cantidad, tipoEnergia: tipo };
+    cola.push({ tipo: 'paso', paso });
+  }
+  cola.push({ tipo: 'calcularDano' }, { tipo: 'finAtaque' });
+  estado.cola = cola;
 }
 
-interface Contexto {
-  estado: EstadoDuelo;
+/** Datos del ataque en curso. */
+export function ataqueEnCurso(estado: EstadoDuelo): {
+  ataque: AtaqueEnCurso;
   jugador: IdJugador;
   atacante: PokemonEnJuego;
   defensor: PokemonEnJuego;
-  anulado: boolean;
-  danoExtra: number;
-  /** Pasos con efecto, que se aplican después del daño principal. */
-  pendientes: Paso[];
-  hizoDano: boolean;
-}
-
-/** Primera pasada: monedas y modificadores del daño; el resto se deja pendiente. */
-function evaluar(ctx: Contexto, pasos: readonly Paso[]): void {
-  for (const paso of pasos) {
-    if (ctx.anulado) return;
-    switch (paso.tipo) {
-      case 'moneda': {
-        const cara = lanzar(ctx.estado, ctx.jugador, 'Efecto de ataque');
-        evaluar(ctx, (cara ? paso.cara : paso.cruz) ?? []);
-        break;
-      }
-      case 'anular':
-        ctx.anulado = true;
-        break;
-      case 'sumarDano':
-        ctx.danoExtra += paso.cantidad;
-        break;
-      default:
-        ctx.pendientes.push(paso);
-    }
-  }
-}
-
-/** Segunda pasada: aplica un paso con efecto. */
-function aplicarPaso(ctx: Contexto, paso: Paso): void {
-  const { estado, atacante, defensor } = ctx;
-  const defensorProtegido = () => {
-    if (!proteccionEvitaEfectos(estado, defensor)) return false;
-    registrar(estado, { tipo: 'efectoEvitado', carta: defensor.carta });
-    return true;
-  };
-
-  switch (paso.tipo) {
-    case 'estado':
-      if (!defensorProtegido()) aplicarEstado(estado, defensor, paso.estado, paso.danoVeneno);
-      break;
-    case 'danoPropio':
-      hacerDano(estado, atacante, paso.cantidad, 'propio');
-      break;
-    case 'danoBanca': {
-      const propios = paso.banca === 'propia' || paso.banca === 'ambas';
-      const rivales = paso.banca === 'rival' || paso.banca === 'ambas';
-      if (rivales) {
-        for (const p of estado.jugadores[otro(ctx.jugador)].banca) {
-          hacerDano(estado, p, paso.cantidad, 'banca', { desdeRival: true });
-        }
-      }
-      if (propios) {
-        for (const p of estado.jugadores[ctx.jugador].banca) hacerDano(estado, p, paso.cantidad, 'banca');
-      }
-      break;
-    }
-    case 'descartarEnergiaDefensor': {
-      if (defensorProtegido()) break;
-      // TODO(3c, decisión pendiente): que el atacante elija qué Energía se descarta.
-      const energias = quitarEnergias(defensor, paso.cantidad);
-      if (energias.length > 0) registrar(estado, { tipo: 'energiaDescartada', carta: defensor.carta, energias });
-      break;
-    }
-    case 'curarPropio': {
-      if (paso.siHizoDano && !ctx.hizoDano) break;
-      const cantidad = Math.min(atacante.dano, paso.cantidad === 'todo' ? atacante.dano : paso.cantidad);
-      if (cantidad > 0) {
-        atacante.dano -= cantidad;
-        registrar(estado, { tipo: 'curar', carta: atacante.carta, cantidad });
-      }
-      break;
-    }
-    case 'proteger':
-      atacante.efectos.proteccion = { tipo: paso.proteccion, turno: estado.turno + 1 };
-      registrar(estado, { tipo: 'proteccion', carta: atacante.carta, proteccion: paso.proteccion });
-      break;
-    case 'monedaAlAtacarDefensor':
-      if (!defensorProtegido()) defensor.efectos.monedaAlAtacar = { turno: estado.turno + 1 };
-      break;
-    case 'moneda':
-    case 'anular':
-    case 'sumarDano':
-      // Ya resueltos en la primera pasada.
-      break;
-  }
+} {
+  const ataque = estado.contexto?.ataque;
+  if (!ataque || !estado.contexto) throw new Error('No hay un ataque en curso.');
+  const atacante = buscarPokemon(estado, ataque.atacante)?.pokemon;
+  const defensor = buscarPokemon(estado, ataque.defensor)?.pokemon;
+  if (!atacante || !defensor) throw new Error('El atacante o el defensor ya no están en juego.');
+  return { ataque, jugador: estado.contexto.jugador, atacante, defensor };
 }
 
 /** Daño principal antes de la Debilidad, o null si el ataque no hace daño. */
 function danoPrincipal(
-  ctx: Contexto,
+  estado: EstadoDuelo,
+  jugador: IdJugador,
   definicion: DefinicionAtaque,
   ataque: Ataque,
-  cartaAtacante: CartaPokemon,
-  cartaDefensor: CartaPokemon,
+  atacante: PokemonEnJuego,
+  defensor: PokemonEnJuego,
 ): number | null {
   const impreso = danoImpreso(ataque);
   const calculo = definicion.dano ?? { tipo: 'fijo' };
@@ -180,83 +146,83 @@ function danoPrincipal(
       return ataque.dano === null ? null : impreso;
     case 'porCaras': {
       let caras = 0;
-      for (let i = 0; i < calculo.monedas; i++) if (lanzar(ctx.estado, ctx.jugador, ataque.nombre)) caras++;
+      for (let i = 0; i < calculo.monedas; i++) if (lanzar(estado, jugador, ataque.nombre)) caras++;
       return impreso * caras;
     }
     case 'masPorEnergiaExtra':
-      return impreso + 10 * Math.min(calculo.maximo, energiaExtra(ctx.atacante.energias, ataque.coste, calculo.energia));
+      return impreso + 10 * Math.min(calculo.maximo, energiaExtra(tiposUnidos(atacante), ataque.coste, calculo.energia));
     case 'masPorEnergiaDefensor':
-      return impreso + 10 * ctx.defensor.energias.length;
+      return impreso + 10 * cartasDeEnergia(estado, defensor).length;
     case 'masPorContadoresDefensor':
-      return impreso + ctx.defensor.dano;
+      return impreso + defensor.dano;
     case 'menosPorContadoresPropios':
-      return Math.max(0, impreso - ctx.atacante.dano);
+      return Math.max(0, impreso - atacante.dano);
     case 'porContadoresPropios':
-      return impreso * (ctx.atacante.dano / 10);
+      return impreso * (atacante.dano / 10);
     case 'mitadPSRestantesDefensor': {
-      const restantes = Math.max(0, cartaDefensor.ps - ctx.defensor.dano);
+      const restantes = Math.max(0, cartaDe(estado, defensor.carta).ps - defensor.dano);
       return Math.ceil(restantes / 20) * 10;
     }
     default: {
       const desconocido: never = calculo;
-      throw new Error(`Cálculo de daño desconocido en ${cartaAtacante.id}: ${JSON.stringify(desconocido)}`);
+      throw new Error(`Cálculo de daño desconocido: ${JSON.stringify(desconocido)}`);
     }
   }
 }
 
-/** Resuelve el ataque `indice` del Activo del jugador. No termina el turno (eso lo hace trasAtaque). */
-export function resolverAtaque(estado: EstadoDuelo, jugador: IdJugador, indice: number): void {
-  const comprobado = comprobarAtaque(estado, jugador, indice);
-  if ('error' in comprobado) throw comprobado.error;
-  const { definicion } = comprobado;
-
-  const atacante = estado.jugadores[jugador].activo!;
+/**
+ * Tarea calcularDano: calcula el daño base, lanza las monedas de los efectos y aplica los
+ * pasos que modifican el daño. Devuelve las tareas siguientes (daño principal y efectos),
+ * o ninguna si el ataque queda anulado.
+ */
+export function prepararDano(estado: EstadoDuelo): Tarea[] {
+  const { ataque: enCurso, jugador, atacante, defensor } = ataqueEnCurso(estado);
   const cartaAtacante = cartaDe(estado, atacante.carta);
-  const ataque = cartaAtacante.ataques[indice]!;
-  const defensor = estado.jugadores[otro(jugador)].activo;
-  if (!defensor) throw new AccionInvalida('El rival no tiene Pokémon Activo.');
-  const cartaDefensor = cartaDe(estado, defensor.carta);
+  const ataque = cartaAtacante.ataques[enCurso.indice]!;
+  const definicion = definicionAtaque(cartaAtacante, enCurso.indice)!;
 
-  registrar(estado, { tipo: 'ataque', jugador, atacante: atacante.carta, ataque: ataque.nombre, objetivo: defensor.carta });
-
-  // Confundido (Pocket): con cruz el ataque no ocurre.
-  if (atacante.estados.rotacion === 'confundido' && !lanzar(estado, jugador, 'Confundido')) {
-    registrar(estado, { tipo: 'ataqueFallido', jugador, atacante: atacante.carta, ataque: ataque.nombre, motivo: 'confundido' });
-    return;
-  }
-  if (atacante.efectos.monedaAlAtacar?.turno === estado.turno && !lanzar(estado, jugador, 'Moneda al atacar')) {
-    registrar(estado, { tipo: 'ataqueFallido', jugador, atacante: atacante.carta, ataque: ataque.nombre, motivo: 'monedaAlAtacar' });
-    return;
-  }
-
-  // Coste extra: descartar Energías del atacante.
-  // TODO(3c, decisión pendiente): que el jugador elija qué Energías descarta; de momento, las últimas unidas.
-  if (definicion.descartarEnergia) {
-    const { cantidad, tipo } = definicion.descartarEnergia;
-    const energias = quitarEnergias(atacante, cantidad, tipo);
-    registrar(estado, { tipo: 'energiaDescartada', carta: atacante.carta, energias });
-  }
-
-  const ctx: Contexto = {
-    estado,
-    jugador,
-    atacante,
-    defensor,
-    anulado: false,
-    danoExtra: 0,
-    pendientes: [],
-    hizoDano: false,
+  const base = danoPrincipal(estado, jugador, definicion, ataque, atacante, defensor);
+  const pendientes: Paso[] = [];
+  let anulado = false;
+  const evaluar = (pasos: readonly Paso[]): void => {
+    for (const paso of pasos) {
+      if (anulado) return;
+      switch (paso.tipo) {
+        case 'moneda': {
+          const cara = lanzar(estado, jugador, 'Efecto de ataque');
+          evaluar((cara ? paso.cara : paso.cruz) ?? []);
+          break;
+        }
+        case 'anular':
+          anulado = true;
+          break;
+        case 'sumarDano':
+          enCurso.danoExtra += paso.cantidad;
+          break;
+        default:
+          pendientes.push(paso);
+      }
+    }
   };
-  const base = danoPrincipal(ctx, definicion, ataque, cartaAtacante, cartaDefensor);
-  evaluar(ctx, definicion.efectos ?? []);
-  if (ctx.anulado) {
-    registrar(estado, { tipo: 'ataqueAnulado', jugador, atacante: atacante.carta, ataque: ataque.nombre });
-    return;
-  }
+  evaluar(definicion.efectos ?? []);
 
-  if (base !== null) {
-    const { dano, debilidad } = calcularDano(cartaAtacante, cartaDefensor, base + ctx.danoExtra);
-    ctx.hizoDano = hacerDano(estado, defensor, dano, 'ataque', { debilidad, desdeRival: true }) > 0;
+  if (anulado) {
+    registrar(estado, { tipo: 'ataqueAnulado', jugador, atacante: atacante.carta, ataque: ataque.nombre });
+    return [];
   }
-  for (const paso of ctx.pendientes) aplicarPaso(ctx, paso);
+  return [{ tipo: 'danoPrincipal', base }, ...pendientes.map((paso): Tarea => ({ tipo: 'paso', paso }))];
+}
+
+/** Tarea danoPrincipal: daño al defensor con Debilidad (+20) y PlusPower. */
+export function aplicarDanoPrincipal(estado: EstadoDuelo, base: number | null): void {
+  if (base === null) return;
+  const { ataque, atacante, defensor } = ataqueEnCurso(estado);
+  const cartaAtacante: CartaPokemon = cartaDe(estado, atacante.carta);
+  const calculado = calcularDano(cartaAtacante, cartaDe(estado, defensor.carta), base + ataque.danoExtra);
+  let dano = calculado.dano;
+  // PlusPower: +10 si el ataque hace daño al defensor (después de la Debilidad).
+  if (dano > 0) {
+    dano += atacante.temporales.filter((t) => t.efecto === 'masDano').reduce((suma, t) => suma + t.cantidad, 0);
+  }
+  ataque.hizoDano = hacerDano(estado, defensor, dano, 'ataque', { debilidad: calculado.debilidad, desdeRival: true }) > 0;
 }

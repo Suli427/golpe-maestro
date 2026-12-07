@@ -27,10 +27,10 @@ describe('validarMazo', () => {
   });
 
   it('rechaza cartas sin efecto implementado', () => {
-    const mazo = [...legal.slice(0, 18), carta('base1-5'), carta('base1-91')]; // Clefairy (Metronome) y Bill
+    const mazo = [...legal.slice(0, 18), carta('base1-5'), carta('base1-81')]; // Clefairy (Metronome) y Energy Retrieval
     expect(validarMazo(mazo)).toEqual([
       'Clefairy (base1-5): sus efectos aún no están implementados.',
-      'Bill (base1-91): sus efectos aún no están implementados.',
+      'Energy Retrieval (base1-81): sus efectos aún no están implementados.',
     ]);
   });
 
