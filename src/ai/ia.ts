@@ -206,6 +206,22 @@ function puntuarEntrenador(ctx: Contexto, uid: string): number {
     case 'Scoop Up':
       valor = enPeligro && activo && activo.debajo.length === 0 && yo.banca.length > 0 ? 3 : -5;
       break;
+    // --- Team Rocket ---
+    case "The Boss's Way":
+      valor = yo.cartasEnMazo > 0 ? 7 : -1;
+      break;
+    case "Imposter Oak's Revenge":
+      // Cuesta una carta de la mano; vale la pena si el rival tiene muchas.
+      valor = rival.cartasEnMano - 4;
+      break;
+    case 'Nightly Garbage Run':
+      valor = yo.cartasEnMazo < 6 ? 3 : 1;
+      break;
+    case 'Sleep!': {
+      const defensor = rival.activo;
+      valor = defensor && defensor.estados.rotacion === null && amenaza(vista, defensor) > 0 ? 3 : -1;
+      break;
+    }
     case 'Lass':
     case 'Pokémon Center':
     case 'Pokémon Flute':
@@ -216,6 +232,16 @@ function puntuarEntrenador(ctx: Contexto, uid: string): number {
       valor = 1;
   }
   return valor * pesos.entrenador;
+}
+
+/** ¿El Activo propio puede pagar algún ataque este turno, contando la Energía de la Zona? */
+function puedeAtacarEsteTurno(ctx: Contexto): boolean {
+  const yo = ctx.vista.jugadores[ctx.yo];
+  const activo = yo.activo;
+  const c = activo ? cartaPokemon(ctx.vista, activo.carta) : null;
+  if (!activo || !c || activo.estados.rotacion === 'dormido' || activo.estados.rotacion === 'paralizado') return false;
+  const tipos = [...tiposDe(activo, ctx.vista.turno), ...(yo.energiaDisponible ? [yo.energiaDisponible] : [])];
+  return c.ataques.some((_, i) => pagable(c, i, tipos));
 }
 
 function puntuarPoder(ctx: Contexto, pokemon: string, poder: number): number {
@@ -242,6 +268,22 @@ function puntuarPoder(ctx: Contexto, pokemon: string, poder: number): number {
       const necesita = ac?.ataques.some((a, i) => !pagable(ac, i, tiposDe(activo, ctx.vista.turno)) && (a.coste.includes('Planta') || a.coste.includes('Incoloro')));
       const hayPlanta = ctx.vista.jugadores[ctx.yo].banca.some((p) => p.energias.some((e) => e.tipo === 'Planta'));
       return necesita && hayPlanta ? 6 : -1;
+    }
+    case 'Pollen Stench':
+    case 'Long-Distance Hypnosis':
+      // Con cruz el estado se lo lleva el Activo propio: solo si este turno no va a atacar.
+      return activo && ctx.vista.jugadores[ctx.rival].activo?.estados.rotacion === null && !puedeAtacarEsteTurno(ctx) ? 3 : -1;
+    case 'Matter Exchange':
+      // Cambia la carta menos útil de la mano por una del mazo.
+      return ctx.vista.jugadores[ctx.yo].cartasEnMazo > 0 && ctx.vista.mano.some((uid) => valorCarta(ctx, uid) <= 2) ? 2 : -1;
+    case 'Evolutionary Light':
+      return ctx.vista.jugadores[ctx.yo].cartasEnMazo > 0 ? 6 : -1;
+    case 'Gather Fire': {
+      // Útil si Charmander es el Activo y la Energía Fuego le deja atacar.
+      const p = buscar(ctx, pokemon);
+      if (!c || !p || activo?.carta !== pokemon) return -1;
+      const reales = tiposDe(p, ctx.vista.turno);
+      return c.ataques.some((_, i) => !pagable(c, i, reales) && pagable(c, i, [...reales, 'Fuego'])) ? 6 : -1;
     }
     default:
       // Damage Swap, Buzzap y los que no conoce: no los usa.
@@ -338,6 +380,8 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       const p = buscar(ctx, opcion.id);
       if (!p) return 0;
       const vida = restante(vista, p);
+      // Magnetic Lines: la Energía va al Pokémon rival que menos la aprovecha.
+      if (opcion.dueno !== ctx.yo && fuente === 'Magnetic Lines') return -potencial(vista, p) / 10;
       if (opcion.dueno !== ctx.yo) {
         // Pokémon rival: el más fácil de dejar KO (Gust of Wind) o el más cargado de Energía.
         return -vida / 10 + p.energias.length * 2 + (mejorAtaque(ctx, p) >= vida ? 20 : 0);
@@ -349,6 +393,11 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
         fuente === 'Devolution Spray'
       ) {
         return (esActivo(ctx, p.carta) ? -10 : 0) - potencial(vista, p) / 10;
+      }
+      // Teleport Blast: cambiarse solo si el de la Banca es mejor Activo que el atacante.
+      if (fuente === 'Teleport Blast') {
+        const activo = vista.jugadores[ctx.yo].activo;
+        return valorComoActivo(ctx, p) - (activo ? valorComoActivo(ctx, activo) : 0);
       }
       if (fuente === 'Scoop Up') return esActivo(ctx, p.carta) ? 10 : -vida / 10;
       // Curaciones: el más dañado.

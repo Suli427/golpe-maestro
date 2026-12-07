@@ -167,3 +167,23 @@ describe('la IA solo usa la vista', () => {
 
 /** Dragonair: PS 80, sin Debilidad. */
 const NEUTRO_80 = 'base1-18';
+
+describe('IA con las cartas de base5', () => {
+  it('Summon Minions: pone en la Banca todos los Básicos que caben', () => {
+    // j0-01 Dratini, j0-02 Dark Dragonair; mano: j0-03 Dark Dragonite; mazo: j0-04 Machop, j0-05 Rattata, j0-06 Charmeleon
+    const e = duelo(
+      { activo: { id: 'base5-33', debajo: ['base5-53'] }, mano: ['base5-5'], mazo: [ID.machop, ID.rattata, ID.charmeleon] },
+      { activo: ID.machop },
+    );
+    const evolucion = aplicarAccion(e, { tipo: 'evolucionar', jugador: 0, carta: 'j0-03', objetivo: 'j0-02' }).estado;
+    expect(decide(evolucion).accion).toEqual({ tipo: 'decidir', jugador: 0, eleccion: expect.arrayContaining(['j0-04', 'j0-05']) });
+  });
+
+  it('Pollen Stench: lo usa si su Activo no va a atacar, y no si puede atacar', () => {
+    // j0-01 Machop Activo, j0-02 Dark Gloom en Banca
+    const sinEnergia = duelo({ activo: ID.machop, banca: ['base5-36'], energiaDisponible: null }, { activo: ID.machop });
+    expect(decide(sinEnergia).accion).toEqual({ tipo: 'usarPoder', jugador: 0, pokemon: 'j0-02', poder: 0 });
+    const puedeAtacar = duelo({ activo: { id: ID.machop, energias: ['Lucha'] }, banca: ['base5-36'] }, { activo: ID.machop });
+    expect(decide(puedeAtacar).accion.tipo).not.toBe('usarPoder');
+  });
+});

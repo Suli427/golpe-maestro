@@ -12,6 +12,10 @@ const T = {
   darkAlakazam: 'base5-1',
   darkBlastoise: 'base5-3',
   darkCharizard: 'base5-4',
+  darkDragonite: 'base5-5',
+  darkHypno: 'base5-9',
+  darkSlowbro: 'base5-12',
+  dratini: 'base5-53',
   darkMagneton: 'base5-11',
   darkCharmeleon: 'base5-32',
   darkDragonair: 'base5-33',
@@ -270,5 +274,79 @@ describe('Entrenadores de base5', () => {
     const e = (cara: boolean) => jugar(duelo({ activo: ID.machop, mano: [T.sleep] }, { activo: NEUTRO }, semillaPara(cara)), 'j0-02');
     expect(e(CARA).jugadores[1].activo?.estados.rotacion).toBe('dormido');
     expect(e(CRUZ).jugadores[1].activo?.estados.rotacion).toBe(null);
+  });
+});
+
+describe('Mecánicas nuevas de base5', () => {
+  it('Sonicboom no aplica la Debilidad', () => {
+    // Seel tiene Debilidad Rayo: con ella serían 40.
+    const e = duelo({ activo: { id: T.darkMagneton, energias: ['Rayo', 'Rayo'] } }, { activo: 'base1-41' });
+    expect(danoRival(atacar(e, 0))).toBe(20);
+  });
+
+  it('Mind Shock no aplica la Debilidad; Psypunch sí', () => {
+    // Machop tiene Debilidad Psíquico.
+    const kadabra = duelo({ activo: { id: T.darkKadabra, energias: ['Psíquico', 'Psíquico'] } }, { activo: ID.machop });
+    expect(danoRival(atacar(kadabra, 0))).toBe(30);
+    const hypno = duelo({ activo: { id: T.darkHypno, energias: ['Psíquico'] } }, { activo: ID.machop });
+    expect(danoRival(atacar(hypno, 0))).toBe(40);
+  });
+
+  it('Bench Manipulation: una moneda por cada Pokémon de la Banca rival, 20 por cruz y sin Debilidad', () => {
+    const e = (banca: string[], ...caras: boolean[]) =>
+      atacar(duelo({ activo: { id: T.darkHypno, energias: ['Psíquico', 'Psíquico', 'Agua'] } }, { activo: ID.hitmonchan, banca }, semillaPara(...caras)), 1);
+    expect(danoRival(e([ID.machop, ID.rattata], CRUZ, CRUZ))).toBe(40);
+    expect(danoRival(e([ID.machop, ID.rattata], CARA, CRUZ))).toBe(20);
+    expect(danoRival(e([]))).toBe(0);
+    // Contra un Pokémon débil a Psíquico tampoco suma la Debilidad.
+    const debil = atacar(duelo({ activo: { id: T.darkHypno, energias: ['Psíquico', 'Psíquico', 'Agua'] } }, { activo: ID.machop, banca: [ID.rattata] }, semillaPara(CRUZ)), 1);
+    expect(danoRival(debil)).toBe(20);
+  });
+
+  it('Continuous Fireball: una moneda por Energía Fuego, 50 por cara, y descarta tantas Energías Fuego como caras', () => {
+    // Chansey: PS 120, Debilidad Lucha.
+    const e = (...caras: boolean[]) =>
+      atacar(duelo({ activo: { id: T.darkCharizard, energias: ['Fuego', 'Fuego', 'Fuego', 'Agua'] } }, { activo: 'base1-3' }, semillaPara(...caras)), 1);
+    const dos = e(CARA, CRUZ, CARA);
+    expect(danoRival(dos)).toBe(100);
+    expect(tipos(dos.jugadores[0].activo)).toEqual(['Fuego', 'Agua']);
+    const ninguna = e(CRUZ, CRUZ, CRUZ);
+    expect(danoRival(ninguna)).toBe(0);
+    expect(tipos(ninguna.jugadores[0].activo)).toEqual(['Fuego', 'Fuego', 'Fuego', 'Agua']);
+  });
+
+  it('Summon Minions: al evolucionar, pone hasta 2 Básicos del mazo en la Banca, sin pasar de 3', () => {
+    // j0-01 Dratini, j0-02 Dark Dragonair (Activo); j0-03 Machop en Banca; mano: j0-04 Dark Dragonite;
+    // mazo: j0-05 Rattata, j0-06 Charmeleon, j0-07 Diglett, j0-08 Hitmonchan
+    const e = duelo(
+      { activo: { id: 'base5-33', debajo: [T.dratini] }, banca: [ID.machop], mano: [T.darkDragonite], mazo: [ID.rattata, ID.charmeleon, ID.diglett, ID.hitmonchan] },
+      { activo: NEUTRO },
+    );
+    const e2 = evolucionar(e, 'j0-04', 'j0-02');
+    expect(e2.registro).toContainEqual({ tipo: 'poder', jugador: 0, pokemon: 'j0-04', poder: 'Summon Minions' });
+    expect(e2.decision?.maximo).toBe(2);
+    expect(e2.decision?.validas.some((v) => v.includes('j0-06'))).toBe(false);
+    const e3 = decidir(e2, ['j0-05', 'j0-07']);
+    expect(e3.jugadores[0].banca.map((p) => p.carta).sort()).toEqual(['j0-03', 'j0-05', 'j0-07']);
+    expect(e3.jugadores[0].mazo).toHaveLength(2);
+    expect(e3.fase).toBe('turno');
+
+    // Con la Banca casi llena, solo 1.
+    const llena = duelo(
+      { activo: { id: 'base5-33', debajo: [T.dratini] }, banca: [ID.machop, ID.machop], mano: [T.darkDragonite], mazo: [ID.rattata, ID.diglett] },
+      { activo: NEUTRO },
+    );
+    expect(evolucionar(llena, 'j0-05', 'j0-02').decision?.maximo).toBe(1);
+  });
+
+  it('Reel In: al evolucionar, hasta 3 Pokémon del descarte vuelven a la mano', () => {
+    // j0-01 Slowpoke; mano: j0-02 Dark Slowbro; descarte: j0-03 Machop, j0-04 Bill, j0-05 Rattata
+    const e = duelo({ activo: T.slowpoke, mano: [T.darkSlowbro], descarte: [ID.machop, 'base1-91', ID.rattata] }, { activo: NEUTRO });
+    const e2 = evolucionar(e, 'j0-02', 'j0-01');
+    expect(e2.decision?.validas).toContainEqual(['j0-03', 'j0-05']);
+    expect(e2.decision?.validas.some((v) => v.includes('j0-04'))).toBe(false);
+    const e3 = decidir(e2, ['j0-03', 'j0-05']);
+    expect(e3.jugadores[0].mano).toEqual(['j0-03', 'j0-05']);
+    expect(e3.jugadores[0].descarte).toEqual(['j0-04']);
   });
 });

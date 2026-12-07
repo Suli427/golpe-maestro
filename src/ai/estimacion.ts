@@ -115,9 +115,24 @@ export function danoEsperado(
   switch (calculo.tipo) {
     case 'fijo':
       break;
-    case 'porCaras':
-      base = impreso * calculo.monedas * 0.5;
+    case 'porCaras': {
+      // Valor esperado: la mitad de las monedas salen cara (o cruz).
+      const { monedas } = calculo;
+      let n: number;
+      if (typeof monedas === 'number') n = monedas;
+      else if (monedas === 'bancaRival') {
+        const rival = vista.jugadores.find((j) => j.activo?.carta !== atacante.carta && !j.banca.some((p) => p.carta === atacante.carta));
+        n = rival?.banca.length ?? 0;
+      } else {
+        // Cartas de Energía de ese tipo: cada unidad de la Zona es una carta; las especiales cuentan una vez.
+        const cartas = new Set(
+          atacante.energias.filter((e) => e.tipo === monedas.cartasDeEnergia).map((e, i) => e.carta ?? `zona${i}`),
+        );
+        n = cartas.size;
+      }
+      base = impreso * n * 0.5;
       break;
+    }
     case 'masPorEnergiaExtra':
       base = impreso + (calculo.porUnidad ?? 10) * Math.min(calculo.maximo, energiaExtra(tiposDe(atacante, turno), ataque.coste, calculo.energia));
       break;
@@ -153,7 +168,7 @@ export function danoEsperado(
   if (!defensor || !cartaDefensor) return dano * pasos.factor;
 
   const debilidades = defensor.efectos.debilidad ? [defensor.efectos.debilidad] : cartaDefensor.debilidades.map((d) => d.tipo);
-  if (dano > 0 && debilidades.some((t) => carta.tipos.includes(t))) dano += BONO_DEBILIDAD;
+  if (!definicion.sinDebilidad && dano > 0 && debilidades.some((t) => carta.tipos.includes(t))) dano += BONO_DEBILIDAD;
   if (dano > 0) dano += atacante.temporales.filter((t) => t.efecto === 'masDano').reduce((s, t) => s + t.cantidad, 0);
   dano -= defensor.temporales.filter((t) => t.efecto === 'menosDano').reduce((s, t) => s + t.cantidad, 0);
   dano = Math.max(0, dano);

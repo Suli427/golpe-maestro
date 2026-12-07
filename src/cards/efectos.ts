@@ -72,8 +72,12 @@ export type Seleccion =
 export type CalculoDano =
   /** El daño impreso. */
   | { tipo: 'fijo' }
-  /** Impreso × número de caras al lanzar `monedas` monedas. */
-  | { tipo: 'porCaras'; monedas: number }
+  /**
+   * Impreso × número de caras (o de cruces, con `porCruces`) al lanzar `monedas` monedas: un
+   * número fijo, tantas como cartas de Energía de un tipo tenga el atacante (Continuous
+   * Fireball) o tantas como Pokémon haya en la Banca rival (Bench Manipulation).
+   */
+  | { tipo: 'porCaras'; monedas: number | { cartasDeEnergia: TipoEnergia } | 'bancaRival'; porCruces?: boolean }
   /**
    * Impreso + `porUnidad` (por defecto 10) por cada Energía de `energia` unida y no usada para
    * pagar el coste, hasta `maximo` Energías.
@@ -163,7 +167,8 @@ export type Paso =
    * Pide a un jugador que elija entre `minimo` y `maximo` opciones de la selección y guarda
    * la elección con esa clave. Si solo hay una elección posible, se aplica sin preguntar.
    */
-  | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string }
+  /** Con `limitarBanca`, el máximo no pasa de los huecos libres de la Banca propia (Summon Minions). */
+  | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string; limitarBanca?: boolean }
   | { tipo: 'robar'; lado: Lado; cantidad: number }
   /** Baraja la mano (o solo sus Entrenadores) en el mazo. */
   | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean; publica?: boolean }
@@ -180,8 +185,11 @@ export type Paso =
   | { tipo: 'quitarEstados'; objetivo: RefPokemon }
   /** Descarta las Energías elegidas (las especiales van al descarte de su dueño). */
   | { tipo: 'descartarEnergias'; clave: string }
-  /** Descarta Energías del atacante como coste de un ataque (todas, o eligiendo `cantidad`). */
-  | { tipo: 'descartarEnergiaAtacante'; cantidad: number | 'todas'; tipoEnergia?: TipoEnergia }
+  /**
+   * Descarta Energías del atacante: todas, `cantidad` elegidas o tantas como caras salieron
+   * en el cálculo del daño (`caras`, Continuous Fireball).
+   */
+  | { tipo: 'descartarEnergiaAtacante'; cantidad: number | 'todas' | 'caras'; tipoEnergia?: TipoEnergia }
   /** Cambia el Activo del dueño del Pokémon elegido por ese Pokémon de su Banca. */
   | { tipo: 'cambiarActivo'; clave: string }
   /** Une la carta jugada a un Pokémon con un efecto temporal sobre el daño (PlusPower, Defender). */
@@ -228,6 +236,8 @@ export interface DefinicionAtaque {
   descartarEnergia?: { cantidad: number | 'todas'; tipo?: TipoEnergia };
   /** Condición para poder usar el ataque: el defensor Dormido o el rival con Pokémon en Banca. */
   requisito?: 'defensorDormido' | 'rivalConBanca';
+  /** No se aplica la Debilidad al daño de este ataque (Mind Shock, Bench Manipulation). */
+  sinDebilidad?: boolean;
   /** No se puede volver a usar mientras el Pokémon siga en juego (Leek Slap). */
   unaVezEnJuego?: boolean;
   efectos?: Paso[];
@@ -244,6 +254,15 @@ export type DefinicionPoder =
       /** Límite de usos: una vez por turno por Pokémon, o una vez por turno por jugador. Sin límite si falta. */
       limite?: 'unaVezPorTurno' | 'unaVezPorTurnoJugador';
       requisitos?: RequisitoEntrenador[];
+      efectos: Paso[];
+    }
+  /**
+   * Se activa al jugar la carta desde la mano (al evolucionar o al jugar el Básico): Summon
+   * Minions, Reel In. Al entrar no tiene estados, así que siempre funciona.
+   */
+  | {
+      nombre: string;
+      tipo: 'alJugar';
       efectos: Paso[];
     }
   | {

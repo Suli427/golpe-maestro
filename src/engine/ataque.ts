@@ -156,9 +156,17 @@ function danoPrincipal(
     case 'fijo':
       return ataque.dano === null ? null : impreso;
     case 'porCaras': {
+      const { monedas } = calculo;
+      const n =
+        typeof monedas === 'number'
+          ? monedas
+          : monedas === 'bancaRival'
+            ? estado.jugadores[otro(jugador)].banca.length
+            : cartasDeEnergia(estado, atacante).filter((c) => c.tipos.includes(monedas.cartasDeEnergia)).length;
       let caras = 0;
-      for (let i = 0; i < calculo.monedas; i++) if (lanzar(estado, jugador, ataque.nombre)) caras++;
-      return impreso * caras;
+      for (let i = 0; i < n; i++) if (lanzar(estado, jugador, ataque.nombre)) caras++;
+      ataqueEnCurso(estado).ataque.caras = caras;
+      return impreso * (calculo.porCruces ? n - caras : caras);
     }
     case 'masPorEnergiaExtra':
       return impreso + (calculo.porUnidad ?? 10) * Math.min(calculo.maximo, energiaExtra(tiposUnidos(estado, atacante), ataque.coste, calculo.energia));
@@ -239,11 +247,14 @@ export function aplicarDanoPrincipal(estado: EstadoDuelo, base: number | null): 
   if (base === null) return;
   const { ataque, atacante, defensor } = ataqueEnCurso(estado);
   const cartaAtacante: CartaPokemon = cartaDe(estado, atacante.carta);
+  const copiada = ataque.copia ? estado.definiciones[ataque.copia.carta] : undefined;
+  const cartaOrigen = copiada?.categoria === 'Pokémon' ? copiada : cartaAtacante;
+  const sinDebilidad = definicionAtaque(cartaOrigen, ataque.copia ? ataque.copia.indice : ataque.indice)?.sinDebilidad === true;
   const calculado = calcularDano(
     cartaAtacante,
     cartaDe(estado, defensor.carta),
     base + ataque.danoExtra,
-    debilidadesDe(estado, defensor),
+    sinDebilidad ? [] : debilidadesDe(estado, defensor),
   );
   let dano = calculado.dano;
   // PlusPower: +10 si el ataque hace daño al defensor (después de la Debilidad).

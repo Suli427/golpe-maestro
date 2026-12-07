@@ -243,10 +243,19 @@
     "texto": null
   },
   "base1-29": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Haunter",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Hipnosis",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      },
+      {
+        "nombre": "Comesueños",
+        "texto": "Solo puedes usar este ataque si el Pokémon Defensor está Dormido."
+      }
+    ],
     "texto": null
   },
   "base1-30": {
@@ -264,17 +273,35 @@
     "texto": null
   },
   "base1-32": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Kadabra",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Recuperación",
+        "texto": "Descarta 1 Energía Psíquica unida a Kadabra para usar este ataque. Quita todos los contadores de daño de Kadabra."
+      },
+      {
+        "nombre": "Super psi",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-33": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Kakuna",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Endurecimiento",
+        "texto": "Lanza una moneda. Si sale cara, evita todo el daño que se le haga a Kakuna durante el próximo turno de tu rival (los demás efectos de los ataques sí ocurren)."
+      },
+      {
+        "nombre": "Polvo venenoso",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base1-34": {
@@ -329,10 +356,19 @@
     "texto": null
   },
   "base1-40": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Raticate",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      },
+      {
+        "nombre": "Super Diente",
+        "texto": "Hace un daño igual a la mitad de los PS que le quedan al Pokémon Defensor, redondeado a la decena superior."
+      }
+    ],
     "texto": null
   },
   "base1-41": {
@@ -364,10 +400,15 @@
     "texto": null
   },
   "base1-43": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Abra",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Psicochoque",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "base1-44": {
@@ -415,17 +456,35 @@
     "texto": null
   },
   "base1-49": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Drowzee",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Destructor",
+        "texto": null
+      },
+      {
+        "nombre": "Rayo confuso",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Confundido."
+      }
+    ],
     "texto": null
   },
   "base1-50": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Gastly",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Gas de Dormir",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Dormido."
+      },
+      {
+        "nombre": "Unión de Destino",
+        "texto": "Descarta 1 Energía Psíquica unida a Gastly para usar este ataque. Si el daño de un ataque deja Fuera de Combate a Gastly durante el próximo turno de tu rival, el Pokémon que atacó también queda Fuera de Combate."
+      }
+    ],
     "texto": null
   },
   "base1-51": {
@@ -504,10 +563,15 @@
     "texto": null
   },
   "base1-61": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Rattata",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base1-62": {
@@ -583,10 +647,15 @@
     "texto": null
   },
   "base1-69": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Weedle",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Picotazo Veneno",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base1-70": {
@@ -1703,10 +1772,19 @@
     "texto": null
   },
   "base5-1": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Alakazam",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Explosión Teletransporte",
+        "texto": "Después de hacer el daño, puedes cambiar a Dark Alakazam por 1 de tus Pokémon en Banca."
+      },
+      {
+        "nombre": "Choque Mental",
+        "texto": "No se aplica la Debilidad a este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-2": {
@@ -1724,17 +1802,36 @@
     "texto": null
   },
   "base5-4": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Charizard",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Uñazo",
+        "texto": null
+      },
+      {
+        "nombre": "Bola de Fuego Continua",
+        "texto": "Lanza tantas monedas como cartas de Energía Fuego tenga unidas Dark Charizard. Este ataque hace 50 de daño por cada cara. Después, descarta de Dark Charizard tantas cartas de Energía Fuego como caras hayan salido."
+      }
+    ],
     "texto": null
   },
   "base5-5": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Dragonite",
+    "poderes": [
+      {
+        "nombre": "Invocar Esbirros",
+        "texto": "Cuando juegas Dark Dragonite desde tu mano, busca en tu mazo hasta 2 Pokémon Básicos y ponlos en tu Banca (sin pasar de 3 Pokémon en Banca). Después, baraja tu mazo."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Cola Gigante",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "base5-6": {
@@ -1759,10 +1856,19 @@
     "texto": null
   },
   "base5-9": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Hypno",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Psicopuño",
+        "texto": null
+      },
+      {
+        "nombre": "Manipulación de Banca",
+        "texto": "Tu rival lanza 1 moneda por cada Pokémon en su Banca. Este ataque hace 20 de daño por cada cruz. No se aplica la Debilidad a este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-10": {
@@ -1780,10 +1886,20 @@
     "texto": null
   },
   "base5-12": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Slowbro",
+    "poderes": [
+      {
+        "nombre": "Recoger Sedal",
+        "texto": "Cuando juegas Dark Slowbro desde tu mano, elige hasta 3 cartas de Pokémon (Básicos o de evolución) de tu pila de descartes y ponlas en tu mano."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Ataque Caprichoso",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "base5-13": {
@@ -1822,10 +1938,19 @@
     "texto": null
   },
   "base5-18": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Alakazam",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Explosión Teletransporte",
+        "texto": "Después de hacer el daño, puedes cambiar a Dark Alakazam por 1 de tus Pokémon en Banca."
+      },
+      {
+        "nombre": "Choque Mental",
+        "texto": "No se aplica la Debilidad a este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-19": {
@@ -1843,17 +1968,36 @@
     "texto": null
   },
   "base5-21": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Charizard",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Uñazo",
+        "texto": null
+      },
+      {
+        "nombre": "Bola de Fuego Continua",
+        "texto": "Lanza tantas monedas como cartas de Energía Fuego tenga unidas Dark Charizard. Este ataque hace 50 de daño por cada cara. Después, descarta de Dark Charizard tantas cartas de Energía Fuego como caras hayan salido."
+      }
+    ],
     "texto": null
   },
   "base5-22": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Dragonite",
+    "poderes": [
+      {
+        "nombre": "Invocar Esbirros",
+        "texto": "Cuando juegas Dark Dragonite desde tu mano, busca en tu mazo hasta 2 Pokémon Básicos y ponlos en tu Banca (sin pasar de 3 Pokémon en Banca). Después, baraja tu mazo."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Cola Gigante",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "base5-23": {
@@ -1878,10 +2022,19 @@
     "texto": null
   },
   "base5-26": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Hypno",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Psicopuño",
+        "texto": null
+      },
+      {
+        "nombre": "Manipulación de Banca",
+        "texto": "Tu rival lanza 1 moneda por cada Pokémon en su Banca. Este ataque hace 20 de daño por cada cruz. No se aplica la Debilidad a este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-27": {
@@ -1899,10 +2052,20 @@
     "texto": null
   },
   "base5-29": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Slowbro",
+    "poderes": [
+      {
+        "nombre": "Recoger Sedal",
+        "texto": "Cuando juegas Dark Slowbro desde tu mano, elige hasta 3 cartas de Pokémon (Básicos o de evolución) de tu pila de descartes y ponlas en tu mano."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Ataque Caprichoso",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "base5-30": {
@@ -1920,17 +2083,36 @@
     "texto": null
   },
   "base5-32": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dark Charmeleon",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Coletazo",
+        "texto": null
+      },
+      {
+        "nombre": "Bola de Fuego",
+        "texto": "Lanza una moneda. Si sale cara, descarta 1 carta de Energía Fuego unida a Dark Charmeleon. Si sale cruz, este ataque no hace nada (ni siquiera daño)."
+      }
+    ],
     "texto": null
   },
   "base5-33": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Dragonair",
+    "poderes": [
+      {
+        "nombre": "Luz Evolutiva",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes buscar en tu mazo 1 carta de evolución, enseñársela a tu rival y ponerla en tu mano. Después, baraja tu mazo. Este Poder no funciona si Dark Dragonair está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Golpe de Cola",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 20 de daño más 20; si sale cruz, hace 20 de daño."
+      }
+    ],
     "texto": null
   },
   "base5-34": {
@@ -1948,10 +2130,20 @@
     "texto": null
   },
   "base5-36": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Gloom",
+    "poderes": [
+      {
+        "nombre": "Hedor de Polen",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes lanzar una moneda. Si sale cara, el Pokémon Defensor pasa a estar Confundido; si sale cruz, tu Pokémon Activo pasa a estar Confundido. Este Poder no funciona si Dark Gloom está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Polvo Venenoso",
+        "texto": "El Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base5-37": {
@@ -1969,10 +2161,20 @@
     "texto": null
   },
   "base5-39": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Dark Kadabra",
+    "poderes": [
+      {
+        "nombre": "Intercambio de Materia",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes descartar 1 carta de tu mano para robar 1 carta. Este Poder no funciona si Dark Kadabra está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Choque Mental",
+        "texto": "No se aplica la Debilidad a este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-40": {
@@ -2046,10 +2248,20 @@
     "texto": null
   },
   "base5-50": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Charmander",
+    "poderes": [
+      {
+        "nombre": "Reunir Fuego",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes mover 1 Energía Fuego unida a otro de tus Pokémon a Charmander. Este Poder no funciona si Charmander está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Cola Ígnea",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base5-51": {
@@ -2067,17 +2279,32 @@
     "texto": null
   },
   "base5-53": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Dratini",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Constricción",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "base5-54": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Drowzee",
+    "poderes": [
+      {
+        "nombre": "Hipnosis a Distancia",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes lanzar una moneda. Si sale cara, el Pokémon Defensor pasa a estar Dormido; si sale cruz, tu Pokémon Activo pasa a estar Dormido. Este Poder no funciona si Drowzee está Dormido, Confundido o Paralizado."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Pesadilla",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      }
+    ],
     "texto": null
   },
   "base5-55": {
@@ -2088,24 +2315,51 @@
     "texto": null
   },
   "base5-56": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Ekans",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      },
+      {
+        "nombre": "Picotazo Veneno",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base5-57": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Grimer",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Gas Venenoso",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      },
+      {
+        "nombre": "Manos Pegajosas",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 10 de daño más 20 y el Pokémon Defensor pasa a estar Paralizado; si sale cruz, hace 10 de daño."
+      }
+    ],
     "texto": null
   },
   "base5-58": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Koffing",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Placaje",
+        "texto": null
+      },
+      {
+        "nombre": "Gas Venenoso",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base5-59": {
@@ -2137,17 +2391,31 @@
     "texto": null
   },
   "base5-63": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Oddish",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Somnífero",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      },
+      {
+        "nombre": "Polvo Venenoso",
+        "texto": "El Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "base5-64": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Ponyta",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Ascuas",
+        "texto": "Descarta 1 Energía Fuego unida a Ponyta para usar este ataque."
+      }
+    ],
     "texto": null
   },
   "base5-65": {
@@ -2165,10 +2433,19 @@
     "texto": null
   },
   "base5-67": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Slowpoke",
     "poderes": null,
-    "ataques": null,
+    "ataques": [
+      {
+        "nombre": "Siesta",
+        "texto": "Une 1 Energía Psíquica a Slowpoke. Esta Energía no sale de tu Zona de Energía."
+      },
+      {
+        "nombre": "Golpe Cabeza",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "base5-68": {
@@ -2207,11 +2484,11 @@
     "texto": null
   },
   "base5-73": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "The Boss's Way",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Busca en tu mazo 1 carta de evolución con «Dark» en su nombre, enséñasela a tu rival y ponla en tu mano. Después, baraja tu mazo. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
   },
   "base5-74": {
     "origen": "pendiente",
@@ -2228,18 +2505,18 @@
     "texto": null
   },
   "base5-76": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Imposter Oak's Revenge",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Descarta 1 carta de tu mano para jugar esta carta. Tu rival baraja su mano en su mazo y después roba 4 cartas. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
   },
   "base5-77": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Nightly Garbage Run",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Elige hasta 3 cartas de Pokémon (Básicos o de evolución) de tu pila de descartes, enséñaselas a tu rival y barájalas en tu mazo."
   },
   "base5-78": {
     "origen": "pendiente",
@@ -2249,11 +2526,11 @@
     "texto": null
   },
   "base5-79": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Sleep!",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor de tu rival pasa a estar Dormido."
   },
   "base5-80": {
     "origen": "pendiente",

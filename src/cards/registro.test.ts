@@ -101,7 +101,7 @@ describe('Registro de efectos', () => {
     const jugables = [...new Set(pokemonBase5.filter((c) => cartaJugable(c)).map((c) => c.nombre))].sort();
     expect(jugables).toEqual(
       [
-        'Dark Blastoise', 'Dark Charmeleon', 'Dark Dragonair', 'Dark Flareon', 'Dark Gloom', 'Dark Golduck',
+        'Dark Alakazam', 'Dark Blastoise', 'Dark Charizard', 'Dark Charmeleon', 'Dark Dragonair', 'Dark Dragonite', 'Dark Hypno', 'Dark Kadabra', 'Dark Magneton', 'Dark Slowbro', 'Dark Flareon', 'Dark Gloom', 'Dark Golduck',
         'Dark Jolteon', 'Dark Persian', 'Dark Raichu', 'Dark Raticate', 'Dark Vaporeon',
         'Charmander', 'Dratini', 'Drowzee', 'Eevee', 'Ekans', 'Grimer', 'Koffing', 'Machop', 'Magnemite', 'Mankey',
         'Oddish', 'Ponyta', 'Porygon', 'Psyduck', 'Slowpoke', 'Squirtle', 'Voltorb', 'Zubat',

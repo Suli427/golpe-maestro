@@ -121,6 +121,8 @@ export interface AtaqueEnCurso {
   defensor: string;
   danoExtra: number;
   hizoDano: boolean;
+  /** Caras que salieron al calcular el daño (porCaras), para los efectos que dependen de ellas. */
+  caras?: number;
 }
 
 /** Contexto de la acción cuya cola se está resolviendo. */

@@ -19,7 +19,7 @@ import {
 } from './consultas';
 import { AccionInvalida } from './errores';
 import { capturarEventos, tirarEnergia, finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
-import { decidir, iniciarCarta, iniciarPoder, iniciarRetirada, procesarCola } from './interprete';
+import { decidir, iniciarCarta, iniciarPoder, iniciarPoderAlJugar, iniciarRetirada, procesarCola } from './interprete';
 import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
 import { barajar, crearRng, lanzarMoneda, type EstadoRng } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, Jugador } from './tipos';
@@ -195,6 +195,7 @@ function jugarBasico(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'jugar
   jugador.mano = jugador.mano.filter((uid) => uid !== accion.carta);
   jugador.banca.push(nuevoPokemon(accion.carta, estado.turno));
   registrar(estado, { tipo: 'jugarBasico', jugador: accion.jugador, carta: accion.carta });
+  if (iniciarPoderAlJugar(estado, accion.jugador, accion.carta)) procesarCola(estado);
 }
 
 /** Motivo por el que no se puede evolucionar, o null si se puede. */
@@ -226,6 +227,7 @@ function evolucionar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'evolu
   pokemon.turnoEnJuego = estado.turno;
   limpiarEstadosYEfectos(pokemon);
   registrar(estado, { tipo: 'evolucionar', jugador: accion.jugador, carta: accion.carta, sobre: accion.objetivo });
+  if (iniciarPoderAlJugar(estado, accion.jugador, accion.carta)) procesarCola(estado);
 }
 
 function retirar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'retirar' }>): void {

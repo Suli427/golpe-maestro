@@ -1,0 +1,77 @@
+{
+  "inicial": {
+    "nombre": "Mazo inicial",
+    "tiposEnergia": ["Psíquico"],
+    "mazo": [
+      ["base1-43", 2],
+      ["base1-32", 1],
+      ["base1-50", 2],
+      ["base1-29", 1],
+      ["base1-49", 2],
+      ["base1-61", 2],
+      ["base1-40", 1],
+      ["base1-94", 2],
+      ["base1-91", 2],
+      ["base1-95", 1],
+      ["base5-79", 1],
+      ["base5-77", 1],
+      ["base1-84", 1],
+      ["base1-80", 1]
+    ]
+  },
+  "recluta": {
+    "nombre": "Recluta del Team Rocket",
+    "tiposEnergia": ["Planta"],
+    "mazo": [
+      ["base5-56", 2],
+      ["base5-58", 2],
+      ["base5-57", 2],
+      ["base5-63", 2],
+      ["base5-36", 2],
+      ["base1-91", 2],
+      ["base1-94", 2],
+      ["base5-79", 2],
+      ["base1-84", 1],
+      ["base1-69", 1],
+      ["base1-33", 1],
+      ["base1-90", 1]
+    ]
+  },
+  "comandante": {
+    "nombre": "Comandante del Team Rocket",
+    "tiposEnergia": ["Psíquico"],
+    "mazo": [
+      ["base1-43", 2],
+      ["base5-39", 2],
+      ["base5-18", 1],
+      ["base5-54", 2],
+      ["base5-26", 2],
+      ["base5-67", 2],
+      ["base5-29", 1],
+      ["base1-91", 2],
+      ["base1-94", 2],
+      ["base5-73", 1],
+      ["base5-76", 1],
+      ["base5-79", 1],
+      ["base1-95", 1]
+    ]
+  },
+  "giovanni": {
+    "nombre": "Giovanni",
+    "tiposEnergia": ["Fuego"],
+    "mazo": [
+      ["base5-50", 2],
+      ["base5-32", 2],
+      ["base5-4", 2],
+      ["base5-53", 2],
+      ["base5-33", 2],
+      ["base5-5", 1],
+      ["base5-73", 1],
+      ["base1-91", 2],
+      ["base5-76", 1],
+      ["base1-94", 2],
+      ["base1-95", 1],
+      ["base5-64", 2]
+    ]
+  }
+}

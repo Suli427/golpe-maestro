@@ -1,10 +1,9 @@
 // Efectos de Team Rocket (base5): los ataques, Poderes Pokémon y Entrenadores que se
 // pueden hacer con los bloques actuales. Las cartas holo y no holo comparten entrada.
 //
-// Pendiente (necesita mecánicas nuevas, ver CLAUDE.md): Mind Shock, Stare, Continuous
-// Fireball, Flitter, Bench Manipulation, Fling, Sonicboom, Petal Whirlwind, Mass Explosion,
-// Energy Bomb, Drag Off, Flame Pillar, Mirror Shell, Rapid Evolution, Vanish, Dig Under,
-// Coin Hurl; los Poderes Summon Minions, Sinkhole, Sneak Attack, Final Beam, Reel In,
+// Pendiente (necesita mecánicas nuevas, ver CLAUDE.md): Stare, Flitter, Fling,
+// Petal Whirlwind, Mass Explosion, Energy Bomb, Drag Off, Flame Pillar, Mirror Shell, Rapid
+// Evolution, Vanish, Dig Under, Coin Hurl; los Poderes Sinkhole, Sneak Attack, Final Beam,
 // Hay Fever, Sticky Goo y Frenzy; los Entrenadores Rocket's Sneak Attack, Digger y Goop Gas
 // Attack, y las Energías Rainbow, Full Heal y Potion Energy.
 // Excluidas: Here Comes Team Rocket! (base5-15, base5-71: no hay Premios), Challenge!
@@ -61,8 +60,12 @@ const NOMBRES_MAGNEMITE = ['Magnemite', 'Magneton', 'Dark Magneton'];
 
 // --- Entradas compartidas por las cartas holo (1-14) y no holo (18-31) ---
 
+/** "Don't apply Weakness and Resistance for this attack." */
+const sinDebilidad = (nombre: string): DefinicionAtaque => ({ nombre, sinDebilidad: true });
+
 const DARK_ALAKAZAM: RegistroCarta = {
   ataques: {
+    1: sinDebilidad('Mind Shock'),
     // Teleport Blast: después del daño, puede cambiarse por un Pokémon de su Banca.
     0: {
       nombre: 'Teleport Blast',
@@ -83,12 +86,42 @@ const DARK_BLASTOISE: RegistroCarta = {
     1: { nombre: 'Rocket Tackle', efectos: [danoPropio(10), siCara({ tipo: 'proteger', proteccion: 'dano' })] },
   },
 };
-const DARK_DRAGONITE: RegistroCarta = { ataques: { 0: cruzAnula('Giant Tail') } };
+const DARK_CHARIZARD: RegistroCarta = {
+  ataques: {
+    // Continuous Fireball: una moneda por cada carta de Energía Fuego; 50 por cara y descarta
+    // tantas Energías Fuego como caras.
+    1: {
+      nombre: 'Continuous Fireball',
+      dano: { tipo: 'porCaras', monedas: { cartasDeEnergia: 'Fuego' } },
+      efectos: [{ tipo: 'descartarEnergiaAtacante', cantidad: 'caras', tipoEnergia: 'Fuego' }],
+    },
+  },
+};
+const DARK_DRAGONITE: RegistroCarta = {
+  ataques: { 0: cruzAnula('Giant Tail') },
+  poderes: {
+    // Summon Minions: al jugarlo desde la mano, hasta 2 Básicos del mazo a la Banca (máximo 3 en Banca).
+    0: {
+      nombre: 'Summon Minions',
+      tipo: 'alJugar',
+      efectos: [
+        { tipo: 'elegir', clave: 'basicos', seleccion: { de: 'mazo', filtro: 'basico' }, minimo: 0, maximo: 2, limitarBanca: true, motivo: 'Pokémon Básicos que poner en la Banca' },
+        { tipo: 'mover', clave: 'basicos', a: 'banca', publica: true },
+        { tipo: 'barajarMazo', lado: 'propio' },
+      ],
+    },
+  },
+};
+// Bench Manipulation: el rival lanza una moneda por cada Pokémon de su Banca; 20 por cruz, sin Debilidad.
+const DARK_HYPNO: RegistroCarta = {
+  ataques: { 1: { nombre: 'Bench Manipulation', dano: { tipo: 'porCaras', monedas: 'bancaRival', porCruces: true }, sinDebilidad: true } },
+};
 // Knock Down: la moneda la lanza el rival; con cruz, +20.
 const DARK_DUGTRIO: RegistroCarta = { ataques: { 0: { nombre: 'Knock Down', efectos: [siCruz({ tipo: 'sumarDano', cantidad: 20 })] } } };
 const DARK_GYARADOS: RegistroCarta = { ataques: { 0: monedaEstado('Ice Beam', 'paralizado') } };
 const DARK_MAGNETON: RegistroCarta = {
   ataques: {
+    0: sinDebilidad('Sonicboom'),
     // Magnetic Lines: mueve 1 Energía básica del defensor a un Pokémon de la Banca rival.
     1: {
       nombre: 'Magnetic Lines',
@@ -100,7 +133,20 @@ const DARK_MAGNETON: RegistroCarta = {
     },
   },
 };
-const DARK_SLOWBRO: RegistroCarta = { ataques: { 0: cruzAnula('Fickle Attack') } };
+const DARK_SLOWBRO: RegistroCarta = {
+  ataques: { 0: cruzAnula('Fickle Attack') },
+  poderes: {
+    // Reel In: al jugarlo desde la mano, hasta 3 Pokémon del descarte a la mano.
+    0: {
+      nombre: 'Reel In',
+      tipo: 'alJugar',
+      efectos: [
+        { tipo: 'elegir', clave: 'cartas', seleccion: { de: 'descarte', lado: 'propio', filtro: 'pokemon' }, minimo: 0, maximo: 3, motivo: 'Pokémon del descarte que poner en la mano' },
+        { tipo: 'mover', clave: 'cartas', a: 'mano', publica: true },
+      ],
+    },
+  },
+};
 const DARK_WEEZING: RegistroCarta = {
   ataques: { 1: { nombre: 'Stun Gas', efectos: [moneda([estado('envenenado')], [estado('paralizado')])] } },
 };
@@ -112,10 +158,14 @@ export const REGISTRO_BASE5: Record<string, RegistroCarta> = {
   'base5-19': DARK_ARBOK,
   'base5-3': DARK_BLASTOISE,
   'base5-20': DARK_BLASTOISE,
+  'base5-4': DARK_CHARIZARD,
+  'base5-21': DARK_CHARIZARD,
   'base5-5': DARK_DRAGONITE,
   'base5-22': DARK_DRAGONITE,
   'base5-6': DARK_DUGTRIO,
   'base5-23': DARK_DUGTRIO,
+  'base5-9': DARK_HYPNO,
+  'base5-26': DARK_HYPNO,
   'base5-8': DARK_GYARADOS,
   'base5-25': DARK_GYARADOS,
   'base5-11': DARK_MAGNETON,
@@ -180,6 +230,7 @@ export const REGISTRO_BASE5: Record<string, RegistroCarta> = {
   },
   // Dark Kadabra. Matter Exchange: descarta 1 carta de la mano para robar 1.
   'base5-39': {
+    ataques: { 0: sinDebilidad('Mind Shock') },
     poderes: {
       0: {
         nombre: 'Matter Exchange',

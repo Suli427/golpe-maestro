@@ -482,6 +482,23 @@ export function motivoNoUsarPoder(estado: EstadoDuelo, indice: IdJugador, uid: s
   return falla ? `No se cumplen las condiciones para usar ${definicion.nombre}.` : null;
 }
 
+/**
+ * Poderes que se activan al jugar la carta desde la mano (Summon Minions, Reel In): si la
+ * carta tiene uno, prepara su cola. Devuelve si hay algo que procesar.
+ * (Con Pokémon Breeder no se activa: la carta entra dentro del efecto de otra.)
+ */
+export function iniciarPoderAlJugar(estado: EstadoDuelo, indice: IdJugador, uid: string): boolean {
+  const poderes = REGISTRO[cartaDe(estado, uid).id]?.poderes ?? {};
+  for (const [i, definicion] of Object.entries(poderes)) {
+    if (definicion.tipo !== 'alJugar') continue;
+    registrar(estado, { tipo: 'poder', jugador: indice, pokemon: uid, poder: definicion.nombre });
+    estado.contexto = { jugador: indice, carta: null, usuario: uid, poder: Number(i), ataque: null, elecciones: {} };
+    estado.cola = [...definicion.efectos.map((paso): Tarea => ({ tipo: 'paso', paso })), { tipo: 'finCarta' }];
+    return true;
+  }
+  return false;
+}
+
 /** Empieza a usar un Poder Pokémon activo y prepara su cola. */
 export function iniciarPoder(estado: EstadoDuelo, indice: IdJugador, uid: string, poder: number): void {
   const motivo = motivoNoUsarPoder(estado, indice, uid, poder);
@@ -780,7 +797,8 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
 
     // --- Genéricos ---
     case 'elegir': {
-      const validas = validasDe(estado, ctx, paso.seleccion, paso.minimo, paso.maximo);
+      const maximo = paso.limitarBanca ? Math.min(paso.maximo, MAX_BANCA - propio.banca.length) : paso.maximo;
+      const validas = validasDe(estado, ctx, paso.seleccion, Math.min(paso.minimo, maximo), maximo);
       const elige = jugadorDeLado(ctx, paso.elige ?? 'propio');
       if (validas.length <= 1) {
         guardarEleccion(estado, elige, paso.clave, paso.motivo, queSeElige(paso.seleccion), validas[0] ?? []);
@@ -888,13 +906,15 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
         descartarEnergias(estado, cartasDeEnergia(estado, atacante).map((c) => c.id));
         break;
       }
+      const cantidad = paso.cantidad === 'caras' ? (ataqueEnCurso(estado).ataque.caras ?? 0) : paso.cantidad;
+      if (cantidad === 0) break;
       const seleccion: Seleccion =
         paso.tipoEnergia === undefined
           ? { de: 'energia', en: 'atacante' }
           : { de: 'energia', en: 'atacante', tipo: paso.tipoEnergia };
       estado.cola.unshift(
         ...pasos(
-          { tipo: 'elegir', clave: 'coste', seleccion, minimo: paso.cantidad, maximo: paso.cantidad, motivo: 'Energías que descartar para atacar' },
+          { tipo: 'elegir', clave: 'coste', seleccion, minimo: cantidad, maximo: cantidad, motivo: 'Energías que descartar' },
           { tipo: 'descartarEnergias', clave: 'coste' },
         ),
       );
