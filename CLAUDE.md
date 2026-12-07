@@ -9,7 +9,10 @@ El diseño completo está en `docs/diseno.md`.
 - Vite + React + TypeScript (modo estricto, `noUncheckedIndexedAccess`)
 - Zustand para el estado de la interfaz (a partir de la fase 4)
 - Vitest + jsdom + Testing Library
-- Datos de cartas de TCGdex (https://tcgdex.dev), en español, volcados a `data/` con un script, un archivo por época
+- Datos de cartas volcados a `data/` con un script, un archivo por época:
+  - Base en inglés (nombres, textos, números, rareza, imágenes) desde PokemonTCG/pokemon-tcg-data, fijado a un commit.
+  - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español; si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
+  - La interfaz muestra el español si existe y si no el inglés (`textoVisible` en `src/cards/catalogo.ts`).
 - Despliegue estático en Vercel; sin backend; guardado en localStorage con número de versión
 
 ## Estructura
@@ -17,12 +20,13 @@ El diseño completo está en `docs/diseno.md`.
 ```
 src/
   engine/   motor de reglas: TypeScript puro, sin React ni DOM
-  cards/    registro de efectos de carta, indexado por id de TCGdex
+  cards/    tipos del catálogo y registro de efectos de carta, indexado por id (igual en pokemon-tcg-data y TCGdex)
   ai/       IA rival heurística
   story/    runs y escenas en JSON
   ui/       pantallas: guarida, selección de run, escena, duelo
-data/       catálogo de cartas por época, generado (no editar a mano)
-scripts/    script de volcado desde TCGdex
+data/       catálogo de cartas por época (era-original.json), generado (no editar a mano);
+            traducciones-es.json es la excepción: las entradas "manual" se escriben a mano
+scripts/    script de volcado del catálogo
 ```
 
 ## Épocas por organización
@@ -58,6 +62,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - «Busca Energía en tu mazo o pila de descartes» → se toma de la Zona de Energía.
 - Banca de 5 → banca de 3.
 - Debilidad ×2 → +20 de daño. Resistencia: se ignora.
+- Era original (Base, Jungla, Fósil, Team Rocket): no existían los Partidarios. Los Entrenadores que muestran a una persona (Profesor Oak, Bill, Impostor del Profesor Oak...) cuentan como Partidario: 1 por turno. Al programar cada Entrenador de la era original, su registro en `src/cards` lleva un campo explícito `cuentaComoPartidario` (true o false), y el motor usa ese campo para el límite de 1 Partidario por turno.
 - Si una carta no se puede adaptar con sentido, no entra en el catálogo.
 
 ## Reglas del proyecto
@@ -68,7 +73,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (validarlo en un test).
 - El estado de la run en curso (mazo, botín, reintentos) y el progreso entre runs (reputación, mejoras, trofeos, historia) se guardan por separado.
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
-- Las imágenes de las cartas se cargan desde el CDN de TCGdex; no se guardan en el repositorio.
+- Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
 - Interfaz y comentarios del código en español.
 - El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas.
 
@@ -77,10 +82,11 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - `npm run dev`: servidor local
 - `npm test`: tests
 - `npm run build`: comprobación de tipos y build de producción
-- `npm run cartas`: regenera el catálogo de `data/` desde TCGdex
+- `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
-- Fases: 1 base (hecha) → 2 catálogo de la primera época → 3 motor → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

@@ -37,7 +37,7 @@ La campaña tiene un prólogo, una run por organización que se juega en el orde
 | G | Team Yell y Macrocosmos | Espada y Escudo | Reclutas, Rose |
 | Final | Team Rocket | Escarlata y Púrpura (Destined Rivals) | Giovanni, Handsome |
 
-La primera versión publicada no necesita todas: con el prólogo y dos o tres runs ya es un juego completo.
+La primera versión publicada no necesita todas: con el prólogo y dos o tres runs ya es un juego completo. Se desarrolla primero la run A (Team Rocket, era original), porque sus cartas son las más sencillas de programar.
 
 El orden va de la organización más débil a la más fuerte solo como recomendación: cualquier run desbloqueada se puede jugar.
 
@@ -70,7 +70,7 @@ Cada run solo admite cartas de las series del TCG clásico de su época, tanto e
 
 **Mazos rivales.** Recluta, comandante y jefe usan cartas de la organización y de su época, de menos a más fuertes. El jefe lleva la carta estrella que te llevas al ganar.
 
-**Cómo se eligen las cartas.** La lista de cada mazo se monta consultando los datos reales de cada carta en TCGdex, filtrando por la serie de su época. Los ejemplos de la tabla se comprueban ahí antes de usarlos.
+**Cómo se eligen las cartas.** La lista de cada mazo se monta consultando los datos reales de cada carta en el catálogo de su época (`data/`), que incluye la rareza de cada carta. Los ejemplos de la tabla se comprueban ahí antes de usarlos.
 
 Fuentes: [Partidarios del TCG en Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Category:Supporter_cards), [Destined Rivals en pokemon.com](https://www.pokemon.com/us/pokemon-news/preview-five-team-rockets-cards-from-pokemon-tcg-scarlet-violet-destined-rivals).
 
@@ -117,6 +117,7 @@ El duelo usa las reglas de Pokémon TCG Pocket con cartas del TCG clásico, adap
 | Estadio | Se permite: 1 en juego, compartido por ambos jugadores |
 | Debilidad ×2 | +20 de daño, como en Pocket |
 | Resistencia | Se ignora |
+| Entrenador de la era original que muestra a una persona (Profesor Oak, Bill...) | Cuenta como Partidario: 1 por turno |
 
 Cada carta se revisa con este reglamento al programar su efecto. Si una carta no se puede adaptar con sentido, no entra en el catálogo.
 
@@ -207,12 +208,13 @@ Las cartas se descargan una sola vez al compilar; en el navegador, la interfaz s
 | Estado de la UI | Zustand | Simple; el estado del duelo lo lleva el motor |
 | Motor | TypeScript puro, acciones → nuevo estado | Testeable y reproducible |
 | Tests | Vitest | Mismo ecosistema que Vite |
-| Datos de cartas | [TCGdex](https://tcgdex.dev) con cartas del TCG clásico en español, agrupadas por época y volcadas a JSON en tiempo de build | Sin depender de la API mientras se juega |
-| Imágenes | Cargadas desde el CDN de TCGdex | No se alojan en el repositorio |
+| Datos de cartas | Base en inglés de [pokemon-tcg-data](https://github.com/PokemonTCG/pokemon-tcg-data), fijada a un commit, agrupada por época y volcada a JSON con un script | Datos completos y reproducibles; sin depender de una API mientras se juega |
+| Español | Capa aparte (`data/traducciones-es.json`): de [TCGdex](https://tcgdex.dev) si la carta está completa en español; si no, traducción manual solo para las cartas que entran en mazos. La interfaz muestra el español si existe y si no el inglés | TCGdex en español no trae los ataques ni los textos de la era original |
+| Imágenes | Cargadas desde `images.pokemontcg.io`, las URL del catálogo | No se alojan en el repositorio |
 | Guardado | localStorage con número de versión | Run en curso y progreso entre runs por separado; sin cuentas ni backend |
 | Despliegue | GitHub + Vercel, vista previa por rama | Gratis para proyectos personales |
 
-**Efectos de carta.** TCGdex da el texto de cada carta, pero no su lógica. Cada carta del catálogo tiene un efecto programado a mano, adaptado con el reglamento de conversión, en un registro indexado por su id y con su test. Una carta sin efecto implementado no puede entrar en ningún mazo.
+**Efectos de carta.** El catálogo da el texto de cada carta, pero no su lógica. Cada carta del catálogo tiene un efecto programado a mano, adaptado con el reglamento de conversión, en un registro indexado por su id y con su test. Una carta sin efecto implementado no puede entrar en ningún mazo.
 
 **IA rival.** Heurística por prioridades (atacar si noquea, evolucionar, cargar Energía en el atacante principal, usar el Partidario). Cada jefe ajusta sus pesos para tener personalidad.
 
@@ -223,7 +225,7 @@ src/
   ai/          IA rival
   story/       runs y escenas en JSON
   ui/          pantallas: guarida, mapa, escena, duelo
-data/          cartas volcadas de TCGdex, un archivo por época (generado)
+data/          catálogo por época (generado) y traducciones al español
 scripts/       script que descarga el catálogo
 ```
 
@@ -233,8 +235,8 @@ Siete fases, cada una jugable o comprobable al terminar. El primer hito es un du
 
 1. **Base del proyecto.** Repositorio, Vite + React + TypeScript, Vitest, `CLAUDE.md` y despliegue en Vercel.
    - Hecho cuando: una página en blanco está publicada en Vercel.
-2. **Catálogo de cartas.** Script que descarga de TCGdex, en español, las cartas de una lista para una época y genera `data/cartas.json`.
-   - Hecho cuando: el JSON tiene las cartas de la primera run (mazo inicial y recluta) con texto e imagen.
+2. **Catálogo de cartas.** Script que descarga las cartas de las series de una época (base en inglés de pokemon-tcg-data, español de TCGdex cuando está completo) y genera `data/era-original.json` y `data/traducciones-es.json`.
+   - Hecho cuando: el JSON tiene las 311 cartas de la era original (Base, Jungla, Fósil, Team Rocket) con texto, rareza e imagen.
 3. **Motor de reglas.** Preparación, turnos, Energía, ataques, debilidad, retirada, estados y puntos, con tests.
    - Hecho cuando: una partida completa se juega por código y los tests pasan.
 4. **Duelo jugable.** Pantalla de duelo y una IA básica.
@@ -258,8 +260,8 @@ El mayor riesgo es legal: las cartas, sus ilustraciones y los nombres son propie
 
 | Riesgo | Qué hacer |
 | --- | --- |
-| Petición de retirada por propiedad intelectual | Aviso visible de proyecto de fans no oficial; sin logos oficiales; imágenes cargadas desde TCGdex, no alojadas en el repositorio; sin anuncios ni donaciones; tener copia del código para seguir en local |
+| Petición de retirada por propiedad intelectual | Aviso visible de proyecto de fans no oficial; sin logos oficiales; imágenes cargadas desde un CDN externo, no alojadas en el repositorio; sin anuncios ni donaciones; tener copia del código para seguir en local |
 | Demasiadas cartas que programar | Catálogo cerrado por época (unas 60-80 cartas por run) y publicar con pocas runs; una carta sin efecto programado no entra en ningún mazo |
 | Reglas de Pocket mal entendidas | Contrastar cada regla con el juego oficial y cubrirla con un test; aplicar siempre el reglamento de conversión y descartar las cartas que no encajen |
-| TCGdex cambia o cae | El catálogo se guarda como JSON en el repositorio al compilar; solo las imágenes dependen del servicio |
+| Las fuentes de datos cambian o caen | El catálogo se guarda como JSON en el repositorio, generado desde un commit fijo; solo las imágenes dependen de un servicio externo |
 | Duelos desequilibrados | Ajustar valores de decisiones y botín jugando, empezando por el golpe 1 |
