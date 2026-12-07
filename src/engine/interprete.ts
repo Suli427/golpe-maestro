@@ -2,9 +2,10 @@
 // jugada o retirada). Cuando un paso necesita que un jugador elija, la cola se pausa con
 // una decisión pendiente (fase `decision`) y sigue al recibir la acción `decidir`.
 
+import type { TipoEnergia } from '../cards/catalogo';
 import type { RefPokemon, RequisitoEntrenador, Seleccion, FiltroCarta, FiltroPokemon, Lado, Paso } from '../cards/efectos';
 import { basicoDeFase2 } from '../cards/evoluciones';
-import { REGISTRO } from '../cards/registro';
+import { REGISTRO, definicionAtaque } from '../cards/registro';
 import { aplicarDanoPrincipal, ataqueEnCurso, prepararDano } from './ataque';
 import {
   buscarPokemon,
@@ -16,12 +17,13 @@ import {
   enJuego,
   limpiarEstadosYEfectos,
   nuevoPokemon,
+  pokemonEnJuego,
   otro,
   quitarCartasDeEnergia,
 } from './consultas';
 import { AccionInvalida } from './errores';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
-import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
+import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, puntosPorKO } from './reglas';
 import { barajar } from './rng';
 import type { ContextoEfecto, EstadoDuelo, IdJugador, Jugador, PokemonEnJuego, Tarea } from './tipos';
 
@@ -42,6 +44,7 @@ function eleccion(ctx: ContextoEfecto, clave: string): string[] {
 
 function resolverRef(estado: EstadoDuelo, ctx: ContextoEfecto, ref: RefPokemon): PokemonEnJuego | undefined {
   if (ref === 'activoPropio') return estado.jugadores[ctx.jugador].activo ?? undefined;
+  if (ref === 'usuario') return ctx.usuario ? buscarPokemon(estado, ctx.usuario)?.pokemon : undefined;
   if (ref === 'atacante' || ref === 'defensor') {
     const ataque = ctx.ataque;
     if (!ataque) return undefined;
@@ -66,13 +69,26 @@ function admiteFase2(estado: EstadoDuelo, pokemon: PokemonEnJuego, fase2: string
   );
 }
 
+/** ¿Puede recibir un contador de daño sin quedar fuera de combate? */
+function aguantaContador(estado: EstadoDuelo, p: PokemonEnJuego): boolean {
+  return p.dano + 10 < cartaDe(estado, p.carta).ps;
+}
+
 function cumpleFiltroPokemon(estado: EstadoDuelo, ctx: ContextoEfecto, p: PokemonEnJuego, filtro?: FiltroPokemon): boolean {
   if (filtro === undefined) return true;
   if (typeof filtro === 'object') {
-    const fase2 = eleccion(ctx, filtro.basicoDe)[0];
-    return fase2 !== undefined && admiteFase2(estado, p, fase2);
+    if ('basicoDe' in filtro) {
+      const fase2 = eleccion(ctx, filtro.basicoDe)[0];
+      return fase2 !== undefined && admiteFase2(estado, p, fase2);
+    }
+    if ('conEnergiaTipo' in filtro) return cartasDeEnergia(estado, p).some((c) => c.tipos.includes(filtro.conEnergiaTipo));
+    return cartaDe(estado, p.carta).tipos.includes(filtro.deTipo);
   }
   switch (filtro) {
+    case 'puedeCederDano':
+      return p.dano > 0 && enJuego(estado.jugadores[duenoDe(p.carta)]).some((q) => q !== p && aguantaContador(estado, q));
+    case 'aguantaContador':
+      return aguantaContador(estado, p);
     case 'conDano':
       return p.dano > 0;
     case 'conEnergia':
@@ -124,8 +140,9 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
     case 'pokemon': {
       const jugador = estado.jugadores[jugadorDeLado(ctx, seleccion.lado)];
       const zona = seleccion.zona === 'banca' ? jugador.banca : enJuego(jugador);
+      const excluido = seleccion.excluir === undefined ? undefined : resolverRef(estado, ctx, seleccion.excluir);
       return zona
-        .filter((p) => cumpleFiltroPokemon(estado, ctx, p, seleccion.filtro))
+        .filter((p) => p !== excluido && cumpleFiltroPokemon(estado, ctx, p, seleccion.filtro))
         .map((p) => ({ id: p.carta, equivalencia: p.carta, unidades: 1 }));
     }
     case 'mano':
@@ -151,14 +168,26 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
     case 'ataque': {
       const pokemon = resolverRef(estado, ctx, seleccion.en);
       if (!pokemon) return [];
-      return cartaDe(estado, pokemon.carta).ataques.map((_, i) => ({ id: String(i), equivalencia: String(i), unidades: 1 }));
+      const carta = cartaDe(estado, pokemon.carta);
+      return carta.ataques
+        .map((_, i) => ({ id: String(i), equivalencia: String(i), unidades: 1 }))
+        .filter((o) => !seleccion.copiable || !copiaAtaques(definicionAtaque(carta, Number(o.id))?.efectos ?? []));
     }
+    case 'tipoEnergia':
+      return TIPOS_BASICOS.map((tipo) => ({ id: tipo, equivalencia: tipo, unidades: 1 }));
     case 'evolucion': {
       const pokemon = resolverRef(estado, ctx, seleccion.en);
       if (!pokemon || pokemon.debajo.length === 0) return [];
       return [...pokemon.debajo.slice(1), pokemon.carta].map((uid) => ({ id: uid, equivalencia: uid, unidades: 1 }));
     }
   }
+}
+
+const TIPOS_BASICOS: readonly TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
+
+/** ¿Los pasos copian ataques (Metronome)? Esos ataques no se pueden copiar, para evitar bucles. */
+function copiaAtaques(pasos: readonly Paso[]): boolean {
+  return pasos.some((p) => p.tipo === 'copiarAtaque' || (p.tipo === 'moneda' && copiaAtaques([...(p.cara ?? []), ...(p.cruz ?? [])])));
 }
 
 /** Opciones agrupadas por equivalencia, en el orden en que aparecen. */
@@ -317,6 +346,43 @@ export function iniciarRetirada(estado: EstadoDuelo, indice: IdJugador, nuevoAct
     },
     { tipo: 'completarRetirada', nuevoActivo },
   ];
+}
+
+// --- Poderes Pokémon ---
+
+/** Clave con la que se apunta el uso de un poder con límite. */
+function claveUso(uid: string, indice: number, limite: 'unaVezPorTurno' | 'unaVezPorTurnoJugador', nombre: string): string {
+  return limite === 'unaVezPorTurno' ? `${uid}:${indice}` : `jugador:${nombre}`;
+}
+
+/** Motivo por el que el jugador no puede usar ahora ese Poder Pokémon, o null si puede. */
+export function motivoNoUsarPoder(estado: EstadoDuelo, indice: IdJugador, uid: string, poder: number): string | null {
+  const jugador = estado.jugadores[indice];
+  const pokemon = pokemonEnJuego(jugador, uid);
+  if (!pokemon) return `La carta ${uid} no es un Pokémon tuyo en juego.`;
+  const carta = cartaDe(estado, uid);
+  const definicion = REGISTRO[carta.id]?.poderes?.[poder];
+  if (!definicion || definicion.tipo !== 'activo') return `${carta.nombre} no tiene un Poder Pokémon que se pueda usar.`;
+  // Regla de la época: no funciona si está Dormido, Confundido o Paralizado.
+  if (pokemon.estados.rotacion !== null) return `${definicion.nombre} no se puede usar: ${carta.nombre} está ${pokemon.estados.rotacion}.`;
+  if (definicion.limite && jugador.poderesUsados.includes(claveUso(uid, poder, definicion.limite, definicion.nombre))) {
+    return `${definicion.nombre} ya se usó este turno.`;
+  }
+  const ctx: ContextoEfecto = { jugador: indice, carta: null, usuario: uid, ataque: null, elecciones: {} };
+  const falla = (definicion.requisitos ?? []).find((r) => !cumpleRequisito(estado, ctx, r));
+  return falla ? `No se cumplen las condiciones para usar ${definicion.nombre}.` : null;
+}
+
+/** Empieza a usar un Poder Pokémon activo y prepara su cola. */
+export function iniciarPoder(estado: EstadoDuelo, indice: IdJugador, uid: string, poder: number): void {
+  const motivo = motivoNoUsarPoder(estado, indice, uid, poder);
+  if (motivo) throw new AccionInvalida(motivo);
+  const definicion = REGISTRO[cartaDe(estado, uid).id]!.poderes![poder]!;
+  if (definicion.tipo !== 'activo') return;
+  if (definicion.limite) estado.jugadores[indice].poderesUsados.push(claveUso(uid, poder, definicion.limite, definicion.nombre));
+  registrar(estado, { tipo: 'poder', jugador: indice, pokemon: uid, poder: definicion.nombre });
+  estado.contexto = { jugador: indice, carta: null, usuario: uid, ataque: null, elecciones: {} };
+  estado.cola = [...definicion.efectos.map((paso): Tarea => ({ tipo: 'paso', paso })), { tipo: 'finCarta' }];
 }
 
 // --- Cola ---
@@ -500,7 +566,12 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       break;
     case 'estado': {
       const { defensor } = ataqueEnCurso(estado);
-      if (!defensorProtegido()) aplicarEstado(estado, defensor, paso.estado, paso.danoVeneno);
+      if (defensorProtegido()) break;
+      aplicarEstado(estado, defensor, paso.estado, paso.danoVeneno);
+      // Mirror Move copia también los estados que puso el ataque.
+      defensor.efectos.ataqueRecibido?.estados.push(
+        paso.danoVeneno === undefined ? { estado: paso.estado } : { estado: paso.estado, danoVeneno: paso.danoVeneno },
+      );
       break;
     }
     case 'danoPropio':
@@ -509,7 +580,7 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
     case 'danoBanca': {
       if (paso.banca === 'rival' || paso.banca === 'ambas') {
         for (const p of estado.jugadores[otro(ctx.jugador)].banca) {
-          hacerDano(estado, p, paso.cantidad, 'banca', { desdeRival: true });
+          hacerDano(estado, p, paso.cantidad, 'banca', { desdeRival: true, atacante: ataqueEnCurso(estado).atacante });
         }
       }
       if (paso.banca === 'propia' || paso.banca === 'ambas') {
@@ -784,6 +855,130 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       for (const tipo of aporta) pokemon.energias.push({ tipo, carta });
       registrar(estado, { tipo: 'unirEnergiaEspecial', jugador: ctx.jugador, destino: pokemon.carta, carta });
       ctx.carta = null;
+      break;
+    }
+    case 'copiarAtaque':
+      estado.cola.unshift(
+        ...pasos(
+          {
+            tipo: 'elegir',
+            clave: 'copia',
+            seleccion: { de: 'ataque', en: 'defensor', copiable: true },
+            minimo: 1,
+            maximo: 1,
+            motivo: 'Ataque del Pokémon Defensor que copiar',
+          },
+          { tipo: 'ejecutarCopia', clave: 'copia' },
+        ),
+      );
+      break;
+    case 'ejecutarCopia': {
+      const { ataque, defensor } = ataqueEnCurso(estado);
+      const indice = eleccion(ctx, paso.clave)[0];
+      if (indice === undefined) break;
+      const carta = cartaDe(estado, defensor.carta);
+      ataque.copia = { carta: carta.id, indice: Number(indice) };
+      registrar(estado, { tipo: 'ataqueCopiado', carta: defensor.carta, ataque: carta.ataques[Number(indice)]?.nombre ?? '' });
+      // El ataque copiado se resuelve como uno propio, sin coste ni requisitos.
+      estado.cola.unshift({ tipo: 'calcularDano' });
+      break;
+    }
+    case 'espejo': {
+      const { atacante, defensor } = ataqueEnCurso(estado);
+      const recibido = atacante.efectos.ataqueRecibido;
+      if (!recibido || recibido.turno !== estado.turno - 1) break;
+      // El resultado final: el mismo daño (sin volver a aplicar la Debilidad) y los mismos estados.
+      hacerDano(estado, defensor, recibido.dano, 'ataque', { desdeRival: true, atacante });
+      if (recibido.estados.length > 0 && !defensorProtegido()) {
+        for (const e of recibido.estados) aplicarEstado(estado, defensor, e.estado, e.danoVeneno);
+      }
+      break;
+    }
+    case 'destinoCompartido': {
+      const { atacante } = ataqueEnCurso(estado);
+      atacante.efectos.destinoCompartido = { turno: estado.turno + 1 };
+      break;
+    }
+    case 'cambiarDebilidadDefensor': {
+      const { defensor } = ataqueEnCurso(estado);
+      if (cartaDe(estado, defensor.carta).debilidades.length === 0 || defensorProtegido()) break;
+      estado.cola.unshift(
+        ...pasos(
+          {
+            tipo: 'elegir',
+            clave: 'debilidad',
+            seleccion: { de: 'tipoEnergia' },
+            minimo: 1,
+            maximo: 1,
+            motivo: 'Nueva Debilidad del Pokémon Defensor',
+          },
+          { tipo: 'fijarDebilidad', clave: 'debilidad' },
+        ),
+      );
+      break;
+    }
+    case 'fijarDebilidad': {
+      const { defensor } = ataqueEnCurso(estado);
+      const tipo = eleccion(ctx, paso.clave)[0] as TipoEnergia | undefined;
+      if (tipo === undefined) break;
+      defensor.efectos.debilidad = tipo;
+      registrar(estado, { tipo: 'debilidadCambiada', carta: defensor.carta, debilidad: tipo });
+      break;
+    }
+
+    // --- Poderes Pokémon ---
+    case 'moverDano': {
+      const origen = resolverRef(estado, ctx, { clave: paso.origen });
+      const destino = resolverRef(estado, ctx, { clave: paso.destino });
+      if (!origen || !destino || origen.dano < 10) break;
+      origen.dano -= 10;
+      destino.dano += 10;
+      registrar(estado, { tipo: 'contadorMovido', de: origen.carta, a: destino.carta });
+      break;
+    }
+    case 'moverEnergia': {
+      const id = eleccion(ctx, paso.clave)[0];
+      const destino = resolverRef(estado, ctx, { clave: paso.destino });
+      const origen = enJuego(propio).find((p) => cartasDeEnergia(estado, p).some((c) => c.id === id));
+      if (id === undefined || !destino || !origen) break;
+      const carta = cartasDeEnergia(estado, origen).find((c) => c.id === id)!;
+      // Se quitan las unidades sin descartarlas y se unen al destino.
+      const indice = carta.carta === null ? Number(id.split('/e')[1]) : -1;
+      origen.energias = origen.energias.filter((e, i) => (carta.carta === null ? i !== indice : e.carta !== carta.carta));
+      for (const tipo of carta.tipos) destino.energias.push({ tipo, carta: carta.carta });
+      registrar(estado, { tipo: 'energiaMovida', de: origen.carta, a: destino.carta, energias: carta.tipos });
+      break;
+    }
+    case 'unirEnergiaExtra': {
+      const destino = resolverRef(estado, ctx, { clave: paso.clave });
+      if (!destino) break;
+      destino.energias.push({ tipo: paso.energia, carta: null });
+      registrar(estado, { tipo: 'energiaExtra', destino: destino.carta, energia: paso.energia });
+      break;
+    }
+    case 'energiaComoTipo': {
+      const usuario = resolverRef(estado, ctx, 'usuario');
+      if (!usuario) break;
+      usuario.efectos.energiaComo = { tipo: paso.energia, turno: estado.turno };
+      registrar(estado, { tipo: 'energiaComo', carta: usuario.carta, energia: paso.energia });
+      break;
+    }
+    case 'convertirEnEnergia': {
+      const usuario = resolverRef(estado, ctx, 'usuario');
+      const destino = resolverRef(estado, ctx, { clave: paso.claveDestino });
+      const tipo = eleccion(ctx, paso.claveTipo)[0] as TipoEnergia | undefined;
+      if (!usuario || !destino || tipo === undefined) break;
+      // Queda fuera de combate: el rival suma sus puntos.
+      const rival = otro(ctx.jugador);
+      const puntos = puntosPorKO(cartaDe(estado, usuario.carta));
+      propio.descarte.push(...usuario.debajo, ...cartasUnidas(usuario));
+      if (propio.activo === usuario) propio.activo = null;
+      else propio.banca = propio.banca.filter((p) => p !== usuario);
+      estado.jugadores[rival].puntos += puntos;
+      registrar(estado, { tipo: 'ko', jugador: ctx.jugador, carta: usuario.carta, puntosPara: rival, puntos });
+      // Y pasa a ser una Energía de 2 unidades del tipo elegido.
+      destino.energias.push({ tipo, carta: usuario.carta }, { tipo, carta: usuario.carta });
+      registrar(estado, { tipo: 'convertidoEnEnergia', jugador: ctx.jugador, carta: usuario.carta, destino: destino.carta, energia: tipo });
       break;
     }
     default: {

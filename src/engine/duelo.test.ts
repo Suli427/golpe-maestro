@@ -326,13 +326,13 @@ describe('ataque', () => {
   });
 
   it('rechaza con un error claro los ataques con texto o daño variable, y no los ofrece', () => {
-    // Clefairy: Sing está implementado; Metronome no.
+    // Persian de Jungla (aún sin registro): Scratch es simple; Pounce tiene texto.
     const e = estadoDePrueba({
-      jugadores: [{ activo: { id: ID.clefairy, energias: ['Agua', 'Agua', 'Agua'] } }, { activo: ID.machop }],
+      jugadores: [{ activo: { id: 'base2-42', energias: ['Agua', 'Agua', 'Agua'] } }, { activo: ID.machop }],
     });
     expect(() => aplicarAccion(e, { tipo: 'atacar', jugador: 0, ataque: 1 })).toThrow(AtaqueNoSoportado);
     expect(() => aplicarAccion(e, { tipo: 'atacar', jugador: 0, ataque: 1 })).toThrow(
-      'Ataque no soportado todavía: Metronome de Clefairy (base1-5).',
+      'Ataque no soportado todavía: Pounce de Persian (base2-42).',
     );
     const ataques = accionesLegales(e).filter((a) => a.tipo === 'atacar');
     expect(ataques).toEqual([{ tipo: 'atacar', jugador: 0, ataque: 0 }]);

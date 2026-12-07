@@ -23,6 +23,14 @@ export interface EfectosTemporales {
   monedaAlAtacar: { turno: number } | null;
   /** Ataque (por índice) que no puede usar en ese turno (Amnesia). */
   ataqueBloqueado: { indice: number; turno: number } | null;
+  /** Todas sus Energías cuentan como este tipo durante ese turno (Energy Burn). */
+  energiaComo: { tipo: TipoEnergia; turno: number } | null;
+  /** Debilidad cambiada por Conversion 1 (mientras siga Activo y sin evolucionar). */
+  debilidad: TipoEnergia | null;
+  /** Si un ataque lo deja fuera de combate en ese turno, el atacante también queda KO (Destiny Bond). */
+  destinoCompartido: { turno: number } | null;
+  /** Último ataque rival recibido: daño final y estados (Mirror Move). */
+  ataqueRecibido: { turno: number; dano: number; estados: { estado: EstadoEspecial; danoVeneno?: number }[] } | null;
 }
 
 /**
@@ -53,6 +61,8 @@ export interface PokemonEnJuego {
   /** Energías unidas, en el orden en que se unieron. */
   energias: EnergiaUnida[];
   temporales: ObjetoTemporal[];
+  /** Ataques (por índice) que no puede volver a usar mientras siga en juego (Leek Slap). */
+  ataquesAgotados: number[];
   dano: number;
   /** Turno en que entró en juego o evolucionó por última vez. */
   turnoEnJuego: number;
@@ -79,6 +89,8 @@ export interface Jugador {
   partidarioJugado: boolean;
   /** Ya unió una Energía especial este turno. */
   energiaEspecialJugada: boolean;
+  /** Poderes con límite usados este turno: "<pokemon>:<índice>" o "jugador:<nombre del poder>". */
+  poderesUsados: string[];
 }
 
 /** `decision`: el motor espera la respuesta de un jugador en mitad de una acción. */
@@ -101,6 +113,8 @@ export type Tarea =
 /** Ataque en curso. */
 export interface AtaqueEnCurso {
   indice: number;
+  /** Ataque copiado con Metronome: id de catálogo e índice del ataque original. */
+  copia?: { carta: string; indice: number };
   atacante: string;
   defensor: string;
   danoExtra: number;
@@ -113,6 +127,8 @@ export interface ContextoEfecto {
   jugador: IdJugador;
   /** Carta jugada que aún no está en ninguna zona (va al descarte en finCarta). */
   carta: string | null;
+  /** Pokémon que usa un Poder Pokémon. */
+  usuario?: string | null;
   ataque: AtaqueEnCurso | null;
   /** Elecciones hechas, por clave. */
   elecciones: Record<string, string[]>;
@@ -159,7 +175,16 @@ export type Evento =
   | { tipo: 'ataqueFallido'; jugador: IdJugador; atacante: string; ataque: string; motivo: 'confundido' | 'monedaAlAtacar' }
   | { tipo: 'ataqueAnulado'; jugador: IdJugador; atacante: string; ataque: string }
   | { tipo: 'ataqueBloqueado'; carta: string; ataque: string }
-  | { tipo: 'dano'; carta: string; dano: number; debilidad: boolean; origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' }
+  | { tipo: 'dano'; carta: string; dano: number; debilidad: boolean; origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder' }
+  | { tipo: 'poder'; jugador: IdJugador; pokemon: string; poder: string }
+  | { tipo: 'contadorMovido'; de: string; a: string }
+  | { tipo: 'energiaMovida'; de: string; a: string; energias: TipoEnergia[] }
+  | { tipo: 'energiaExtra'; destino: string; energia: TipoEnergia }
+  | { tipo: 'energiaComo'; carta: string; energia: TipoEnergia }
+  | { tipo: 'convertidoEnEnergia'; jugador: IdJugador; carta: string; destino: string; energia: TipoEnergia }
+  | { tipo: 'destinoCompartido'; carta: string; atacante: string }
+  | { tipo: 'debilidadCambiada'; carta: string; debilidad: TipoEnergia }
+  | { tipo: 'ataqueCopiado'; carta: string; ataque: string }
   | { tipo: 'danoEvitado'; carta: string; dano: number }
   | { tipo: 'danoReducido'; carta: string; cantidad: number }
   | { tipo: 'efectoEvitado'; carta: string }

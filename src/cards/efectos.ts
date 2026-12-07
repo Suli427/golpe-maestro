@@ -11,17 +11,26 @@ export type Lado = 'propio' | 'rival';
 
 /**
  * Pokémon al que se refiere un paso: el atacante, el Pokémon Defensor, el Activo propio
- * o el Pokémon elegido antes en un paso `elegir` con esa clave.
+ * el Pokémon que usa un Poder Pokémon (`usuario`) o el Pokémon elegido antes en un paso
+ * `elegir` con esa clave.
  */
-export type RefPokemon = 'atacante' | 'defensor' | 'activoPropio' | { clave: string };
+export type RefPokemon = 'atacante' | 'defensor' | 'activoPropio' | 'usuario' | { clave: string };
 
 export type FiltroPokemon =
   | 'conDano'
   | 'conEnergia'
   | 'conDanoYEnergia'
   | 'evolucionado'
+  /** Con daño y con otro Pokémon propio que pueda recibir un contador sin quedar fuera de combate (Damage Swap). */
+  | 'puedeCederDano'
+  /** Puede recibir un contador de daño sin quedar fuera de combate (Damage Swap). */
+  | 'aguantaContador'
   /** Básico propio sobre el que se puede poner la Fase 2 elegida con esa clave (Pokémon Breeder). */
-  | { basicoDe: string };
+  | { basicoDe: string }
+  /** Con alguna carta de Energía de ese tipo unida (Energy Trans). */
+  | { conEnergiaTipo: TipoEnergia }
+  /** Pokémon de ese tipo (Rain Dance). */
+  | { deTipo: TipoEnergia };
 
 export type FiltroCarta =
   | 'pokemon'
@@ -32,7 +41,7 @@ export type FiltroCarta =
 
 /** Qué se puede elegir en un paso `elegir`. */
 export type Seleccion =
-  | { de: 'pokemon'; lado: Lado; zona: 'todos' | 'banca'; filtro?: FiltroPokemon }
+  | { de: 'pokemon'; lado: Lado; zona: 'todos' | 'banca'; filtro?: FiltroPokemon; excluir?: RefPokemon }
   /** Cartas de la mano propia (sin contar la carta que se está jugando). */
   | { de: 'mano'; filtro?: FiltroCarta }
   | { de: 'descarte'; lado: Lado; filtro?: FiltroCarta }
@@ -44,7 +53,10 @@ export type Seleccion =
   /** Combinaciones mínimas de Energías del Activo propio que pagan su coste de retirada. */
   | { de: 'energiaRetirada' }
   /** Ataques de un Pokémon. */
-  | { de: 'ataque'; en: RefPokemon }
+  /** Ataques de un Pokémon; con `copiable`, sin los que copian ataques (Metronome). */
+  | { de: 'ataque'; en: RefPokemon; copiable?: boolean }
+  /** Un tipo de Energía (sin Incoloro). */
+  | { de: 'tipoEnergia' }
   /** Cartas de evolución de la pila de un Pokémon (Devolution Spray). */
   | { de: 'evolucion'; en: RefPokemon };
 
@@ -106,6 +118,30 @@ export type Paso =
   | { tipo: 'cambiarActivoRival'; eligeRival: boolean }
   /** El atacante elige un ataque del defensor, que no podrá usarse en el siguiente turno del rival (Amnesia). */
   | { tipo: 'bloquearAtaqueDefensor' }
+  /** El atacante elige un ataque del defensor y lo usa sin coste ni requisitos (Metronome). */
+  | { tipo: 'copiarAtaque' }
+  /** Ejecuta el ataque copiado elegido con esa clave (uso interno de copiarAtaque). */
+  | { tipo: 'ejecutarCopia'; clave: string }
+  /** Si el atacante recibió un ataque en el turno anterior, hace al defensor el mismo daño final y estados (Mirror Move). */
+  | { tipo: 'espejo' }
+  /** Si un ataque deja al atacante fuera de combate en el siguiente turno del rival, el Pokémon que atacó también queda KO (Destiny Bond). */
+  | { tipo: 'destinoCompartido' }
+  /** Si el defensor tiene Debilidad, el atacante la cambia por el tipo que elija (Conversion 1). */
+  | { tipo: 'cambiarDebilidadDefensor' }
+  /** Pone al defensor la Debilidad elegida con esa clave (uso interno de cambiarDebilidadDefensor). */
+  | { tipo: 'fijarDebilidad'; clave: string }
+
+  // --- Poderes Pokémon ---
+  /** Mueve 1 contador de daño (10) entre los Pokémon elegidos (Damage Swap). */
+  | { tipo: 'moverDano'; origen: string; destino: string }
+  /** Mueve la carta de Energía elegida al Pokémon elegido (Energy Trans). */
+  | { tipo: 'moverEnergia'; clave: string; destino: string }
+  /** Une al Pokémon elegido 1 Energía de ese tipo que no sale de la Zona (Rain Dance). */
+  | { tipo: 'unirEnergiaExtra'; clave: string; energia: TipoEnergia }
+  /** Hasta el final del turno, todas las Energías del usuario cuentan como ese tipo (Energy Burn). */
+  | { tipo: 'energiaComoTipo'; energia: TipoEnergia }
+  /** El usuario queda fuera de combate y se une como Energía de 2 unidades del tipo elegido al Pokémon elegido (Buzzap). */
+  | { tipo: 'convertirEnEnergia'; claveTipo: string; claveDestino: string }
 
   // --- Genéricos (Entrenadores, Energías especiales y ataques) ---
   /**
@@ -156,7 +192,7 @@ export type Paso =
   /** Bloquea el ataque elegido del defensor durante el siguiente turno del rival (uso interno). */
   | { tipo: 'bloquearAtaque'; clave: string };
 
-/** Condición para poder jugar un Entrenador. */
+/** Condición para poder jugar un Entrenador o usar un Poder Pokémon. */
 export type RequisitoEntrenador =
   /** Tener al menos `cantidad` cartas en la mano además de la que se juega. */
   | { tipo: 'otrasCartasEnMano'; cantidad: number }
@@ -176,14 +212,30 @@ export interface DefinicionAtaque {
   descartarEnergia?: { cantidad: number | 'todas'; tipo?: TipoEnergia };
   /** Condición para poder usar el ataque. */
   requisito?: 'defensorDormido';
+  /** No se puede volver a usar mientras el Pokémon siga en juego (Leek Slap). */
+  unaVezEnJuego?: boolean;
   efectos?: Paso[];
 }
 
-/** Poder Pokémon (se implementa en la segunda parte de la fase 3c). */
-export interface DefinicionPoder {
-  nombre: string;
-  efectos: Paso[];
-}
+/**
+ * Poder Pokémon. Regla de la época: no funciona si su Pokémon está Dormido, Confundido o
+ * Paralizado. Los activos se usan con la acción usarPoder; los pasivos los aplica el motor.
+ */
+export type DefinicionPoder =
+  | {
+      nombre: string;
+      tipo: 'activo';
+      /** Límite de usos: una vez por turno por Pokémon, o una vez por turno por jugador. Sin límite si falta. */
+      limite?: 'unaVezPorTurno' | 'unaVezPorTurnoJugador';
+      requisitos?: RequisitoEntrenador[];
+      efectos: Paso[];
+    }
+  | {
+      nombre: string;
+      tipo: 'pasivo';
+      /** Cuando un ataque rival le hace daño, hace `cantidad` de daño al atacante (Strikes Back). */
+      efecto: { tipo: 'contraataque'; cantidad: number };
+    };
 
 export interface DefinicionEntrenador {
   /**

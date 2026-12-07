@@ -27,9 +27,9 @@ describe('validarMazo', () => {
   });
 
   it('rechaza cartas sin efecto implementado', () => {
-    const mazo = [...legal.slice(0, 18), carta('base1-5'), carta('base1-81')]; // Clefairy (Metronome) y Energy Retrieval
+    const mazo = [...legal.slice(0, 18), carta('base2-42'), carta('base1-81')]; // Persian de Jungla y Energy Retrieval
     expect(validarMazo(mazo)).toEqual([
-      'Clefairy (base1-5): sus efectos aún no están implementados.',
+      'Persian (base2-42): sus efectos aún no están implementados.',
       'Energy Retrieval (base1-81): sus efectos aún no están implementados.',
     ]);
   });

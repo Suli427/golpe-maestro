@@ -2,7 +2,8 @@
 // Estas funciones mutan el borrador que crea aplicarAccion.
 
 import type { EstadoEspecial } from '../cards/efectos';
-import { cartaDe, cartasUnidas, enJuego, otro } from './consultas';
+import { REGISTRO } from '../cards/registro';
+import { cartaDe, cartasUnidas, duenoDe, enJuego, otro } from './consultas';
 import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO } from './reglas';
 import { enteroEntre, lanzarMoneda } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
@@ -53,8 +54,8 @@ export function hacerDano(
   estado: EstadoDuelo,
   pokemon: PokemonEnJuego,
   dano: number,
-  origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura',
-  opciones: { debilidad?: boolean; desdeRival?: boolean } = {},
+  origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder',
+  opciones: { debilidad?: boolean; desdeRival?: boolean; atacante?: PokemonEnJuego } = {},
 ): number {
   if (dano <= 0) return 0;
   if (origen === 'ataque' || origen === 'banca' || origen === 'propio') {
@@ -73,7 +74,29 @@ export function hacerDano(
   }
   pokemon.dano += dano;
   registrar(estado, { tipo: 'dano', carta: pokemon.carta, dano, debilidad: opciones.debilidad ?? false, origen });
+  const atacante = opciones.atacante;
+  if (atacante && opciones.desdeRival && atacante !== pokemon) reaccionarAlDano(estado, pokemon, atacante, origen);
   return dano;
+}
+
+/** Efectos que se disparan cuando un ataque rival hace daño: Strikes Back y Destiny Bond. */
+function reaccionarAlDano(estado: EstadoDuelo, pokemon: PokemonEnJuego, atacante: PokemonEnJuego, origen: string): void {
+  const carta = cartaDe(estado, pokemon.carta);
+  // Poderes pasivos; regla de la época: no funcionan si está Dormido, Confundido o Paralizado.
+  if (pokemon.estados.rotacion === null) {
+    for (const poder of Object.values(REGISTRO[carta.id]?.poderes ?? {})) {
+      if (poder.tipo !== 'pasivo') continue;
+      registrar(estado, { tipo: 'poder', jugador: duenoDe(pokemon.carta), pokemon: pokemon.carta, poder: poder.nombre });
+      // Daño del poder: sin Debilidad, y no es daño de ataque (Defender y las protecciones no lo evitan).
+      hacerDano(estado, atacante, poder.efecto.cantidad, 'poder');
+    }
+  }
+  // Destiny Bond: si el daño de un ataque lo deja fuera de combate, el atacante también queda KO.
+  const destino = pokemon.efectos.destinoCompartido;
+  if (origen === 'ataque' && destino?.turno === estado.turno && pokemon.dano >= carta.ps) {
+    atacante.dano = Math.max(atacante.dano, cartaDe(estado, atacante.carta).ps);
+    registrar(estado, { tipo: 'destinoCompartido', carta: pokemon.carta, atacante: atacante.carta });
+  }
 }
 
 export function aplicarEstado(
@@ -123,6 +146,7 @@ export function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
   jugador.haRetirado = false;
   jugador.partidarioJugado = false;
   jugador.energiaEspecialJugada = false;
+  jugador.poderesUsados = [];
   // Los efectos de ataques que ya caducaron se borran.
   for (const j of estado.jugadores) {
     for (const p of enJuego(j)) {

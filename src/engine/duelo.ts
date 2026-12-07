@@ -18,7 +18,7 @@ import {
 } from './consultas';
 import { AccionInvalida } from './errores';
 import { finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
-import { decidir, iniciarCarta, iniciarRetirada, procesarCola } from './interprete';
+import { decidir, iniciarCarta, iniciarPoder, iniciarRetirada, procesarCola } from './interprete';
 import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
 import { barajar, crearRng, lanzarMoneda, type EstadoRng } from './rng';
 import type { EstadoDuelo, IdJugador, Jugador } from './tipos';
@@ -92,6 +92,7 @@ function crearJugador(
       haRetirado: false,
       partidarioJugado: false,
       energiaEspecialJugada: false,
+      poderesUsados: [],
     },
   };
 }
@@ -244,6 +245,12 @@ function atacar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'atacar' }>
   procesarCola(estado);
 }
 
+function usarPoder(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'usarPoder' }>): void {
+  exigirTurnoDe(estado, accion);
+  iniciarPoder(estado, accion.jugador, accion.pokemon, accion.poder);
+  procesarCola(estado);
+}
+
 function jugarCarta(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'jugarCarta' }>): void {
   exigirTurnoDe(estado, accion);
   iniciarCarta(estado, accion.jugador, accion.carta);
@@ -307,6 +314,9 @@ export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoDuelo 
       break;
     case 'jugarCarta':
       jugarCarta(borrador, accion);
+      break;
+    case 'usarPoder':
+      usarPoder(borrador, accion);
       break;
     case 'decidir':
       decidir(borrador, accion.jugador, accion.eleccion);

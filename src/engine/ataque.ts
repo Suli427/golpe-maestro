@@ -8,7 +8,7 @@
 import type { Ataque, CartaPokemon } from '../cards/catalogo';
 import type { DefinicionAtaque, Paso } from '../cards/efectos';
 import { definicionAtaque } from '../cards/registro';
-import { buscarPokemon, cartaDe, cartasDeEnergia, inmovilizado, otro, tiposUnidos } from './consultas';
+import { buscarPokemon, cartaDe, cartasDeEnergia, debilidadesDe, inmovilizado, otro, tiposUnidos } from './consultas';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
 import { hacerDano, lanzar, registrar } from './flujo';
 import { calcularDano, energiaExtra, puedePagar } from './reglas';
@@ -47,7 +47,10 @@ export function comprobarAtaque(
   if (bloqueado && bloqueado.turno === estado.turno && bloqueado.indice === indice) {
     return { error: new AccionInvalida(`${carta.nombre} no puede usar ${ataque.nombre} este turno.`) };
   }
-  if (!puedePagar(tiposUnidos(activo), ataque.coste)) {
+  if (definicion.unaVezEnJuego && activo.ataquesAgotados.includes(indice)) {
+    return { error: new AccionInvalida(`${carta.nombre} ya no puede volver a usar ${ataque.nombre}.`) };
+  }
+  if (!puedePagar(tiposUnidos(estado, activo), ataque.coste)) {
     return { error: new AccionInvalida(`${carta.nombre} no tiene Energía suficiente para ${ataque.nombre}.`) };
   }
   const descarte = definicion.descartarEnergia;
@@ -83,6 +86,8 @@ export function iniciarAtaque(estado: EstadoDuelo, jugador: IdJugador, indice: n
   if (!defensor) throw new AccionInvalida('El rival no tiene Pokémon Activo.');
 
   registrar(estado, { tipo: 'ataque', jugador, atacante: atacante.carta, ataque: ataque.nombre, objetivo: defensor.carta });
+  // Leek Slap: queda agotado aunque el ataque falle.
+  if (definicion.unaVezEnJuego) atacante.ataquesAgotados.push(indice);
   estado.contexto = {
     jugador,
     carta: null,
@@ -101,6 +106,9 @@ export function iniciarAtaque(estado: EstadoDuelo, jugador: IdJugador, indice: n
     estado.cola = [{ tipo: 'finAtaque' }];
     return;
   }
+
+  // Para Mirror Move: el defensor recibe este ataque (daño y estados se apuntan al resolverlo).
+  defensor.efectos.ataqueRecibido = { turno: estado.turno, dano: 0, estados: [] };
 
   const cola: Tarea[] = [];
   if (definicion.descartarEnergia) {
@@ -150,7 +158,7 @@ function danoPrincipal(
       return impreso * caras;
     }
     case 'masPorEnergiaExtra':
-      return impreso + 10 * Math.min(calculo.maximo, energiaExtra(tiposUnidos(atacante), ataque.coste, calculo.energia));
+      return impreso + 10 * Math.min(calculo.maximo, energiaExtra(tiposUnidos(estado, atacante), ataque.coste, calculo.energia));
     case 'masPorEnergiaDefensor':
       return impreso + 10 * cartasDeEnergia(estado, defensor).length;
     case 'masPorContadoresDefensor':
@@ -177,9 +185,13 @@ function danoPrincipal(
  */
 export function prepararDano(estado: EstadoDuelo): Tarea[] {
   const { ataque: enCurso, jugador, atacante, defensor } = ataqueEnCurso(estado);
-  const cartaAtacante = cartaDe(estado, atacante.carta);
-  const ataque = cartaAtacante.ataques[enCurso.indice]!;
-  const definicion = definicionAtaque(cartaAtacante, enCurso.indice)!;
+  // Con Metronome se usa el ataque copiado, sin su coste (las Energías extra cuentan todas).
+  const copiada = enCurso.copia ? estado.definiciones[enCurso.copia.carta] : undefined;
+  const cartaOrigen = copiada?.categoria === 'Pokémon' ? copiada : cartaDe(estado, atacante.carta);
+  const indice = enCurso.copia ? enCurso.copia.indice : enCurso.indice;
+  const impreso = cartaOrigen.ataques[indice]!;
+  const ataque = enCurso.copia ? { ...impreso, coste: [] } : impreso;
+  const definicion = definicionAtaque(cartaOrigen, indice)!;
 
   const base = danoPrincipal(estado, jugador, definicion, ataque, atacante, defensor);
   const pendientes: Paso[] = [];
@@ -218,11 +230,18 @@ export function aplicarDanoPrincipal(estado: EstadoDuelo, base: number | null): 
   if (base === null) return;
   const { ataque, atacante, defensor } = ataqueEnCurso(estado);
   const cartaAtacante: CartaPokemon = cartaDe(estado, atacante.carta);
-  const calculado = calcularDano(cartaAtacante, cartaDe(estado, defensor.carta), base + ataque.danoExtra);
+  const calculado = calcularDano(
+    cartaAtacante,
+    cartaDe(estado, defensor.carta),
+    base + ataque.danoExtra,
+    debilidadesDe(estado, defensor),
+  );
   let dano = calculado.dano;
   // PlusPower: +10 si el ataque hace daño al defensor (después de la Debilidad).
   if (dano > 0) {
     dano += atacante.temporales.filter((t) => t.efecto === 'masDano').reduce((suma, t) => suma + t.cantidad, 0);
   }
-  ataque.hizoDano = hacerDano(estado, defensor, dano, 'ataque', { debilidad: calculado.debilidad, desdeRival: true }) > 0;
+  const hecho = hacerDano(estado, defensor, dano, 'ataque', { debilidad: calculado.debilidad, desdeRival: true, atacante });
+  ataque.hizoDano = hecho > 0;
+  if (defensor.efectos.ataqueRecibido?.turno === estado.turno) defensor.efectos.ataqueRecibido.dano = hecho;
 }

@@ -29,7 +29,7 @@ describe('Registro de efectos', () => {
     }
   });
 
-  it('implementa 108 de los 114 ataques de los Pokémon de base1; quedan fuera los 6 previstos', () => {
+  it('implementa los 114 ataques de los Pokémon de base1', () => {
     const fuera: string[] = [];
     let total = 0;
     for (const carta of pokemonBase1) {
@@ -40,22 +40,16 @@ describe('Registro de efectos', () => {
       });
     }
     expect(total).toBe(114);
-    expect(fuera).toEqual([
-      'base1-5 Metronome',
-      'base1-22 Mirror Move',
-      'base1-27 Leek Slap',
-      'base1-39 Conversion 1',
-      'base1-39 Conversion 2',
-      'base1-50 Destiny Bond',
-    ]);
+    expect(fuera).toEqual([]);
   });
 
   it('una carta solo es jugable si todos sus ataques y Poderes están implementados', () => {
     const jugable = (id: string) => cartaJugable(porId.get(id)!);
     expect(jugable('base1-7')).toBe(true); // Hitmonchan: ataques simples
     expect(jugable('base1-58')).toBe(true); // Pikachu: Thunder Jolt registrado
-    expect(jugable('base1-5')).toBe(false); // Clefairy: Metronome sin implementar
-    expect(jugable('base1-4')).toBe(false); // Charizard: Poder Energy Burn (3c)
+    expect(jugable('base1-5')).toBe(true); // Clefairy: Metronome registrado
+    expect(jugable('base1-4')).toBe(true); // Charizard: Poder Energy Burn registrado
+    expect(cartaJugable(porId.get('base1-8')!, {})).toBe(false); // Machamp sin su Poder registrado
     expect(jugable('base1-91')).toBe(true); // Bill: Entrenador registrado
     expect(jugable('base1-96')).toBe(true); // Doble Incolora: Energía especial registrada
     expect(jugable('base1-70')).toBe(false); // Clefairy Doll: con Fósil
@@ -64,20 +58,19 @@ describe('Registro de efectos', () => {
     expect(jugable('base2-1')).toBe(false); // Clefable de Jungla: aún sin registro
   });
 
-  it('los Pokémon de base1 jugables son los que no tienen ataques excluidos ni Poderes', () => {
-    const noJugables = pokemonBase1.filter((c) => !cartaJugable(c)).map((c) => c.nombre);
-    expect(noJugables).toEqual([
-      'Alakazam',
-      'Blastoise',
-      'Charizard',
-      'Clefairy',
-      'Machamp',
-      'Venusaur',
-      'Electrode',
-      'Pidgeotto',
-      "Farfetch'd",
-      'Porygon',
-      'Gastly',
+  it('los 69 Pokémon de base1 son jugables, con sus 6 Poderes Pokémon registrados', () => {
+    expect(pokemonBase1).toHaveLength(69);
+    expect(pokemonBase1.filter((c) => !cartaJugable(c)).map((c) => c.nombre)).toEqual([]);
+    const poderes = pokemonBase1.flatMap((c) =>
+      c.categoria === 'Pokémon' ? c.poderes.map((p, i) => [p.nombre, REGISTRO[c.id]?.poderes?.[i]?.nombre]) : [],
+    );
+    expect(poderes).toEqual([
+      ['Damage Swap', 'Damage Swap'],
+      ['Rain Dance', 'Rain Dance'],
+      ['Energy Burn', 'Energy Burn'],
+      ['Strikes Back', 'Strikes Back'],
+      ['Energy Trans', 'Energy Trans'],
+      ['Buzzap', 'Buzzap'],
     ]);
   });
 

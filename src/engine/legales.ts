@@ -5,7 +5,7 @@ import type { Accion } from './acciones';
 import { comprobarAtaque } from './ataque';
 import { cartaDe, enJuego, esBasico, inmovilizado } from './consultas';
 import { motivoNoEvolucion } from './duelo';
-import { motivoNoJugarCarta } from './interprete';
+import { motivoNoJugarCarta, motivoNoUsarPoder } from './interprete';
 import { MAX_BANCA } from './reglas';
 import type { EstadoDuelo, IdJugador } from './tipos';
 
@@ -45,6 +45,14 @@ function accionesTurno(estado: EstadoDuelo): Accion[] {
     for (const uid of jugador.mano) {
       if (esBasico(estado, uid)) acciones.push({ tipo: 'jugarBasico', jugador: indice, carta: uid });
     }
+  }
+
+  for (const p of propios) {
+    cartaDe(estado, p.carta).poderes.forEach((_, poder) => {
+      if (motivoNoUsarPoder(estado, indice, p.carta, poder) === null) {
+        acciones.push({ tipo: 'usarPoder', jugador: indice, pokemon: p.carta, poder });
+      }
+    });
   }
 
   for (const uid of jugador.mano) {

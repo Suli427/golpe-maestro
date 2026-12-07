@@ -21,6 +21,8 @@ export type Accion =
   | { tipo: 'elegirActivo'; jugador: IdJugador; carta: string }
   /** Jugar un Entrenador o unir una Energía especial desde la mano. */
   | { tipo: 'jugarCarta'; jugador: IdJugador; carta: string }
+  /** Usar el Poder Pokémon de ese índice de un Pokémon propio en juego. */
+  | { tipo: 'usarPoder'; jugador: IdJugador; pokemon: string; poder: number }
   /** Responder a la decisión pendiente con una de sus elecciones válidas. */
   | { tipo: 'decidir'; jugador: IdJugador; eleccion: string[] };
 

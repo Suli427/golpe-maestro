@@ -2,7 +2,7 @@
 
 import type { Carta, CartaPokemon, TipoEnergia } from '../cards/catalogo';
 import { AccionInvalida } from './errores';
-import type { EstadoDuelo, IdJugador, Jugador, PokemonEnJuego } from './tipos';
+import type { EfectosTemporales, EstadoDuelo, IdJugador, Jugador, PokemonEnJuego } from './tipos';
 
 export function otro(jugador: IdJugador): IdJugador {
   return jugador === 0 ? 1 : 0;
@@ -56,23 +56,36 @@ export function enJuego(jugador: Jugador): PokemonEnJuego[] {
   return jugador.activo ? [jugador.activo, ...jugador.banca] : [...jugador.banca];
 }
 
+function efectosVacios(): EfectosTemporales {
+  return {
+    proteccion: null,
+    monedaAlAtacar: null,
+    ataqueBloqueado: null,
+    energiaComo: null,
+    debilidad: null,
+    destinoCompartido: null,
+    ataqueRecibido: null,
+  };
+}
+
 export function nuevoPokemon(carta: string, turno: number): PokemonEnJuego {
   return {
     carta,
     debajo: [],
     energias: [],
     temporales: [],
+    ataquesAgotados: [],
     dano: 0,
     turnoEnJuego: turno,
     estados: { veneno: null, quemado: false, rotacion: null },
-    efectos: { proteccion: null, monedaAlAtacar: null, ataqueBloqueado: null },
+    efectos: efectosVacios(),
   };
 }
 
 /** Quita estados especiales y efectos de ataques (al retirarse, evolucionar o ir a la Banca). */
 export function limpiarEstadosYEfectos(pokemon: PokemonEnJuego): void {
   pokemon.estados = { veneno: null, quemado: false, rotacion: null };
-  pokemon.efectos = { proteccion: null, monedaAlAtacar: null, ataqueBloqueado: null };
+  pokemon.efectos = efectosVacios();
 }
 
 /** Dormido o Paralizado: no puede atacar ni retirarse. */
@@ -80,9 +93,17 @@ export function inmovilizado(pokemon: PokemonEnJuego): boolean {
   return pokemon.estados.rotacion === 'dormido' || pokemon.estados.rotacion === 'paralizado';
 }
 
-/** Tipos de las Energías unidas (para pagar costes). */
-export function tiposUnidos(pokemon: PokemonEnJuego): TipoEnergia[] {
+/** Tipos de las Energías unidas (para pagar costes), con Energy Burn si está activo este turno. */
+export function tiposUnidos(estado: EstadoDuelo, pokemon: PokemonEnJuego): TipoEnergia[] {
+  const como = pokemon.efectos.energiaComo;
+  if (como && como.turno === estado.turno) return pokemon.energias.map(() => como.tipo);
   return pokemon.energias.map((e) => e.tipo);
+}
+
+/** Tipos de Debilidad efectivos del Pokémon (Conversion 1 la cambia si tiene). */
+export function debilidadesDe(estado: EstadoDuelo, pokemon: PokemonEnJuego): TipoEnergia[] {
+  const tipos = cartaDe(estado, pokemon.carta).debilidades.map((d) => d.tipo);
+  return pokemon.efectos.debilidad !== null && tipos.length > 0 ? [pokemon.efectos.debilidad] : tipos;
 }
 
 /** Una carta de Energía unida: una unidad de la Zona, o todas las unidades de una Energía especial. */

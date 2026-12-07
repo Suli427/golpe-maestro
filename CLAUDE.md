@@ -87,6 +87,17 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - Full Heal: quita todos los estados del Activo, también Quemado.
   - PlusPower y Defender: Objetos que se unen al Pokémon con un efecto temporal (+10 al daño de su ataque este turno; −20 al daño de ataques que recibe hasta el final del siguiente turno rival) y después se descartan.
 - Entrenadores excluidos: Energy Retrieval (no hay Energía básica en el descarte) y Clefairy Doll (se hará con Mysterious Fossil en la fase de Fósil).
+- Poderes Pokémon (era original):
+  - Regla de la época: un Poder Pokémon no funciona si su Pokémon está Dormido, Confundido o Paralizado (en la Banca no hay estados, así que allí siempre funciona). Los activos se usan con la acción `usarPoder` en tu turno; los pasivos (Strikes Back) los aplica el motor.
+  - Literales: Damage Swap, Energy Burn, Strikes Back y Energy Trans. Energy Burn dura todo el turno, también para las Energías que se unan después, así que se ofrece una vez por turno. Strikes Back también responde al daño de ataques en la Banca y no lo evitan Defender ni las protecciones.
+  - Rain Dance (convertido): una vez por turno y por jugador, aunque haya varios Blastoise, une 1 Energía Agua que no sale de la Zona a un Pokémon de Agua propio.
+  - Buzzap (convertido): Electrode queda fuera de combate (el rival suma el punto) y pasa a ser una Energía especial de 2 unidades del tipo elegido (uno de los 6 básicos), unida a otro Pokémon propio. Cuenta como una carta de Energía; las cartas de debajo van al descarte.
+- Ataques de base1 adaptados:
+  - Metronome: copia un ataque del Defensor sin su coste, sus descartes de Energía ni sus requisitos; Clefairy sigue siendo Incoloro. No copia otro Metronome, y copiar Leek Slap no lo agota.
+  - Mirror Move: si recibió un ataque en el turno anterior del rival, hace al Defensor el mismo daño final (sin volver a aplicar la Debilidad) y los mismos estados especiales; el resto de efectos no se copian.
+  - Destiny Bond: solo el daño de un ataque activa el KO del atacante; el veneno o la quemadura de la revisión no.
+  - Conversion 1: la Debilidad cambiada dura mientras el Pokémon siga Activo y sin evolucionar. Conversion 2 no hace nada, porque la Resistencia se ignora.
+  - Leek Slap: queda agotado al usarlo, aunque falle por la moneda o por Confundido, mientras Farfetch'd siga en juego (también si pasa por la Banca).
 - Si una carta no se puede adaptar con sentido, no entra en el catálogo.
 
 ## Reglas del proyecto
@@ -109,14 +120,9 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - `npm run build`: comprobación de tipos y build de producción
 - `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
-## Pendiente para la fase 3c (segunda parte)
-
-- Poderes Pokémon de base1 (Alakazam, Blastoise, Charizard, Machamp, Venusaur, Electrode).
-- Ataques de base1 excluidos (6 de 114): Metronome (Clefairy), Mirror Move (Pidgeotto), Leek Slap (Farfetch'd), Conversion 1 y 2 (Porygon), Destiny Bond (Gastly).
-
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo, 3b evolución, estados y efectos de ataque, y 3c primera parte, decisiones, Entrenadores y Energía especial, hechas; 3c segunda parte, Poderes Pokémon, pendiente) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

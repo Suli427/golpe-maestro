@@ -1,10 +1,6 @@
-// Efectos de Edición Básica (base1): ataques, Entrenadores y Energía especial. Los ataques
-// sin texto y con daño fijo no necesitan entrada. Los Poderes Pokémon llegan en la segunda
-// parte de la fase 3c.
-//
-// Ataques excluidos de momento (necesitan otras mecánicas, ver CLAUDE.md):
-// Metronome (base1-5), Mirror Move (base1-22), Leek Slap (base1-27), Conversion 1 y 2 (base1-39),
-// Destiny Bond (base1-50).
+// Efectos de Edición Básica (base1): ataques, Poderes Pokémon, Entrenadores y Energía
+// especial. Los ataques sin texto y con daño fijo no necesitan entrada. Están los 114 ataques
+// y los 6 Poderes Pokémon (Rain Dance y Buzzap convertidos, ver CLAUDE.md).
 // Entrenadores excluidos: Clefairy Doll (base1-70, con Mysterious Fossil en la fase de Fósil)
 // y Energy Retrieval (base1-81, sin Energía básica en el descarte).
 
@@ -81,16 +77,53 @@ const partidario = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisit
 const objeto = (efectos: Paso[], requisitos?: DefinicionEntrenador['requisitos']): DefinicionEntrenador =>
   requisitos ? { cuentaComoPartidario: false, requisitos, efectos } : { cuentaComoPartidario: false, efectos };
 
+const PUEDE_CEDER_DANO: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'puedeCederDano' };
+const CON_PLANTA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: { conEnergiaTipo: 'Planta' } };
+const POKEMON_AGUA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: { deTipo: 'Agua' } };
 const BANCA_RIVAL: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'banca' };
 const BANCA_PROPIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'banca' };
 const RIVAL_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'rival', zona: 'todos', filtro: 'conEnergia' };
 const PROPIO_CON_ENERGIA: Seleccion = { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'conEnergia' };
 
 export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
-  // Alakazam (Poder Damage Swap: 3c)
-  'base1-1': { ataques: { 0: monedaEstado('Confuse Ray', 'confundido') } },
-  // Blastoise (Poder Rain Dance: 3c)
-  'base1-2': { ataques: { 0: aguaExtra('Hydro Pump') } },
+  // Alakazam
+  'base1-1': {
+    ataques: { 0: monedaEstado('Confuse Ray', 'confundido') },
+    poderes: {
+      // Damage Swap: mueve 1 contador de un Pokémon propio a otro sin dejarlo fuera de combate.
+      0: {
+        nombre: 'Damage Swap',
+        tipo: 'activo',
+        requisitos: [hay(PUEDE_CEDER_DANO)],
+        efectos: [
+          elegirUno('origen', PUEDE_CEDER_DANO, 'Pokémon del que quitar 1 contador de daño'),
+          elegirUno(
+            'destino',
+            { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: 'aguantaContador', excluir: { clave: 'origen' } },
+            'Pokémon al que poner el contador de daño',
+          ),
+          { tipo: 'moverDano', origen: 'origen', destino: 'destino' },
+        ],
+      },
+    },
+  },
+  // Blastoise
+  'base1-2': {
+    ataques: { 0: aguaExtra('Hydro Pump') },
+    poderes: {
+      // Rain Dance (convertido): una vez por turno y por jugador, une 1 Energía Agua que no sale de la Zona.
+      0: {
+        nombre: 'Rain Dance',
+        tipo: 'activo',
+        limite: 'unaVezPorTurnoJugador',
+        requisitos: [hay(POKEMON_AGUA)],
+        efectos: [
+          elegirUno('destino', POKEMON_AGUA, 'Pokémon de Agua al que unir la Energía'),
+          { tipo: 'unirEnergiaExtra', clave: 'destino', energia: 'Agua' },
+        ],
+      },
+    },
+  },
   // Chansey
   'base1-3': {
     ataques: {
@@ -98,10 +131,24 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
       1: { nombre: 'Double-edge', efectos: [danoPropio(80)] },
     },
   },
-  // Charizard (Poder Energy Burn: 3c)
-  'base1-4': { ataques: { 0: { nombre: 'Fire Spin', descartarEnergia: { cantidad: 2 } } } },
-  // Clefairy: Metronome excluido
-  'base1-5': { ataques: { 0: monedaEstado('Sing', 'dormido') } },
+  // Charizard
+  'base1-4': {
+    ataques: { 0: { nombre: 'Fire Spin', descartarEnergia: { cantidad: 2 } } },
+    poderes: {
+      // Energy Burn: sus Energías cuentan como Fuego hasta el final del turno (repetirlo no cambia nada).
+      0: { nombre: 'Energy Burn', tipo: 'activo', limite: 'unaVezPorTurno', efectos: [{ tipo: 'energiaComoTipo', energia: 'Fuego' }] },
+    },
+  },
+  // Clefairy
+  'base1-5': {
+    ataques: {
+      0: monedaEstado('Sing', 'dormido'),
+      // Copia un ataque del defensor sin coste ni requisitos; Clefairy sigue siendo Incoloro.
+      1: { nombre: 'Metronome', efectos: [{ tipo: 'copiarAtaque' }] },
+    },
+  },
+  // Machamp
+  'base1-8': { poderes: { 0: { nombre: 'Strikes Back', tipo: 'pasivo', efecto: { tipo: 'contraataque', cantidad: 10 } } } },
   // Gyarados
   'base1-6': { ataques: { 1: monedaEstado('Bubblebeam', 'paralizado') } },
   // Magneton
@@ -148,6 +195,23 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-16': {
     ataques: { 0: cruzDanoPropio('Thunder', 30), 1: { nombre: 'Thunderbolt', descartarEnergia: { cantidad: 'todas' } } },
   },
+  // Venusaur
+  'base1-15': {
+    poderes: {
+      // Energy Trans: pasa 1 Energía Planta de un Pokémon propio a otro.
+      0: {
+        nombre: 'Energy Trans',
+        tipo: 'activo',
+        requisitos: [hay(CON_PLANTA), { tipo: 'pokemonEnJuego', minimo: 2 }],
+        efectos: [
+          elegirUno('origen', CON_PLANTA, 'Pokémon del que mover 1 Energía Planta'),
+          elegirUno('energia', { de: 'energia', en: { clave: 'origen' }, tipo: 'Planta' }, 'Energía Planta que mover'),
+          elegirUno('destino', { de: 'pokemon', lado: 'propio', zona: 'todos', excluir: { clave: 'origen' } }, 'Pokémon que recibe la Energía'),
+          { tipo: 'moverEnergia', clave: 'energia', destino: 'destino' },
+        ],
+      },
+    },
+  },
   // Beedrill
   'base1-17': { ataques: { 0: porCaras('Twineedle'), 1: monedaEstado('Poison Sting', 'envenenado') } },
   // Dragonair
@@ -156,17 +220,34 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-19': { ataques: { 1: { nombre: 'Earthquake', efectos: [{ tipo: 'danoBanca', banca: 'propia', cantidad: 10 }] } } },
   // Electabuzz
   'base1-20': { ataques: { 0: monedaEstado('Thundershock', 'paralizado'), 1: caraMasDiezCruzDiez('Thunderpunch') } },
-  // Electrode (Poder Buzzap: 3c)
-  'base1-21': { ataques: { 0: cruzDanoPropio('Electric Shock', 10) } },
-  // Pidgeotto: Mirror Move excluido
-  'base1-22': { ataques: { 0: remolino } },
+  // Electrode
+  'base1-21': {
+    ataques: { 0: cruzDanoPropio('Electric Shock', 10) },
+    poderes: {
+      // Buzzap (convertido): queda fuera de combate (punto para el rival) y pasa a ser una
+      // Energía especial de 2 unidades del tipo elegido, unida a otro Pokémon propio.
+      0: {
+        nombre: 'Buzzap',
+        tipo: 'activo',
+        requisitos: [{ tipo: 'pokemonEnJuego', minimo: 2 }],
+        efectos: [
+          elegirUno('tipo', { de: 'tipoEnergia' }, 'Tipo de Energía que aportará Electrode'),
+          elegirUno('destino', { de: 'pokemon', lado: 'propio', zona: 'todos', excluir: 'usuario' }, 'Pokémon al que unir Electrode'),
+          { tipo: 'convertirEnEnergia', claveTipo: 'tipo', claveDestino: 'destino' },
+        ],
+      },
+    },
+  },
+  // Pidgeotto
+  'base1-22': { ataques: { 0: remolino, 1: { nombre: 'Mirror Move', efectos: [{ tipo: 'espejo' }] } } },
   // Arcanine
   'base1-23': { ataques: { 0: descartaUna('Flamethrower', 'Fuego'), 1: { nombre: 'Take Down', efectos: [danoPropio(30)] } } },
   // Charmeleon
   'base1-24': { ataques: { 1: descartaUna('Flamethrower', 'Fuego') } },
   // Dewgong
   'base1-25': { ataques: { 1: monedaEstado('Ice Beam', 'paralizado') } },
-  // Farfetch'd: Leek Slap excluido
+  // Farfetch'd: Leek Slap, una vez mientras siga en juego
+  'base1-27': { ataques: { 0: { nombre: 'Leek Slap', unaVezEnJuego: true, efectos: [siCruz({ tipo: 'anular' })] } } },
   // Haunter
   'base1-29': {
     ataques: {
@@ -201,7 +282,10 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-38': {
     ataques: { 0: { nombre: 'Amnesia', efectos: [{ tipo: 'bloquearAtaqueDefensor' }] }, 1: porCaras('Doubleslap') },
   },
-  // Porygon: Conversion 1 y 2 excluidos
+  // Porygon. Conversion 2 no hace nada: la Resistencia se ignora.
+  'base1-39': {
+    ataques: { 0: { nombre: 'Conversion 1', efectos: [{ tipo: 'cambiarDebilidadDefensor' }] }, 1: { nombre: 'Conversion 2' } },
+  },
   // Raticate
   'base1-40': { ataques: { 1: { nombre: 'Super Fang', dano: { tipo: 'mitadPSRestantesDefensor' } } } },
   // Wartortle
@@ -220,8 +304,13 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   'base1-48': { ataques: { 0: porCaras('Fury Attack') } },
   // Drowzee
   'base1-49': { ataques: { 1: monedaEstado('Confuse Ray', 'confundido') } },
-  // Gastly: Destiny Bond excluido
-  'base1-50': { ataques: { 0: monedaEstado('Sleeping Gas', 'dormido') } },
+  // Gastly
+  'base1-50': {
+    ataques: {
+      0: monedaEstado('Sleeping Gas', 'dormido'),
+      1: { nombre: 'Destiny Bond', descartarEnergia: { cantidad: 1, tipo: 'Psíquico' }, efectos: [{ tipo: 'destinoCompartido' }] },
+    },
+  },
   // Koffing
   'base1-51': { ataques: { 0: { nombre: 'Foul Gas', efectos: [moneda([estado('envenenado')], [estado('confundido')])] } } },
   // Magnemite

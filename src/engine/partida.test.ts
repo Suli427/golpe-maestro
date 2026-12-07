@@ -64,6 +64,33 @@ function dueloConEntrenadores(semilla: number): EstadoDuelo {
   });
 }
 
+// Mazos con los 6 Poderes Pokémon y los ataques con mecánicas propias.
+const MAZO_PODERES_AGUA = [
+  ...doble(['base1-43', 'base1-63', 'base1-67', 'base1-5', 'base1-39', 'base1-50']), // Abra, Squirtle, Voltorb, Clefairy, Porygon, Gastly
+  // Kadabra, Alakazam, Wartortle, Blastoise, Electrode, Farfetch'd, Pidgey, Pidgeotto
+  ...una(['base1-32', 'base1-1', 'base1-42', 'base1-2', 'base1-21', 'base1-27', 'base1-57', 'base1-22']),
+];
+const MAZO_PODERES_PLANTA = [
+  ...doble(['base1-44', 'base1-46', 'base1-52', 'base1-76', 'base1-91', 'base1-96']), // Bulbasaur, Charmander, Machop, Breeder, Bill, DCE
+  // Ivysaur, Venusaur, Charmeleon, Charizard, Machoke, Machamp, Professor Oak, Switch
+  ...una(['base1-30', 'base1-15', 'base1-24', 'base1-4', 'base1-34', 'base1-8', 'base1-88', 'base1-95']),
+];
+
+function dueloConPoderes(semilla: number): EstadoDuelo {
+  return crearDuelo({
+    mazos: [MAZO_PODERES_AGUA, MAZO_PODERES_PLANTA],
+    tiposEnergia: [['Agua', 'Psíquico', 'Rayo'], ['Planta', 'Fuego', 'Lucha']],
+    semilla,
+  });
+}
+
+/** Poderes usados en el turno actual (los que se pueden repetir se limitan en las políticas de prueba). */
+function poderesEsteTurno(estado: EstadoDuelo): number {
+  let inicio = estado.registro.length - 1;
+  while (inicio > 0 && estado.registro[inicio]?.tipo !== 'inicioTurno') inicio--;
+  return estado.registro.slice(inicio).filter((ev) => ev.tipo === 'poder' && ev.jugador === estado.jugadorActual).length;
+}
+
 function dueloConEfectos(semilla: number): EstadoDuelo {
   return crearDuelo({
     mazos: [MAZO_FUEGO_PLANTA, MAZO_AGUA_PSIQUICO],
@@ -90,6 +117,8 @@ function politicaSimple(estado: EstadoDuelo, legales: Accion[]): Accion {
   if (basico) return basico;
   const jugarCarta = de('jugarCarta')[0];
   if (jugarCarta) return jugarCarta;
+  const poder = de('usarPoder')[0];
+  if (poder && poderesEsteTurno(estado) < 2) return poder;
   const activo = estado.jugadores[estado.jugadorActual].activo?.carta;
   const energia = de('unirEnergia').find((a) => a.destino === activo);
   if (energia) return energia;
@@ -163,9 +192,11 @@ describe('Partida completa', () => {
 
   it('jugando acciones legales al azar nunca hay errores y se cumplen las invariantes', () => {
     for (let semilla = 0; semilla < 20; semilla++) {
-      for (const crear of [nuevoDuelo, dueloConEfectos, dueloConEntrenadores]) {
+      for (const crear of [nuevoDuelo, dueloConEfectos, dueloConEntrenadores, dueloConPoderes]) {
         let rng = crearRng(semilla + 1000);
-        const final = jugar(crear(semilla), (_, legales) => {
+        const final = jugar(crear(semilla), (e, todas) => {
+          // Damage Swap y Energy Trans se pueden repetir sin fin: como mucho 3 poderes por turno.
+          const legales = poderesEsteTurno(e) >= 3 && todas.some((a) => a.tipo !== 'usarPoder') ? todas.filter((a) => a.tipo !== 'usarPoder') : todas;
           const tirada = enteroEntre(rng, 0, legales.length - 1);
           rng = tirada.rng;
           return legales[tirada.valor]!;
@@ -224,5 +255,26 @@ describe('Partida completa con Entrenadores y Doble Incolora', () => {
     const entrenadores = [...MAZO_ENTRENADORES_FUEGO, ...MAZO_ENTRENADORES_AGUA].filter((c) => c.categoria !== 'Pokémon');
     const sinJugar = [...new Set(entrenadores.map((c) => c.id))].filter((id) => !jugadas.has(id));
     expect(sinJugar).toEqual([]);
+  });
+});
+
+describe('Partida completa con Poderes Pokémon', () => {
+  it('los mazos son legales y todas sus cartas están implementadas', () => {
+    expect(validarMazo(MAZO_PODERES_AGUA)).toEqual([]);
+    expect(validarMazo(MAZO_PODERES_PLANTA)).toEqual([]);
+  });
+
+  it('es reproducible y usa los Poderes Pokémon y los ataques con mecánicas propias', () => {
+    const a = jugar(dueloConPoderes(5), politicaSimple);
+    expect(a).toEqual(jugar(dueloConPoderes(5), politicaSimple));
+
+    const partidas = Array.from({ length: 40 }, (_, s) => jugar(dueloConPoderes(s), politicaSimple));
+    const registro = partidas.flatMap((p) => p.registro);
+    const poderes = new Set(registro.flatMap((ev) => (ev.tipo === 'poder' ? [ev.poder] : [])));
+    expect([...poderes].sort()).toEqual(['Buzzap', 'Damage Swap', 'Energy Burn', 'Energy Trans', 'Rain Dance', 'Strikes Back']);
+    const tipos = new Set(registro.map((ev) => ev.tipo));
+    for (const tipo of ['contadorMovido', 'energiaExtra', 'energiaComo', 'energiaMovida', 'convertidoEnEnergia', 'ataqueCopiado']) {
+      expect(tipos.has(tipo as never), tipo).toBe(true);
+    }
   });
 });

@@ -51,14 +51,17 @@ export function energiaExtra(energias: readonly TipoEnergia[], coste: readonly T
   return Math.max(0, delTipo - costeDelTipo - incolorasConElTipo);
 }
 
-/** Daño final contra el defensor: Debilidad +20 si hace daño; la Resistencia se ignora. */
+/**
+ * Daño final contra el defensor: Debilidad +20 si hace daño; la Resistencia se ignora.
+ * `debilidades` sustituye a las impresas del defensor (Conversion 1).
+ */
 export function calcularDano(
   atacante: CartaPokemon,
   defensor: CartaPokemon,
   danoBase: number,
+  debilidades: readonly TipoEnergia[] = defensor.debilidades.map((d) => d.tipo),
 ): { dano: number; debilidad: boolean } {
-  const debilidad =
-    danoBase > 0 && defensor.debilidades.some((d) => atacante.tipos.includes(d.tipo));
+  const debilidad = danoBase > 0 && debilidades.some((tipo) => atacante.tipos.includes(tipo));
   return { dano: danoBase + (debilidad ? BONO_DEBILIDAD : 0), debilidad };
 }
 

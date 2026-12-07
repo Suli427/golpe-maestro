@@ -136,6 +136,7 @@ export function estadoDePrueba(opciones: {
       haRetirado: datos.haRetirado ?? false,
       partidarioJugado: datos.partidarioJugado ?? false,
       energiaEspecialJugada: datos.energiaEspecialJugada ?? false,
+      poderesUsados: [],
     };
   }) as [Jugador, Jugador];
 
