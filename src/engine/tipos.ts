@@ -43,7 +43,9 @@ export type Resultado =
 export type Evento =
   | { tipo: 'inicioTurno'; turno: number; jugador: IdJugador }
   | { tipo: 'robar'; jugador: IdJugador; carta: string }
-  | { tipo: 'sinRobar'; jugador: IdJugador; motivo: 'primerTurno' | 'mazoVacio' | 'manoLlena' }
+  | { tipo: 'sinRobar'; jugador: IdJugador; motivo: 'primerTurno' | 'mazoVacio' }
+  /** Con 10 cartas en la mano, la carta robada va al descarte. */
+  | { tipo: 'robarDescartada'; jugador: IdJugador; carta: string }
   | { tipo: 'energiaGenerada'; jugador: IdJugador; energia: TipoEnergia }
   | { tipo: 'energiaPerdida'; jugador: IdJugador; energia: TipoEnergia }
   | { tipo: 'unirEnergia'; jugador: IdJugador; destino: string; energia: TipoEnergia }

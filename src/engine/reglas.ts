@@ -6,8 +6,11 @@ export const MANO_INICIAL = 5;
 export const MAX_MANO = 10;
 export const MAX_BANCA = 3;
 export const PUNTOS_VICTORIA = 3;
-/** Al terminar este turno (contando los de los dos jugadores) sin ganador, el duelo es empate. */
-export const LIMITE_TURNOS = 30;
+/**
+ * Al terminar este turno (contando los de los dos jugadores) sin ganador, el duelo es empate.
+ * Pocket usa 50 en los combates en solitario, y aquí siempre se juega contra la IA.
+ */
+export const LIMITE_TURNOS = 50;
 /** Bonificación de Debilidad: ×2 en la carta → +20 en Pocket. */
 export const BONO_DEBILIDAD = 20;
 

@@ -205,7 +205,7 @@ describe('turno', () => {
     expect(e3.fase).toBe('turno');
   });
 
-  it('con 10 cartas en la mano no roba', () => {
+  it('con 10 cartas en la mano roba igualmente y la carta va al descarte', () => {
     const e = estadoDePrueba({
       jugadores: [
         { activo: ID.machop },
@@ -214,8 +214,9 @@ describe('turno', () => {
     });
     const e2 = aplicarAccion(e, { tipo: 'pasar', jugador: 0 });
     expect(e2.jugadores[1].mano).toHaveLength(10);
-    expect(e2.jugadores[1].mazo).toHaveLength(1);
-    expect(e2.registro).toContainEqual({ tipo: 'sinRobar', jugador: 1, motivo: 'manoLlena' });
+    expect(e2.jugadores[1].mazo).toEqual([]);
+    expect(e2.jugadores[1].descarte).toEqual(['j1-12']);
+    expect(e2.registro).toContainEqual({ tipo: 'robarDescartada', jugador: 1, carta: 'j1-12' });
   });
 });
 

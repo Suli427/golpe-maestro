@@ -153,14 +153,16 @@ function terminar(estado: EstadoDuelo, resultado: Resultado): void {
 
 function robar(estado: EstadoDuelo, indice: IdJugador): void {
   const jugador = estado.jugadores[indice];
-  if (jugador.mano.length >= MAX_MANO) {
-    registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'manoLlena' });
-    return;
-  }
   const carta = jugador.mazo.shift();
   if (carta === undefined) {
     // Con el mazo vacío no se roba y no se pierde.
     registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'mazoVacio' });
+    return;
+  }
+  if (jugador.mano.length >= MAX_MANO) {
+    // Con la mano llena se roba igualmente y la carta va al descarte (como en Pocket).
+    jugador.descarte.push(carta);
+    registrar(estado, { tipo: 'robarDescartada', jugador: indice, carta });
     return;
   }
   jugador.mano.push(carta);
