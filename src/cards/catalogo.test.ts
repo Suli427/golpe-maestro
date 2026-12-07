@@ -65,6 +65,16 @@ describe('textoVisible', () => {
     expect(visible.enEspanol).toBe(true);
   });
 
+  it('con solo el nombre de TCGdex, usa ese nombre y el resto en inglés', () => {
+    const visible = textoVisible(
+      { ...pokemon, nombre: 'Nidoran ♂' },
+      { origen: 'tcgdex-nombre', nombre: 'Nidoran macho', poderes: null, ataques: null, texto: null },
+    );
+    expect(visible.nombre).toBe('Nidoran macho');
+    expect(visible.ataques).toEqual([{ nombre: 'Fire Spin', texto: 'Attack text' }]);
+    expect(visible.enEspanol).toBe(false);
+  });
+
   it('si a la traducción le falta un campo, usa el inglés en ese campo', () => {
     const visible = textoVisible(pokemon, {
       origen: 'manual',

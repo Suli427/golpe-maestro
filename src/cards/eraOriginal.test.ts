@@ -63,6 +63,14 @@ describe('Catálogo de la era original', () => {
     expect(Object.keys(traducciones).sort()).toEqual(catalogo.cartas.map((c) => c.id).sort());
   });
 
+  it('las traducciones de solo nombre tienen nombre y ningún texto', () => {
+    for (const [id, tr] of Object.entries(traducciones)) {
+      if (tr.origen !== 'tcgdex-nombre') continue;
+      expect(tr.nombre, id).toBeTruthy();
+      expect([tr.poderes, tr.ataques, tr.texto], id).toEqual([null, null, null]);
+    }
+  });
+
   it('las traducciones completas tienen tantos ataques y Poderes como la carta', () => {
     for (const carta of catalogo.cartas) {
       const tr = traducciones[carta.id];

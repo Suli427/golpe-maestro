@@ -1,483 +1,483 @@
 {
   "base1-1": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Alakazam",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-2": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Blastoise",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-3": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Chansey",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-4": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Charizard",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-5": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Clefairy",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-6": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gyarados",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-7": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Hitmonchan",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-8": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Machamp",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-9": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magneton",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-10": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Mewtwo",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-11": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidoking",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-12": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ninetales",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-13": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Poliwrath",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-14": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Raichu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-15": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Venusaur",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-16": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Zapdos",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-17": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Beedrill",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-18": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dragonair",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-19": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dugtrio",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-20": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Electabuzz",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-21": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrode",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-22": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pidgeotto",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-23": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Arcanine",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-24": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Charmeleon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-25": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dewgong",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-26": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dratini",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-27": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Farfetch'd",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-28": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Growlithe",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-29": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Haunter",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-30": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ivysaur",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-31": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Jynx",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-32": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kadabra",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-33": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kakuna",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-34": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Machoke",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-35": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magikarp",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-36": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magmar",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-37": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidorino",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-38": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Poliwhirl",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-39": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Porygon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-40": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Raticate",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-41": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Seel",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-42": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Wartortle",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-43": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Abra",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-44": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Bulbasaur",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-45": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Caterpie",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-46": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Charmander",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-47": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Diglett",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-48": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Doduo",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-49": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Drowzee",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-50": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gastly",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-51": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Koffing",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-52": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Machop",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-53": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magnemite",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-54": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Metapod",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-55": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidoran♂",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-56": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Onix",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-57": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pidgey",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-58": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pikachu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-59": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Poliwag",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-60": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ponyta",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-61": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Rattata",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-62": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Sandshrew",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-63": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Squirtle",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-64": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Starmie",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-65": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Staryu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-66": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Tangela",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-67": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Voltorb",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-68": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Vulpix",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base1-69": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Weedle",
     "poderes": null,
     "ataques": null,
     "texto": null
@@ -714,442 +714,442 @@
     "texto": null
   },
   "base2-1": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Clefable",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-2": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrode",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-3": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Flareon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-4": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Jolteon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-5": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kangaskhan",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-6": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Mr. Mime",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-7": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidoqueen",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-8": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pidgeot",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-9": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pinsir",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-10": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Scyther",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-11": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Snorlax",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-12": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Vaporeon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-13": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Venomoth",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-14": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Victreebel",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-15": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Vileplume",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-16": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Wigglytuff",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-17": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Clefable",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-18": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrode",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-19": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Flareon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-20": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Jolteon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-21": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kangaskhan",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-22": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Mr. Mime",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-23": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidoqueen",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-24": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pidgeot",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-25": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pinsir",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-26": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Scyther",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-27": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Snorlax",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-28": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Vaporeon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-29": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Venomoth",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-30": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Victreebel",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-31": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Vileplume",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-32": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Wigglytuff",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-33": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Butterfree",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-34": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dodrio",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-35": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Exeggutor",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-36": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Fearow",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-37": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gloom",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-38": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Lickitung",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-39": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Marowak",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-40": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidorina",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-41": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Parasect",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-42": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Persian",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-43": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Primeape",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-44": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Rapidash",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-45": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Rhydon",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-46": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Seaking",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-47": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Tauros",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-48": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Weepinbell",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-49": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Bellsprout",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-50": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Cubone",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-51": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Eevee",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-52": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Exeggcute",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-53": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Goldeen",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-54": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Jigglypuff",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-55": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Mankey",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-56": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Meowth",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-57": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Nidoran♀",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-58": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Oddish",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-59": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Paras",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-60": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Pikachu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-61": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Rhyhorn",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-62": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Spearow",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base2-63": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Venonat",
     "poderes": null,
     "ataques": null,
     "texto": null
@@ -1162,400 +1162,400 @@
     "texto": null
   },
   "base3-1": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Aerodactyl",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-2": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Articuno",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-3": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ditto",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-4": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dragonite",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-5": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gengar",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-6": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Haunter",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-7": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Hitmonlee",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-8": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Hypno",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-9": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kabutops",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-10": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Lapras",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-11": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magneton",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-12": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Moltres",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-13": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Muk",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-14": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Raichu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-15": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Zapdos",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-16": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Aerodactyl",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-17": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Articuno",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-18": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ditto",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-19": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Dragonite",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-20": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gengar",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-21": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Haunter",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-22": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Hitmonlee",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-23": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Hypno",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-24": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kabutops",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-25": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Lapras",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-26": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magneton",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-27": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Moltres",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-28": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Muk",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-29": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Raichu",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-30": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Zapdos",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-31": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Arbok",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-32": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Cloyster",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-33": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Gastly",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-34": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Golbat",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-35": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Golduck",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-36": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Golem",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-37": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Graveler",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-38": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kingler",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-39": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Magmar",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-40": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Omastar",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-41": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Sandslash",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-42": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Seadra",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-43": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Slowbro",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-44": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Tentacruel",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-45": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Weezing",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-46": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Ekans",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-47": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Geodude",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-48": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Grimer",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-49": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Horsea",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-50": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Kabuto",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-51": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Krabby",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-52": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Omanyte",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-53": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Psyduck",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-54": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Shellder",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-55": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Slowpoke",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-56": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Tentacool",
     "poderes": null,
     "ataques": null,
     "texto": null
   },
   "base3-57": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "tcgdex-nombre",
+    "nombre": "Zubat",
     "poderes": null,
     "ataques": null,
     "texto": null

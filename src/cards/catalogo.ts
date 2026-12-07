@@ -89,11 +89,12 @@ export interface Catalogo {
 /**
  * Traducción de una carta.
  * - "tcgdex": completa, tomada de TCGdex por el script.
+ * - "tcgdex-nombre": TCGdex solo trae el nombre; el resto de campos a null.
  * - "manual": escrita a mano; el script nunca la sobrescribe.
  * - "pendiente": sin traducir; todos los campos a null.
  */
 export interface Traduccion {
-  origen: 'tcgdex' | 'manual' | 'pendiente';
+  origen: 'tcgdex' | 'tcgdex-nombre' | 'manual' | 'pendiente';
   nombre: string | null;
   /** Mismo orden que `poderes` de la carta. */
   poderes: { nombre: string; texto: string }[] | null;
@@ -112,7 +113,7 @@ export interface TextoVisible {
   poderes: { nombre: string; texto: string }[];
   ataques: { nombre: string; texto: string | null }[];
   texto: string | null;
-  /** true si la carta tiene traducción al español (TCGdex o manual). */
+  /** true si la carta tiene traducción completa al español (TCGdex o manual); false si solo el nombre o nada. */
   enEspanol: boolean;
 }
 
@@ -146,6 +147,6 @@ export function textoVisible(carta: Carta, traduccion?: Traduccion): TextoVisibl
     poderes,
     ataques,
     texto: tr?.texto ?? textoOriginal,
-    enEspanol: tr !== undefined,
+    enEspanol: tr?.origen === 'tcgdex' || tr?.origen === 'manual',
   };
 }

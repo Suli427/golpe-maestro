@@ -3,8 +3,8 @@
 // - Datos base en inglés: repositorio PokemonTCG/pokemon-tcg-data, fijado a un commit
 //   para que regenerar el catálogo dé siempre el mismo resultado.
 // - Capa de español: TCGdex, solo si la carta está completa en español. Si no, queda
-//   pendiente en data/traducciones-es.json. Las entradas con origen "manual" nunca se
-//   sobrescriben.
+//   pendiente en data/traducciones-es.json; si al menos trae el nombre, se guarda solo el
+//   nombre (origen "tcgdex-nombre"). Las entradas con origen "manual" nunca se sobrescriben.
 //
 // Uso: npm run cartas
 
@@ -155,6 +155,11 @@ function traduccionPendiente() {
   return { origen: 'pendiente', nombre: null, poderes: null, ataques: null, texto: null };
 }
 
+/** Solo el nombre en español: TCGdex lo trae pero faltan los textos. */
+function traduccionSoloNombre(nombre) {
+  return { origen: 'tcgdex-nombre', nombre, poderes: null, ataques: null, texto: null };
+}
+
 const noVacio = (texto) => typeof texto === 'string' && texto.trim() !== '';
 
 /**
@@ -252,8 +257,10 @@ async function main() {
     if (previa?.origen === 'manual') {
       traducciones[carta.id] = previa;
     } else if (espanol.has(carta.id)) {
+      const es = espanol.get(carta.id);
       traducciones[carta.id] =
-        traduccionCompleta(carta, espanol.get(carta.id)) ?? traduccionPendiente();
+        traduccionCompleta(carta, es) ??
+        (noVacio(es?.name) ? traduccionSoloNombre(es.name) : traduccionPendiente());
     } else if (fallos.some((f) => f.startsWith(`${carta.id}:`)) && previa) {
       // Si falla la red, se conserva lo que hubiera.
       traducciones[carta.id] = previa;
@@ -285,6 +292,7 @@ async function main() {
       cartas: deSerie.length,
       'español TCGdex': contar('tcgdex'),
       'español manual': contar('manual'),
+      'solo nombre': contar('tcgdex-nombre'),
       'solo inglés (pendiente)': contar('pendiente'),
     };
   });

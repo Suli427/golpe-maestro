@@ -11,7 +11,7 @@ El diseño completo está en `docs/diseno.md`.
 - Vitest + jsdom + Testing Library
 - Datos de cartas volcados a `data/` con un script, un archivo por época:
   - Base en inglés (nombres, textos, números, rareza, imágenes) desde PokemonTCG/pokemon-tcg-data, fijado a un commit.
-  - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español; si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
+  - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español (`tcgdex`); si TCGdex solo trae el nombre, se guarda el nombre (`tcgdex-nombre`); si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
   - La interfaz muestra el español si existe y si no el inglés (`textoVisible` en `src/cards/catalogo.ts`).
 - Despliegue estático en Vercel; sin backend; guardado en localStorage con número de versión
 
