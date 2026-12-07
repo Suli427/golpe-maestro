@@ -73,7 +73,7 @@ describe('crearDuelo', () => {
         tiposEnergia: [['Fuego'], ['Agua']],
         semilla: 1,
       }),
-    ).toThrow(/no soportada/);
+    ).toThrow(/no implementada/);
     expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Incoloro'], ['Agua']], semilla: 1 })).toThrow();
     expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [[], ['Agua']], semilla: 1 })).toThrow();
   });
@@ -230,7 +230,7 @@ describe('retirada', () => {
     });
     const e2 = aplicarAccion(e, { tipo: 'retirar', jugador: 0, nuevoActivo: 'j0-02' });
     expect(e2.jugadores[0].activo?.carta).toBe('j0-02');
-    expect(e2.jugadores[0].banca[0]).toEqual({ carta: 'j0-01', energias: ['Agua'], dano: 30, turnoEnJuego: 0 });
+    expect(e2.jugadores[0].banca[0]).toMatchObject({ carta: 'j0-01', energias: ['Agua'], dano: 30, turnoEnJuego: 0 });
     expect(e2.jugadorActual).toBe(0);
   });
 
@@ -295,16 +295,17 @@ describe('ataque', () => {
     // Pikachu tiene debilidad Lucha: 10 + 20.
     const e3 = aplicarAccion(debil, { tipo: 'atacar', jugador: 0, ataque: 0 });
     expect(e3.jugadores[1].activo?.dano).toBe(30);
-    expect(e3.registro).toContainEqual(expect.objectContaining({ tipo: 'ataque', dano: 30, debilidad: true }));
+    expect(e3.registro).toContainEqual({ tipo: 'dano', carta: 'j1-01', dano: 30, debilidad: true, origen: 'ataque' });
   });
 
   it('rechaza con un error claro los ataques con texto o daño variable, y no los ofrece', () => {
+    // Clefairy: Sing está implementado; Metronome no.
     const e = estadoDePrueba({
-      jugadores: [{ activo: { id: ID.pikachu, energias: ['Rayo', 'Rayo'] } }, { activo: ID.machop }],
+      jugadores: [{ activo: { id: ID.clefairy, energias: ['Agua', 'Agua', 'Agua'] } }, { activo: ID.machop }],
     });
     expect(() => aplicarAccion(e, { tipo: 'atacar', jugador: 0, ataque: 1 })).toThrow(AtaqueNoSoportado);
     expect(() => aplicarAccion(e, { tipo: 'atacar', jugador: 0, ataque: 1 })).toThrow(
-      'Ataque no soportado todavía: Thunder Jolt de Pikachu (base1-58).',
+      'Ataque no soportado todavía: Metronome de Clefairy (base1-5).',
     );
     const ataques = accionesLegales(e).filter((a) => a.tipo === 'atacar');
     expect(ataques).toEqual([{ tipo: 'atacar', jugador: 0, ataque: 0 }]);
@@ -324,7 +325,7 @@ describe('KO, puntos y victoria', () => {
     expect(e2.jugadores[1].descarte).toEqual(['j1-01']);
     expect(e2.jugadores[1].activo).toBeNull();
     expect(e2.fase).toBe('sustituirActivo');
-    expect(e2.pendienteSustituir).toBe(1);
+    expect(e2.pendientesSustituir).toEqual([1]);
     expect(accionesLegales(e2)).toEqual([
       { tipo: 'elegirActivo', jugador: 1, carta: 'j1-02' },
       { tipo: 'elegirActivo', jugador: 1, carta: 'j1-03' },

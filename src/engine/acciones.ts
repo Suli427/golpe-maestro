@@ -9,6 +9,8 @@ export type Accion =
   | { tipo: 'unirEnergia'; jugador: IdJugador; destino: string }
   /** Jugar un Pokémon Básico de la mano a la Banca. */
   | { tipo: 'jugarBasico'; jugador: IdJugador; carta: string }
+  /** Evolucionar un Pokémon en juego con una carta de la mano. */
+  | { tipo: 'evolucionar'; jugador: IdJugador; carta: string; objetivo: string }
   /** Retirar el Activo y poner en su lugar un Pokémon de la Banca. */
   | { tipo: 'retirar'; jugador: IdJugador; nuevoActivo: string }
   /** Atacar con el ataque de ese índice del Activo. Termina el turno. */

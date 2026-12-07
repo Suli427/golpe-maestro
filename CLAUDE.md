@@ -54,9 +54,17 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - La Zona genera 1 Energía de un tipo elegido al azar (RNG) entre los del mazo (de 1 a 3 tipos, nunca Incoloro). La Energía no unida se pierde al final del turno.
   - Se puede atacar en el primer turno si se tiene la Energía.
 - Acciones: unir 1 Energía de la Zona, jugar Básicos, evolucionar (no en el primer turno ni el turno en que el Pokémon entra), Objetos sin límite, 1 Partidario por turno, 1 Herramienta por Pokémon, 1 Estadio en juego compartido, habilidades, retirada (1 vez por turno, descartar Energías según el coste).
-- Victoria: 3 puntos o el rival sin Pokémon en juego.
+- Evolución: Fase 1 sobre su Básico y Fase 2 sobre su Fase 1 (se compara el nombre de `evolucionaDe`). No en los turnos 1 y 2 (primer turno de cada jugador) ni sobre un Pokémon que entró o evolucionó este turno. Conserva Energías y daño; quita estados y efectos de ataques.
+- Victoria: 3 puntos o el rival sin Pokémon en juego. Si los dos lo cumplen a la vez (3 puntos a la vez o los dos sin Pokémon), es empate.
 - Límite de 50 turnos (contando los de los dos jugadores; Pocket usa 50 contra la IA): al terminar el turno 50 sin ganador, el duelo acaba en empate. Para la run, el empate cuenta como derrota (se aplica en la fase 5).
-- Estados: Envenenado, Quemado, Dormido, Paralizado, Confundido.
+- Estados (reglas de Pocket), resueltos en la revisión al final de cada turno sobre los dos Activos; los KO se comprueban después:
+  - Envenenado: 10 de daño en cada revisión (20 con Toxic de Nidoking).
+  - Quemado: 20 de daño en cada revisión y moneda: con cara se cura.
+  - Dormido: no ataca ni se retira; en cada revisión, moneda: con cara despierta.
+  - Paralizado: no ataca ni se retira; se cura en la revisión al final del siguiente turno de su dueño.
+  - Confundido: al atacar, moneda: con cruz el ataque no ocurre (sin daño a sí mismo). Puede retirarse.
+  - Dormido, Paralizado y Confundido se sustituyen entre sí; Envenenado y Quemado se acumulan con todo.
+  - Retirarse, evolucionar o ir a la Banca quitan los estados.
 - Comprobar cada regla con el juego oficial antes de darla por buena.
 
 ## Reglamento de conversión (cartas clásicas → reglas de Pocket)
@@ -75,7 +83,8 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - El motor es puro: `aplicarAccion(estado, accion) => nuevoEstado`. Nada de React, fetch ni Math.random dentro de `src/engine`.
 - Toda aleatoriedad usa el RNG con semilla de `src/engine/rng.ts`, guardado en el estado.
 - Solo cartas reales del TCG clásico. No inventar cartas ni cambiar sus textos o números: la adaptación se hace en el efecto programado, siguiendo el reglamento de conversión.
-- Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (validarlo en un test).
+- Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (`cartaJugable`, comprobado en `validarMazo` y `crearDuelo`).
+- Registro de efectos (`src/cards/registro/`, un archivo por serie): los efectos se describen como datos con los bloques de `src/cards/efectos.ts` y el motor los interpreta (`src/engine/ataque.ts`). Los ataques sin texto y con daño fijo no necesitan entrada. Un efecto que no encaje en los bloques se añade como bloque nuevo, reutilizable, con su test.
 - El estado de la run en curso (mazo, botín, reintentos) y el progreso entre runs (reputación, mejoras, trofeos, historia) se guardan por separado.
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
 - Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
@@ -89,9 +98,16 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - `npm run build`: comprobación de tipos y build de producción
 - `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
+## Pendiente para la fase 3c
+
+- Primero, un mecanismo genérico de «decisión pendiente»: el motor pide a un jugador que elija una carta, un Pokémon o una Energía en mitad de una acción.
+- TODO de elegir Energía (hoy se descartan las últimas unidas): retirada (`retirar` en `src/engine/duelo.ts`), coste de ataque (Fire Spin de Charizard) y descarte de Energía del defensor (Whirlpool, Hyper Beam), en `src/engine/ataque.ts`.
+- Ataques de base1 excluidos (10 de 114): Metronome (Clefairy), Lure (Ninetales), Whirlwind (Pidgeotto, Pidgey), Mirror Move (Pidgeotto), Leek Slap (Farfetch'd), Amnesia (Poliwhirl), Conversion 1 y 2 (Porygon), Destiny Bond (Gastly).
+- Poderes Pokémon de base1 (Alakazam, Blastoise, Charizard, Machamp, Venusaur, Electrode), Entrenadores (con `cuentaComoPartidario`) y Energías especiales.
+
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo hecho: preparación, turnos, Energía, Básicos, retirada, ataques de daño fijo, Debilidad, KO, puntos, empate por límite de turnos) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (3a núcleo y 3b evolución, estados y efectos de ataque, hechas; 3c pendiente) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

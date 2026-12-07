@@ -1,6 +1,6 @@
 // Constantes y cálculos de reglas (Pocket + reglamento de conversión de CLAUDE.md).
 
-import type { Ataque, CartaPokemon, TipoEnergia } from '../cards/catalogo';
+import type { CartaPokemon, TipoEnergia } from '../cards/catalogo';
 
 export const MANO_INICIAL = 5;
 export const MAX_MANO = 10;
@@ -13,16 +13,10 @@ export const PUNTOS_VICTORIA = 3;
 export const LIMITE_TURNOS = 50;
 /** Bonificación de Debilidad: ×2 en la carta → +20 en Pocket. */
 export const BONO_DEBILIDAD = 20;
-
-/** Un ataque está soportado si no tiene texto y su daño es un número fijo. */
-export function ataqueSoportado(ataque: Ataque): boolean {
-  return ataque.texto === null && ataque.dano !== null && /^\d+$/.test(ataque.dano);
-}
-
-/** Daño impreso de un ataque soportado. */
-export function danoFijo(ataque: Ataque): number {
-  return Number(ataque.dano);
-}
+/** Daño de Quemado en cada revisión (Pocket). */
+export const DANO_QUEMADURA = 20;
+/** Turnos 1 y 2: primer turno de cada jugador, sin evolución. */
+export const ULTIMO_TURNO_SIN_EVOLUCION = 2;
 
 /**
  * Comprueba si las Energías unidas pagan el coste. Primero se cubren los tipos
@@ -41,6 +35,20 @@ export function puedePagar(energias: readonly TipoEnergia[], coste: readonly Tip
     restantes.splice(i, 1);
   }
   return restantes.length >= incoloras;
+}
+
+/**
+ * Energías de `tipo` unidas que no hacen falta para pagar el coste, pagando las
+ * Incoloras primero con Energías de otros tipos.
+ */
+export function energiaExtra(energias: readonly TipoEnergia[], coste: readonly TipoEnergia[], tipo: TipoEnergia): number {
+  const delTipo = energias.filter((t) => t === tipo).length;
+  const otras = energias.length - delTipo;
+  const costeDelTipo = coste.filter((c) => c === tipo).length;
+  const costeOtros = coste.filter((c) => c !== tipo && c !== 'Incoloro').length;
+  const incoloras = coste.filter((c) => c === 'Incoloro').length;
+  const incolorasConElTipo = Math.max(0, incoloras - Math.max(0, otras - costeOtros));
+  return Math.max(0, delTipo - costeDelTipo - incolorasConElTipo);
 }
 
 /** Daño final contra el defensor: Debilidad +20 si hace daño; la Resistencia se ignora. */

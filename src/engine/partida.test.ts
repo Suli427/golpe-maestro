@@ -23,10 +23,26 @@ const MAZO_FUEGO_RAYO = [
   carta('base5-69'),
 ]; // Growlithe, Ponyta, Rattata, Dratini, Zubat, Seel, Staryu, Squirtle, Goldeen, Voltorb
 
+// Mazos de base1 con evoluciones y ataques con efectos (monedas, estados, daño variable...).
+const MAZO_FUEGO_PLANTA = doble([
+  'base1-46', 'base1-24', 'base1-68', 'base1-28', 'base1-23', 'base1-60', 'base1-36', 'base1-69', 'base1-33', 'base1-48',
+]); // Charmander, Charmeleon, Vulpix, Growlithe, Arcanine, Ponyta, Magmar, Weedle, Kakuna, Doduo
+const MAZO_AGUA_PSIQUICO = doble([
+  'base1-63', 'base1-42', 'base1-65', 'base1-64', 'base1-41', 'base1-25', 'base1-35', 'base1-6', 'base1-43', 'base1-32',
+]); // Squirtle, Wartortle, Staryu, Starmie, Seel, Dewgong, Magikarp, Gyarados, Abra, Kadabra
+
 function nuevoDuelo(semilla: number): EstadoDuelo {
   return crearDuelo({
     mazos: [MAZO_LUCHA_AGUA, MAZO_FUEGO_RAYO],
     tiposEnergia: [['Lucha', 'Agua'], ['Fuego', 'Rayo', 'Agua']],
+    semilla,
+  });
+}
+
+function dueloConEfectos(semilla: number): EstadoDuelo {
+  return crearDuelo({
+    mazos: [MAZO_FUEGO_PLANTA, MAZO_AGUA_PSIQUICO],
+    tiposEnergia: [['Fuego', 'Planta'], ['Agua', 'Psíquico']],
     semilla,
   });
 }
@@ -38,6 +54,8 @@ function politicaSimple(estado: EstadoDuelo, legales: Accion[]): Accion {
   if (colocar) return colocar;
   const elegir = de('elegirActivo')[0];
   if (elegir) return elegir;
+  const evolucion = de('evolucionar')[0];
+  if (evolucion) return evolucion;
   const basico = de('jugarBasico')[0];
   if (basico) return basico;
   const activo = estado.jugadores[estado.jugadorActual].activo?.carta;
@@ -65,11 +83,13 @@ function comprobarInvariantes(e: EstadoDuelo): void {
   for (const j of e.jugadores) {
     expect(j.banca.length).toBeLessThanOrEqual(MAX_BANCA);
     expect(j.mano.length).toBeLessThanOrEqual(MAX_MANO);
-    const enJuego = [j.activo, ...j.banca].filter((p) => p !== null).map((p) => p.carta);
+    const enJuego = [j.activo, ...j.banca].filter((p) => p !== null).flatMap((p) => [...p.debajo, p.carta]);
     // Ninguna carta se pierde ni se duplica: siempre 20 por jugador.
     const todas = [...j.mazo, ...j.mano, ...j.descarte, ...enJuego];
     expect(todas).toHaveLength(20);
     expect(new Set(todas).size).toBe(20);
+    // En la Banca no hay estados especiales.
+    for (const p of j.banca) expect(p.estados).toEqual({ veneno: null, quemado: false, rotacion: null });
   }
 }
 
@@ -97,13 +117,41 @@ describe('Partida completa', () => {
 
   it('jugando acciones legales al azar nunca hay errores y se cumplen las invariantes', () => {
     for (let semilla = 0; semilla < 20; semilla++) {
-      let rng = crearRng(semilla + 1000);
-      const final = jugar(nuevoDuelo(semilla), (_, legales) => {
-        const tirada = enteroEntre(rng, 0, legales.length - 1);
-        rng = tirada.rng;
-        return legales[tirada.valor]!;
-      });
-      expect(final.fase).toBe('terminado');
+      for (const crear of [nuevoDuelo, dueloConEfectos]) {
+        let rng = crearRng(semilla + 1000);
+        const final = jugar(crear(semilla), (_, legales) => {
+          const tirada = enteroEntre(rng, 0, legales.length - 1);
+          rng = tirada.rng;
+          return legales[tirada.valor]!;
+        });
+        expect(final.fase).toBe('terminado');
+      }
     }
+  });
+});
+
+describe('Partida completa con evoluciones y efectos', () => {
+  it('los mazos son legales y todas sus cartas están implementadas', () => {
+    expect(validarMazo(MAZO_FUEGO_PLANTA)).toEqual([]);
+    expect(validarMazo(MAZO_AGUA_PSIQUICO)).toEqual([]);
+  });
+
+  it('es reproducible con la misma semilla y usa evoluciones, monedas y estados', () => {
+    const a = jugar(dueloConEfectos(7), politicaSimple);
+    expect(a).toEqual(jugar(dueloConEfectos(7), politicaSimple));
+
+    const tipos = new Set(
+      Array.from({ length: 30 }, (_, s) => jugar(dueloConEfectos(s), politicaSimple).registro.map((ev) => ev.tipo)).flat(),
+    );
+    for (const tipo of ['evolucionar', 'moneda', 'estado', 'revision', 'ko', 'energiaDescartada', 'fin']) {
+      expect(tipos.has(tipo as never), tipo).toBe(true);
+    }
+  });
+
+  it('con la política simple hay victorias de los dos jugadores según la semilla', () => {
+    const resultados = Array.from({ length: 30 }, (_, s) => jugar(dueloConEfectos(s), politicaSimple).resultado);
+    const ganadores = new Set(resultados.map((r) => (r?.tipo === 'victoria' ? r.ganador : 'empate')));
+    expect(ganadores.has(0)).toBe(true);
+    expect(ganadores.has(1)).toBe(true);
   });
 });

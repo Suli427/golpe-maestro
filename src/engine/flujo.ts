@@ -1,0 +1,240 @@
+// Flujo del duelo: turnos, revisión entre turnos, daño, KO y victoria.
+// Estas funciones mutan el borrador que crea aplicarAccion.
+
+import type { EstadoEspecial } from '../cards/efectos';
+import { cartaDe, enJuego, otro } from './consultas';
+import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO } from './reglas';
+import { enteroEntre, lanzarMoneda } from './rng';
+import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
+
+export function registrar(estado: EstadoDuelo, evento: Evento): void {
+  estado.registro.push(evento);
+}
+
+export function terminar(estado: EstadoDuelo, resultado: Resultado): void {
+  estado.fase = 'terminado';
+  estado.resultado = resultado;
+  estado.pendientesSustituir = [];
+  estado.trasSustituir = null;
+  registrar(estado, { tipo: 'fin', resultado });
+}
+
+/** Lanza una moneda con el RNG del duelo y la registra. true = cara. */
+export function lanzar(estado: EstadoDuelo, jugador: IdJugador, motivo: string): boolean {
+  const tirada = lanzarMoneda(estado.rng);
+  estado.rng = tirada.rng;
+  registrar(estado, { tipo: 'moneda', jugador, cara: tirada.valor, motivo });
+  return tirada.valor;
+}
+
+// --- Daño y estados ---
+
+/** ¿La protección del Pokémon evita este daño de un ataque rival en el turno actual? */
+function proteccionEvitaDano(estado: EstadoDuelo, pokemon: PokemonEnJuego, dano: number): boolean {
+  const p = pokemon.efectos.proteccion;
+  if (!p || p.turno !== estado.turno) return false;
+  return p.tipo === 'dano' || p.tipo === 'todo' || (p.tipo === 'danoHasta30' && dano <= 30);
+}
+
+/** ¿La protección del Pokémon evita los efectos (no el daño) de un ataque rival? */
+export function proteccionEvitaEfectos(estado: EstadoDuelo, pokemon: PokemonEnJuego): boolean {
+  const p = pokemon.efectos.proteccion;
+  return p !== null && p.turno === estado.turno && p.tipo === 'todo';
+}
+
+/**
+ * Pone daño a un Pokémon. Si viene de un ataque del rival, respeta su protección.
+ * Devuelve el daño realmente hecho.
+ */
+export function hacerDano(
+  estado: EstadoDuelo,
+  pokemon: PokemonEnJuego,
+  dano: number,
+  origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura',
+  opciones: { debilidad?: boolean; desdeRival?: boolean } = {},
+): number {
+  if (dano <= 0) return 0;
+  if (opciones.desdeRival && proteccionEvitaDano(estado, pokemon, dano)) {
+    registrar(estado, { tipo: 'danoEvitado', carta: pokemon.carta, dano });
+    return 0;
+  }
+  pokemon.dano += dano;
+  registrar(estado, { tipo: 'dano', carta: pokemon.carta, dano, debilidad: opciones.debilidad ?? false, origen });
+  return dano;
+}
+
+export function aplicarEstado(
+  estado: EstadoDuelo,
+  pokemon: PokemonEnJuego,
+  especial: EstadoEspecial,
+  danoVeneno = 10,
+): void {
+  switch (especial) {
+    case 'envenenado':
+      pokemon.estados.veneno = danoVeneno;
+      break;
+    case 'quemado':
+      pokemon.estados.quemado = true;
+      break;
+    default:
+      // Dormido, Paralizado y Confundido se sustituyen entre sí.
+      pokemon.estados.rotacion = especial;
+  }
+  registrar(estado, { tipo: 'estado', carta: pokemon.carta, estado: especial });
+}
+
+// --- Turnos ---
+
+function robar(estado: EstadoDuelo, indice: IdJugador): void {
+  const jugador = estado.jugadores[indice];
+  const carta = jugador.mazo.shift();
+  if (carta === undefined) {
+    // Con el mazo vacío no se roba y no se pierde.
+    registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'mazoVacio' });
+    return;
+  }
+  if (jugador.mano.length >= MAX_MANO) {
+    // Con la mano llena se roba igualmente y la carta va al descarte (como en Pocket).
+    jugador.descarte.push(carta);
+    registrar(estado, { tipo: 'robarDescartada', jugador: indice, carta });
+    return;
+  }
+  jugador.mano.push(carta);
+  registrar(estado, { tipo: 'robar', jugador: indice, carta });
+}
+
+export function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
+  const jugador = estado.jugadores[indice];
+  estado.fase = 'turno';
+  estado.jugadorActual = indice;
+  jugador.haRetirado = false;
+  // Los efectos de ataques que ya caducaron se borran.
+  for (const j of estado.jugadores) {
+    for (const p of enJuego(j)) {
+      if (p.efectos.proteccion && p.efectos.proteccion.turno < estado.turno) p.efectos.proteccion = null;
+      if (p.efectos.monedaAlAtacar && p.efectos.monedaAlAtacar.turno < estado.turno) p.efectos.monedaAlAtacar = null;
+    }
+  }
+  registrar(estado, { tipo: 'inicioTurno', turno: estado.turno, jugador: indice });
+
+  // El que empieza no roba ni recibe Energía en su primer turno.
+  if (estado.turno === 1) {
+    registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'primerTurno' });
+    return;
+  }
+
+  robar(estado, indice);
+
+  // La Zona de Energía genera 1 Energía de un tipo al azar entre los del mazo.
+  const tirada = enteroEntre(estado.rng, 0, jugador.tiposEnergia.length - 1);
+  estado.rng = tirada.rng;
+  const energia = jugador.tiposEnergia[tirada.valor];
+  if (energia !== undefined) {
+    jugador.energiaDisponible = energia;
+    registrar(estado, { tipo: 'energiaGenerada', jugador: indice, energia });
+  }
+}
+
+/** Pasa al turno del otro jugador, o termina en empate si se llegó al límite. */
+export function pasarAlSiguienteTurno(estado: EstadoDuelo): void {
+  if (estado.turno >= LIMITE_TURNOS) {
+    terminar(estado, { tipo: 'empate', motivo: 'limiteTurnos' });
+    return;
+  }
+  estado.turno += 1;
+  iniciarTurno(estado, otro(estado.jugadorActual));
+}
+
+/**
+ * Revisión entre turnos (Pokémon Checkup) de los dos Activos: Envenenado, Quemado,
+ * Dormido y Paralizado. Los KO se comprueban después, con resolverKOs.
+ */
+function revision(estado: EstadoDuelo): void {
+  const termino = estado.jugadorActual;
+  registrar(estado, { tipo: 'revision', turno: estado.turno });
+  for (const indice of [termino, otro(termino)]) {
+    const p = estado.jugadores[indice].activo;
+    if (!p) continue;
+    if (p.estados.veneno !== null) hacerDano(estado, p, p.estados.veneno, 'veneno');
+    if (p.estados.quemado) {
+      hacerDano(estado, p, DANO_QUEMADURA, 'quemadura');
+      if (lanzar(estado, indice, 'Quemado')) {
+        p.estados.quemado = false;
+        registrar(estado, { tipo: 'estadoCurado', carta: p.carta, estado: 'quemado' });
+      }
+    }
+    if (p.estados.rotacion === 'dormido' && lanzar(estado, indice, 'Dormido')) {
+      p.estados.rotacion = null;
+      registrar(estado, { tipo: 'estadoCurado', carta: p.carta, estado: 'dormido' });
+    } else if (p.estados.rotacion === 'paralizado' && indice === termino) {
+      // Se cura al final del siguiente turno de su dueño.
+      p.estados.rotacion = null;
+      registrar(estado, { tipo: 'estadoCurado', carta: p.carta, estado: 'paralizado' });
+    }
+  }
+}
+
+/**
+ * Retira los Pokémon fuera de combate de los dos jugadores, reparte puntos y
+ * comprueba la victoria. Si alguien se queda sin Activo, pasa a sustituirActivo.
+ */
+export function resolverKOs(estado: EstadoDuelo, despues: 'finTurno' | 'siguienteTurno'): 'terminado' | 'sustituir' | 'sigue' {
+  const orden: IdJugador[] = [otro(estado.jugadorActual), estado.jugadorActual];
+
+  for (const indice of orden) {
+    const jugador = estado.jugadores[indice];
+    for (const p of enJuego(jugador)) {
+      const carta = cartaDe(estado, p.carta);
+      if (p.dano < carta.ps) continue;
+      const rival = otro(indice);
+      const puntos = puntosPorKO(carta);
+      // La carta y las de debajo van al descarte; las Energías venían de la Zona y desaparecen.
+      jugador.descarte.push(...p.debajo, p.carta);
+      if (jugador.activo === p) jugador.activo = null;
+      else jugador.banca = jugador.banca.filter((b) => b !== p);
+      estado.jugadores[rival].puntos += puntos;
+      registrar(estado, { tipo: 'ko', jugador: indice, carta: p.carta, puntosPara: rival, puntos });
+    }
+  }
+
+  const sinPokemon = (i: IdJugador) => enJuego(estado.jugadores[i]).length === 0;
+  const gana = (i: IdJugador) => estado.jugadores[i].puntos >= PUNTOS_VICTORIA || sinPokemon(otro(i));
+  const gana0 = gana(0);
+  const gana1 = gana(1);
+  if (gana0 && gana1) {
+    terminar(estado, { tipo: 'empate', motivo: 'victoriaSimultanea' });
+    return 'terminado';
+  }
+  if (gana0 || gana1) {
+    const ganador: IdJugador = gana0 ? 0 : 1;
+    const motivo = estado.jugadores[ganador].puntos >= PUNTOS_VICTORIA ? 'puntos' : 'sinPokemon';
+    terminar(estado, { tipo: 'victoria', ganador, motivo });
+    return 'terminado';
+  }
+
+  const pendientes = orden.filter((i) => estado.jugadores[i].activo === null);
+  if (pendientes.length > 0) {
+    estado.fase = 'sustituirActivo';
+    estado.pendientesSustituir = pendientes;
+    estado.trasSustituir = despues;
+    return 'sustituir';
+  }
+  return 'sigue';
+}
+
+/** Fin del turno: la Energía no unida se pierde, revisión, KO y paso al siguiente turno. */
+export function finalizarTurno(estado: EstadoDuelo): void {
+  const indice = estado.jugadorActual;
+  const jugador = estado.jugadores[indice];
+  if (jugador.energiaDisponible !== null) {
+    registrar(estado, { tipo: 'energiaPerdida', jugador: indice, energia: jugador.energiaDisponible });
+    jugador.energiaDisponible = null;
+  }
+  revision(estado);
+  if (resolverKOs(estado, 'siguienteTurno') === 'sigue') pasarAlSiguienteTurno(estado);
+}
+
+/** Después de un ataque: KO y, si no hay que sustituir, fin del turno. */
+export function trasAtaque(estado: EstadoDuelo): void {
+  if (resolverKOs(estado, 'finTurno') === 'sigue') finalizarTurno(estado);
+}

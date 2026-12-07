@@ -3,8 +3,9 @@
 
 import datosCatalogo from '../../../data/era-original.json';
 import type { Carta, CartaPokemon, Catalogo, TipoEnergia } from '../../cards/catalogo';
-import { crearRng } from '../rng';
-import type { EstadoDuelo, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
+import { nuevoPokemon } from '../consultas';
+import { crearRng, lanzarMoneda } from '../rng';
+import type { EstadoDuelo, Estados, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
 
 const catalogo = datosCatalogo as Catalogo;
 
@@ -28,13 +29,35 @@ export const ID = {
   diglett: 'base1-47', // Lucha, PS 30, retirada 0. [Lucha] 10; [Lucha, Lucha] 30
   charizard: 'base1-4', // Fase 2; Fire Spin tiene texto (no soportado)
   charmeleon: 'base1-24', // Fase 1
-  pikachu: 'base1-58', // [Incoloro] 10 simple; Thunder Jolt [Rayo, Incoloro] tiene texto
+  pikachu: 'base1-58', // PS 40, debilidad Lucha. [Incoloro] 10; Thunder Jolt [Rayo, Incoloro] 30, cruz: 10 a sí mismo
+  clefairy: 'base1-5', // Sing (moneda: Dormido); Metronome no implementado
+  charmander: 'base1-46', // Básico, PS 50
+  // charmeleon (arriba) evoluciona de Charmander; Charizard de Charmeleon
 } as const;
+
+/** Semilla con la que las primeras monedas del RNG salen como se pide (true = cara). */
+export function semillaPara(...caras: boolean[]): number {
+  for (let semilla = 1; semilla < 100_000; semilla++) {
+    let rng = crearRng(semilla);
+    const coincide = caras.every((cara) => {
+      const tirada = lanzarMoneda(rng);
+      rng = tirada.rng;
+      return tirada.valor === cara;
+    });
+    if (coincide) return semilla;
+  }
+  throw new Error('No se encontró semilla');
+}
+
+export const CARA = true;
+export const CRUZ = false;
 
 export interface PokemonDePrueba {
   id: string;
   energias?: TipoEnergia[];
   dano?: number;
+  estados?: Partial<Estados>;
+  turnoEnJuego?: number;
 }
 
 export interface JugadorDePrueba {
@@ -70,8 +93,12 @@ export function estadoDePrueba(opciones: {
       return uid;
     };
     const enJuego = (p: string | PokemonDePrueba): PokemonEnJuego => {
-      const d = typeof p === 'string' ? { id: p } : p;
-      return { carta: instancia(d.id), energias: [...(d.energias ?? [])], dano: d.dano ?? 0, turnoEnJuego: 0 };
+      const d: PokemonDePrueba = typeof p === 'string' ? { id: p } : p;
+      const pokemon = nuevoPokemon(instancia(d.id), d.turnoEnJuego ?? 0);
+      pokemon.energias = [...(d.energias ?? [])];
+      pokemon.dano = d.dano ?? 0;
+      pokemon.estados = { ...pokemon.estados, ...d.estados };
+      return pokemon;
     };
     return {
       activo: enJuego(datos.activo),
@@ -95,7 +122,8 @@ export function estadoDePrueba(opciones: {
     jugadorActual: opciones.jugadorActual ?? 0,
     turno: opciones.turno ?? 3,
     fase: 'turno',
-    pendienteSustituir: null,
+    pendientesSustituir: [],
+    trasSustituir: null,
     resultado: null,
     rng: crearRng(opciones.semilla ?? 1),
     registro: [],

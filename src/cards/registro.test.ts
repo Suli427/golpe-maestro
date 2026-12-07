@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import datosCatalogo from '../../data/era-original.json';
+import type { Catalogo } from './catalogo';
+import { REGISTRO, ataqueSimple, cartaJugable, definicionAtaque } from './registro';
+
+const catalogo = datosCatalogo as Catalogo;
+const porId = new Map(catalogo.cartas.map((c) => [c.id, c]));
+const pokemonBase1 = catalogo.cartas.filter((c) => c.serie === 'base1' && c.categoria === 'Pokémon');
+
+describe('Registro de efectos', () => {
+  it('cada entrada apunta a una carta y a un ataque que existen, con el mismo nombre', () => {
+    for (const [id, entrada] of Object.entries(REGISTRO)) {
+      const carta = porId.get(id);
+      expect(carta, id).toBeDefined();
+      if (carta?.categoria !== 'Pokémon') continue;
+      for (const [indice, definicion] of Object.entries(entrada.ataques ?? {})) {
+        expect(carta.ataques[Number(indice)]?.nombre, `${id} ataque ${indice}`).toBe(definicion.nombre);
+      }
+    }
+  });
+
+  it('no registra ataques simples (sin texto y con daño fijo), que funcionan sin entrada', () => {
+    for (const [id, entrada] of Object.entries(REGISTRO)) {
+      const carta = porId.get(id);
+      if (carta?.categoria !== 'Pokémon') continue;
+      for (const indice of Object.keys(entrada.ataques ?? {})) {
+        expect(ataqueSimple(carta.ataques[Number(indice)]!), `${id} ataque ${indice}`).toBe(false);
+      }
+    }
+  });
+
+  it('implementa 104 de los 114 ataques de los Pokémon de base1; quedan fuera los 10 previstos', () => {
+    const fuera: string[] = [];
+    let total = 0;
+    for (const carta of pokemonBase1) {
+      if (carta.categoria !== 'Pokémon') continue;
+      carta.ataques.forEach((ataque, i) => {
+        total++;
+        if (definicionAtaque(carta, i) === null) fuera.push(`${carta.id} ${ataque.nombre}`);
+      });
+    }
+    expect(total).toBe(114);
+    expect(fuera).toEqual([
+      'base1-5 Metronome',
+      'base1-12 Lure',
+      'base1-22 Whirlwind',
+      'base1-22 Mirror Move',
+      'base1-27 Leek Slap',
+      'base1-38 Amnesia',
+      'base1-39 Conversion 1',
+      'base1-39 Conversion 2',
+      'base1-50 Destiny Bond',
+      'base1-57 Whirlwind',
+    ]);
+  });
+
+  it('una carta solo es jugable si todos sus ataques y Poderes están implementados', () => {
+    const jugable = (id: string) => cartaJugable(porId.get(id)!);
+    expect(jugable('base1-7')).toBe(true); // Hitmonchan: ataques simples
+    expect(jugable('base1-58')).toBe(true); // Pikachu: Thunder Jolt registrado
+    expect(jugable('base1-5')).toBe(false); // Clefairy: Metronome sin implementar
+    expect(jugable('base1-4')).toBe(false); // Charizard: Poder Energy Burn (3c)
+    expect(jugable('base1-91')).toBe(false); // Bill: Entrenador (3c)
+    expect(jugable('base1-96')).toBe(false); // Doble Incolora: Energía especial (3c)
+    expect(jugable('base1-97')).toBe(false); // Energía básica: no va en el mazo
+    expect(jugable('base2-1')).toBe(false); // Clefable de Jungla: aún sin registro
+  });
+
+  it('los Pokémon de base1 jugables son los que no tienen ataques excluidos ni Poderes', () => {
+    const noJugables = pokemonBase1.filter((c) => !cartaJugable(c)).map((c) => c.nombre);
+    expect(noJugables).toEqual([
+      'Alakazam',
+      'Blastoise',
+      'Charizard',
+      'Clefairy',
+      'Machamp',
+      'Ninetales',
+      'Venusaur',
+      'Electrode',
+      'Pidgeotto',
+      "Farfetch'd",
+      'Poliwhirl',
+      'Porygon',
+      'Gastly',
+      'Pidgey',
+    ]);
+  });
+});

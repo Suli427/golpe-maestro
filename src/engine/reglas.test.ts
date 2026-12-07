@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ataqueSoportado, calcularDano, puedePagar, puntosPorKO } from './reglas';
+import { calcularDano, energiaExtra, puedePagar, puntosPorKO } from './reglas';
 import { ID, pokemon } from './pruebas/ayudas';
 
 describe('puedePagar', () => {
@@ -20,14 +20,14 @@ describe('puedePagar', () => {
   });
 });
 
-describe('ataqueSoportado', () => {
-  it('solo admite daño fijo sin texto', () => {
-    const base = { nombre: 'X', coste: [] };
-    expect(ataqueSoportado({ ...base, dano: '30', texto: null })).toBe(true);
-    expect(ataqueSoportado({ ...base, dano: '30+', texto: null })).toBe(false);
-    expect(ataqueSoportado({ ...base, dano: '10×', texto: null })).toBe(false);
-    expect(ataqueSoportado({ ...base, dano: '30', texto: 'Flip a coin.' })).toBe(false);
-    expect(ataqueSoportado({ ...base, dano: null, texto: null })).toBe(false);
+describe('energiaExtra', () => {
+  it('cuenta las Energías del tipo que sobran tras pagar, usando primero otras para las Incoloras', () => {
+    // Water Gun de Poliwrath: [Agua, Agua, Incoloro].
+    const coste = ['Agua', 'Agua', 'Incoloro'] as const;
+    expect(energiaExtra(['Agua', 'Agua', 'Agua'], coste, 'Agua')).toBe(0);
+    expect(energiaExtra(['Agua', 'Agua', 'Lucha', 'Agua'], coste, 'Agua')).toBe(1);
+    expect(energiaExtra(['Agua', 'Agua', 'Agua', 'Agua', 'Agua'], coste, 'Agua')).toBe(2);
+    expect(energiaExtra(['Agua', 'Agua', 'Fuego', 'Fuego'], coste, 'Agua')).toBe(0);
   });
 });
 

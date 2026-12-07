@@ -22,8 +22,16 @@ describe('validarMazo', () => {
   });
 
   it('exige al menos un Pokémon Básico', () => {
-    const sinBasicos = Array.from({ length: 20 }, (_, i) => carta(i % 2 ? ID.charmeleon : ID.charizard));
-    expect(validarMazo(sinBasicos).some((e) => e.includes('Básico'))).toBe(true);
+    const sinBasicos = Array.from({ length: 20 }, (_, i) => carta(i % 2 ? ID.charmeleon : 'base1-30'));
+    expect(validarMazo(sinBasicos)).toContain('El mazo necesita al menos un Pokémon Básico.');
+  });
+
+  it('rechaza cartas sin efecto implementado', () => {
+    const mazo = [...legal.slice(0, 18), carta('base1-5'), carta('base1-91')]; // Clefairy (Metronome) y Bill
+    expect(validarMazo(mazo)).toEqual([
+      'Clefairy (base1-5): sus efectos aún no están implementados.',
+      'Bill (base1-91): sus efectos aún no están implementados.',
+    ]);
   });
 
   it('rechaza la Energía básica', () => {

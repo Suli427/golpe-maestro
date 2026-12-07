@@ -1,6 +1,7 @@
 // Validación de mazos según las reglas del proyecto.
 
 import type { Carta } from '../cards/catalogo';
+import { cartaJugable } from '../cards/registro';
 
 export const TAMANO_MAZO = 20;
 export const MAX_COPIAS = 2;
@@ -23,9 +24,11 @@ export function validarMazo(cartas: readonly Carta[]): string[] {
     errores.push('El mazo necesita al menos un Pokémon Básico.');
   }
 
-  for (const carta of cartas) {
+  for (const carta of new Map(cartas.map((c) => [c.id, c])).values()) {
     if (carta.categoria === 'Energía' && carta.subtipo === 'Básica') {
       errores.push(`${carta.nombre} (${carta.id}): la Energía básica no va en el mazo, la genera la Zona de Energía.`);
+    } else if (!cartaJugable(carta)) {
+      errores.push(`${carta.nombre} (${carta.id}): sus efectos aún no están implementados.`);
     }
   }
 

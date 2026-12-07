@@ -4,52 +4,23 @@
 // Si la acción no es válida, lanza AccionInvalida (o AtaqueNoSoportado).
 
 import type { Carta, CartaPokemon, TipoEnergia } from '../cards/catalogo';
+import { cartaJugable } from '../cards/registro';
 import type { Accion } from './acciones';
-import { AccionInvalida, AtaqueNoSoportado } from './errores';
-import {
-  LIMITE_TURNOS,
-  MANO_INICIAL,
-  MAX_BANCA,
-  MAX_MANO,
-  PUNTOS_VICTORIA,
-  ataqueSoportado,
-  calcularDano,
-  danoFijo,
-  puedePagar,
-  puntosPorKO,
-} from './reglas';
-import { barajar, crearRng, enteroEntre, lanzarMoneda, type EstadoRng } from './rng';
-import type { EstadoDuelo, Evento, IdJugador, Jugador, PokemonEnJuego, Resultado } from './tipos';
+import { resolverAtaque } from './ataque';
+import { cartaDe, esBasico, inmovilizado, limpiarEstadosYEfectos, nuevoPokemon, pokemonEnJuego } from './consultas';
+import { AccionInvalida } from './errores';
+import { finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar, trasAtaque } from './flujo';
+import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
+import { barajar, crearRng, lanzarMoneda, type EstadoRng } from './rng';
+import type { EstadoDuelo, IdJugador, Jugador } from './tipos';
+
+export { cartaDe, esBasico, otro, pokemonEnJuego } from './consultas';
 
 export interface ConfigDuelo {
   mazos: [readonly Carta[], readonly Carta[]];
   /** Tipos que genera la Zona de Energía de cada jugador (de 1 a 3, sin Incoloro). */
   tiposEnergia: [readonly TipoEnergia[], readonly TipoEnergia[]];
   semilla: number;
-}
-
-// --- Consultas auxiliares (también las usa accionesLegales) ---
-
-export function otro(jugador: IdJugador): IdJugador {
-  return jugador === 0 ? 1 : 0;
-}
-
-/** Definición de catálogo de una instancia de carta. */
-export function cartaDe(estado: EstadoDuelo, uid: string): CartaPokemon {
-  const id = estado.instancias[uid];
-  const carta = id === undefined ? undefined : estado.definiciones[id];
-  if (!carta) throw new AccionInvalida(`La carta ${uid} no existe en este duelo.`);
-  return carta;
-}
-
-export function esBasico(estado: EstadoDuelo, uid: string): boolean {
-  return cartaDe(estado, uid).fase === 'Básico';
-}
-
-/** Pokémon en juego (Activo o Banca) de un jugador con ese id de instancia. */
-export function pokemonEnJuego(jugador: Jugador, uid: string): PokemonEnJuego | undefined {
-  if (jugador.activo?.carta === uid) return jugador.activo;
-  return jugador.banca.find((p) => p.carta === uid);
 }
 
 // --- Creación del duelo ---
@@ -70,9 +41,10 @@ function crearJugador(
   }
 
   const uids = mazo.map((carta, i) => {
-    if (carta.categoria !== 'Pokémon') {
-      // Fase 3a: aún no hay Entrenadores ni Energías especiales en el motor.
-      throw new Error(`Carta no soportada todavía en el motor: ${carta.nombre} (${carta.id}).`);
+    // Solo pueden usarse cartas con todos sus efectos implementados.
+    // Fase 3b: aún no hay Entrenadores ni Energías especiales en el motor.
+    if (carta.categoria !== 'Pokémon' || !cartaJugable(carta)) {
+      throw new Error(`Carta no implementada todavía: ${carta.nombre} (${carta.id}).`);
     }
     definiciones[carta.id] = carta;
     const uid = `j${indice}-${String(i + 1).padStart(2, '0')}`;
@@ -115,12 +87,10 @@ function crearJugador(
 export function crearDuelo(config: ConfigDuelo): EstadoDuelo {
   const definiciones: Record<string, CartaPokemon> = {};
   const instancias: Record<string, string> = {};
-  let rng = crearRng(config.semilla);
 
-  const j0 = crearJugador(0, config.mazos[0], config.tiposEnergia[0], definiciones, instancias, rng);
+  const j0 = crearJugador(0, config.mazos[0], config.tiposEnergia[0], definiciones, instancias, crearRng(config.semilla));
   const j1 = crearJugador(1, config.mazos[1], config.tiposEnergia[1], definiciones, instancias, j0.rng);
   const moneda = lanzarMoneda(j1.rng);
-  rng = moneda.rng;
   const primerJugador: IdJugador = moneda.valor ? 0 : 1;
 
   return {
@@ -131,110 +101,15 @@ export function crearDuelo(config: ConfigDuelo): EstadoDuelo {
     jugadorActual: primerJugador,
     turno: 0,
     fase: 'preparacion',
-    pendienteSustituir: null,
+    pendientesSustituir: [],
+    trasSustituir: null,
     resultado: null,
-    rng,
+    rng: moneda.rng,
     registro: [],
   };
 }
 
-// --- Flujo de turnos (mutan el borrador que crea aplicarAccion) ---
-
-function registrar(estado: EstadoDuelo, evento: Evento): void {
-  estado.registro.push(evento);
-}
-
-function terminar(estado: EstadoDuelo, resultado: Resultado): void {
-  estado.fase = 'terminado';
-  estado.resultado = resultado;
-  estado.pendienteSustituir = null;
-  registrar(estado, { tipo: 'fin', resultado });
-}
-
-function robar(estado: EstadoDuelo, indice: IdJugador): void {
-  const jugador = estado.jugadores[indice];
-  const carta = jugador.mazo.shift();
-  if (carta === undefined) {
-    // Con el mazo vacío no se roba y no se pierde.
-    registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'mazoVacio' });
-    return;
-  }
-  if (jugador.mano.length >= MAX_MANO) {
-    // Con la mano llena se roba igualmente y la carta va al descarte (como en Pocket).
-    jugador.descarte.push(carta);
-    registrar(estado, { tipo: 'robarDescartada', jugador: indice, carta });
-    return;
-  }
-  jugador.mano.push(carta);
-  registrar(estado, { tipo: 'robar', jugador: indice, carta });
-}
-
-function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
-  const jugador = estado.jugadores[indice];
-  estado.fase = 'turno';
-  estado.jugadorActual = indice;
-  jugador.haRetirado = false;
-  registrar(estado, { tipo: 'inicioTurno', turno: estado.turno, jugador: indice });
-
-  // El que empieza no roba ni recibe Energía en su primer turno.
-  if (estado.turno === 1) {
-    registrar(estado, { tipo: 'sinRobar', jugador: indice, motivo: 'primerTurno' });
-    return;
-  }
-
-  robar(estado, indice);
-
-  // La Zona de Energía genera 1 Energía de un tipo al azar entre los del mazo.
-  const tirada = enteroEntre(estado.rng, 0, jugador.tiposEnergia.length - 1);
-  estado.rng = tirada.rng;
-  const energia = jugador.tiposEnergia[tirada.valor];
-  if (energia !== undefined) {
-    jugador.energiaDisponible = energia;
-    registrar(estado, { tipo: 'energiaGenerada', jugador: indice, energia });
-  }
-}
-
-function finalizarTurno(estado: EstadoDuelo): void {
-  const indice = estado.jugadorActual;
-  const jugador = estado.jugadores[indice];
-  // La Energía no unida se pierde al final del turno.
-  if (jugador.energiaDisponible !== null) {
-    registrar(estado, { tipo: 'energiaPerdida', jugador: indice, energia: jugador.energiaDisponible });
-    jugador.energiaDisponible = null;
-  }
-  if (estado.turno >= LIMITE_TURNOS) {
-    terminar(estado, { tipo: 'empate', motivo: 'limiteTurnos' });
-    return;
-  }
-  estado.turno += 1;
-  iniciarTurno(estado, otro(indice));
-}
-
-/** El Activo de `indice` queda fuera de combate. */
-function fueraDeCombate(estado: EstadoDuelo, indice: IdJugador): void {
-  const jugador = estado.jugadores[indice];
-  const pokemon = jugador.activo;
-  if (!pokemon) return;
-  const rival = otro(indice);
-  const puntos = puntosPorKO(cartaDe(estado, pokemon.carta));
-
-  // El Pokémon va al descarte; sus Energías venían de la Zona y desaparecen.
-  jugador.descarte.push(pokemon.carta);
-  jugador.activo = null;
-  estado.jugadores[rival].puntos += puntos;
-  registrar(estado, { tipo: 'ko', jugador: indice, carta: pokemon.carta, puntosPara: rival, puntos });
-
-  if (estado.jugadores[rival].puntos >= PUNTOS_VICTORIA) {
-    terminar(estado, { tipo: 'victoria', ganador: rival, motivo: 'puntos' });
-  } else if (jugador.banca.length === 0) {
-    terminar(estado, { tipo: 'victoria', ganador: rival, motivo: 'sinPokemon' });
-  } else {
-    estado.fase = 'sustituirActivo';
-    estado.pendienteSustituir = indice;
-  }
-}
-
-// --- Acciones ---
+// --- Acciones (mutan el borrador) ---
 
 function exigirTurnoDe(estado: EstadoDuelo, accion: Accion): Jugador {
   if (estado.fase !== 'turno') {
@@ -261,10 +136,9 @@ function colocarInicial(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'co
     if (!esBasico(estado, uid)) throw new AccionInvalida(`${cartaDe(estado, uid).nombre} no es un Pokémon Básico.`);
   }
 
-  const nuevo = (carta: string): PokemonEnJuego => ({ carta, energias: [], dano: 0, turnoEnJuego: 0 });
   jugador.mano = jugador.mano.filter((uid) => !elegidas.includes(uid));
-  jugador.activo = nuevo(accion.activo);
-  jugador.banca = accion.banca.map(nuevo);
+  jugador.activo = nuevoPokemon(accion.activo, 0);
+  jugador.banca = accion.banca.map((uid) => nuevoPokemon(uid, 0));
   jugador.preparado = true;
 
   if (estado.jugadores.every((j) => j.preparado)) {
@@ -292,8 +166,39 @@ function jugarBasico(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'jugar
   }
   if (jugador.banca.length >= MAX_BANCA) throw new AccionInvalida(`La Banca está llena (${MAX_BANCA}).`);
   jugador.mano = jugador.mano.filter((uid) => uid !== accion.carta);
-  jugador.banca.push({ carta: accion.carta, energias: [], dano: 0, turnoEnJuego: estado.turno });
+  jugador.banca.push(nuevoPokemon(accion.carta, estado.turno));
   registrar(estado, { tipo: 'jugarBasico', jugador: accion.jugador, carta: accion.carta });
+}
+
+/** Motivo por el que no se puede evolucionar, o null si se puede. */
+export function motivoNoEvolucion(estado: EstadoDuelo, jugador: IdJugador, carta: string, objetivo: string): string | null {
+  const j = estado.jugadores[jugador];
+  if (!j.mano.includes(carta)) return `La carta ${carta} no está en la mano.`;
+  const evolucion = cartaDe(estado, carta);
+  if (evolucion.fase === 'Básico') return `${evolucion.nombre} no es una carta de evolución.`;
+  const pokemon = pokemonEnJuego(j, objetivo);
+  if (!pokemon) return `La carta ${objetivo} no es un Pokémon tuyo en juego.`;
+  const previo = cartaDe(estado, pokemon.carta);
+  if (evolucion.evolucionaDe !== previo.nombre) return `${evolucion.nombre} no evoluciona de ${previo.nombre}.`;
+  if (estado.turno <= ULTIMO_TURNO_SIN_EVOLUCION) return 'No se puede evolucionar en el primer turno de cada jugador.';
+  if (pokemon.turnoEnJuego >= estado.turno) {
+    return `${previo.nombre} entró en juego o evolucionó este turno y no puede evolucionar todavía.`;
+  }
+  return null;
+}
+
+function evolucionar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'evolucionar' }>): void {
+  const jugador = exigirTurnoDe(estado, accion);
+  const motivo = motivoNoEvolucion(estado, accion.jugador, accion.carta, accion.objetivo);
+  if (motivo) throw new AccionInvalida(motivo);
+  const pokemon = pokemonEnJuego(jugador, accion.objetivo)!;
+  jugador.mano = jugador.mano.filter((uid) => uid !== accion.carta);
+  // Conserva Energías y daño; quita estados y efectos de ataques.
+  pokemon.debajo.push(pokemon.carta);
+  pokemon.carta = accion.carta;
+  pokemon.turnoEnJuego = estado.turno;
+  limpiarEstadosYEfectos(pokemon);
+  registrar(estado, { tipo: 'evolucionar', jugador: accion.jugador, carta: accion.carta, sobre: accion.objetivo });
 }
 
 function retirar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'retirar' }>): void {
@@ -301,6 +206,9 @@ function retirar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'retirar' 
   const activo = jugador.activo;
   if (!activo) throw new AccionInvalida('No hay Pokémon Activo.');
   if (jugador.haRetirado) throw new AccionInvalida('Solo se puede retirar una vez por turno.');
+  if (inmovilizado(activo)) {
+    throw new AccionInvalida(`${cartaDe(estado, activo.carta).nombre} está ${activo.estados.rotacion} y no puede retirarse.`);
+  }
   const i = jugador.banca.findIndex((p) => p.carta === accion.nuevoActivo);
   const nuevo = jugador.banca[i];
   if (!nuevo) throw new AccionInvalida(`La carta ${accion.nuevoActivo} no está en tu Banca.`);
@@ -308,55 +216,20 @@ function retirar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'retirar' 
   if (activo.energias.length < coste) {
     throw new AccionInvalida(`Retirar cuesta ${coste} Energías y solo tiene ${activo.energias.length}.`);
   }
-  // TODO(interfaz): que el jugador elija qué Energías descarta; de momento, las últimas unidas.
+  // TODO(3c, decisión pendiente): que el jugador elija qué Energías descarta; de momento, las últimas unidas.
   const descartadas = activo.energias.splice(activo.energias.length - coste, coste);
+  limpiarEstadosYEfectos(activo);
   jugador.banca[i] = activo;
   jugador.activo = nuevo;
   jugador.haRetirado = true;
-  registrar(estado, {
-    tipo: 'retirar',
-    jugador: accion.jugador,
-    anterior: activo.carta,
-    nuevo: nuevo.carta,
-    descartadas,
-  });
+  registrar(estado, { tipo: 'retirar', jugador: accion.jugador, anterior: activo.carta, nuevo: nuevo.carta, descartadas });
 }
 
 function atacar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'atacar' }>): void {
-  const jugador = exigirTurnoDe(estado, accion);
-  const activo = jugador.activo;
-  if (!activo) throw new AccionInvalida('No hay Pokémon Activo.');
-  const atacante = cartaDe(estado, activo.carta);
-  const ataque = atacante.ataques[accion.ataque];
-  if (!ataque) throw new AccionInvalida(`${atacante.nombre} no tiene ataque ${accion.ataque}.`);
-  if (!ataqueSoportado(ataque)) {
-    throw new AtaqueNoSoportado(
-      `Ataque no soportado todavía: ${ataque.nombre} de ${atacante.nombre} (${atacante.id}).`,
-    );
-  }
-  if (!puedePagar(activo.energias, ataque.coste)) {
-    throw new AccionInvalida(`${atacante.nombre} no tiene Energía suficiente para ${ataque.nombre}.`);
-  }
-
-  const indiceRival = otro(accion.jugador);
-  const objetivo = estado.jugadores[indiceRival].activo;
-  if (!objetivo) throw new AccionInvalida('El rival no tiene Pokémon Activo.');
-  const defensor = cartaDe(estado, objetivo.carta);
-  const { dano, debilidad } = calcularDano(atacante, defensor, danoFijo(ataque));
-  objetivo.dano += dano;
-  registrar(estado, {
-    tipo: 'ataque',
-    jugador: accion.jugador,
-    atacante: activo.carta,
-    ataque: ataque.nombre,
-    objetivo: objetivo.carta,
-    dano,
-    debilidad,
-  });
-
-  if (objetivo.dano >= defensor.ps) fueraDeCombate(estado, indiceRival);
-  // Atacar termina el turno (si hay que sustituir el Activo, termina tras elegirlo).
-  if (estado.fase === 'turno') finalizarTurno(estado);
+  exigirTurnoDe(estado, accion);
+  resolverAtaque(estado, accion.jugador, accion.ataque);
+  // Atacar termina el turno (si hay que sustituir algún Activo, termina tras elegirlo).
+  trasAtaque(estado);
 }
 
 function pasar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'pasar' }>): void {
@@ -365,7 +238,7 @@ function pasar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'pasar' }>):
 }
 
 function elegirActivo(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'elegirActivo' }>): void {
-  if (estado.fase !== 'sustituirActivo' || estado.pendienteSustituir !== accion.jugador) {
+  if (estado.fase !== 'sustituirActivo' || !estado.pendientesSustituir.includes(accion.jugador)) {
     throw new AccionInvalida(`El jugador ${accion.jugador} no tiene que elegir un nuevo Activo.`);
   }
   const jugador = estado.jugadores[accion.jugador];
@@ -374,10 +247,15 @@ function elegirActivo(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'eleg
   if (!nuevo) throw new AccionInvalida(`La carta ${accion.carta} no está en tu Banca.`);
   jugador.banca.splice(i, 1);
   jugador.activo = nuevo;
-  estado.pendienteSustituir = null;
-  estado.fase = 'turno';
+  estado.pendientesSustituir = estado.pendientesSustituir.filter((j) => j !== accion.jugador);
   registrar(estado, { tipo: 'nuevoActivo', jugador: accion.jugador, carta: accion.carta });
-  finalizarTurno(estado);
+
+  if (estado.pendientesSustituir.length > 0) return;
+  const despues = estado.trasSustituir;
+  estado.trasSustituir = null;
+  estado.fase = 'turno';
+  if (despues === 'finTurno') finalizarTurno(estado);
+  else pasarAlSiguienteTurno(estado);
 }
 
 /** Aplica una acción y devuelve el estado nuevo. No modifica `estado`. */
@@ -393,6 +271,9 @@ export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoDuelo 
       break;
     case 'jugarBasico':
       jugarBasico(borrador, accion);
+      break;
+    case 'evolucionar':
+      evolucionar(borrador, accion);
       break;
     case 'retirar':
       retirar(borrador, accion);
