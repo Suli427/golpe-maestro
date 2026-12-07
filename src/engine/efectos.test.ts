@@ -1,17 +1,16 @@
 // Bloques de efectos de ataque, probados con cartas reales de base1.
 import { describe, expect, it } from 'vitest';
-import { aplicarAccion } from './duelo';
+
 import { accionesLegales } from './legales';
-import { CARA, CRUZ, estadoDePrueba, semillaPara, tipos, type JugadorDePrueba } from './pruebas/ayudas';
-import type { EstadoDuelo } from './tipos';
+import { CARA, CRUZ, estadoDePrueba, semillaPara, tipos, type JugadorDePrueba, aplicarAccion, type EstadoPrueba } from './pruebas/ayudas';
 
 /** Defensor neutro: Dragonair, PS 80, sin Debilidad. */
 const NEUTRO = 'base1-18';
 
-const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, semilla = 1): EstadoDuelo =>
+const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, semilla = 1): EstadoPrueba =>
   estadoDePrueba({ jugadores: [j0, j1], semilla });
-const atacar = (e: EstadoDuelo, ataque: number, jugador: 0 | 1 = 0) => aplicarAccion(e, { tipo: 'atacar', jugador, ataque });
-const danoDefensor = (e: EstadoDuelo) => e.jugadores[1].activo?.dano;
+const atacar = (e: EstadoPrueba, ataque: number, jugador: 0 | 1 = 0) => aplicarAccion(e, { tipo: 'atacar', jugador, ataque });
+const danoDefensor = (e: EstadoPrueba) => e.jugadores[1].activo?.dano;
 
 describe('Monedas y estados', () => {
   it('moneda → estado: Psyshock de Abra paraliza con cara', () => {

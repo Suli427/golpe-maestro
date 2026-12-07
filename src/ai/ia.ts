@@ -1,0 +1,455 @@
+// IA rival heurística. Solo usa la vista del jugador y sus acciones legales.
+//
+// Puntúa cada acción legal y elige la mejor. Primero hace las acciones de preparación que
+// valen la pena (evolucionar, unir Energía, jugar Entrenadores...) y, cuando ya no queda
+// ninguna útil, ataca con el mejor ataque o pasa. Los empates se resuelven por la forma
+// canónica de la acción, así que con la misma vista siempre elige lo mismo.
+
+import type { Carta, TipoEnergia } from '../cards/catalogo';
+import type { Accion } from '../engine/acciones';
+import { claveAccion } from '../engine/controlador';
+import type { Decision, IdJugador, OpcionDecision, PokemonEnJuego } from '../engine/tipos';
+import { esDecisionPropia, type VistaJugador } from '../engine/vista';
+import {
+  amenaza,
+  cartaPokemon,
+  danoEsperado,
+  danoMaximo,
+  danoPropioEsperado,
+  pagable,
+  potencial,
+  restante,
+  rivalDe,
+  tiposDe,
+} from './estimacion';
+import type { PesosIA } from './pesos';
+
+/** Memoria de la IA entre acciones: los usos de poderes repetibles de este turno. */
+export interface MemoriaIA {
+  turno: number;
+  usosPoder: Record<string, number>;
+}
+
+export const MEMORIA_INICIAL: MemoriaIA = { turno: -1, usosPoder: {} };
+
+/** Acciones que terminan el turno: se dejan para cuando no queda nada útil que hacer. */
+const FINALES: ReadonlySet<Accion['tipo']> = new Set(['atacar', 'pasar']);
+
+/** Poderes sin límite de usos por turno: la IA los limita con su memoria. */
+const PODERES_REPETIBLES: ReadonlySet<string> = new Set(['Damage Swap', 'Energy Trans']);
+
+interface Contexto {
+  vista: VistaJugador;
+  pesos: PesosIA;
+  memoria: MemoriaIA;
+  yo: IdJugador;
+  rival: IdJugador;
+}
+
+// --- Utilidades sobre la vista ---
+
+function carta(ctx: Contexto, uid: string): Carta | null {
+  return ctx.vista.definiciones[ctx.vista.cartas[uid] ?? ''] ?? null;
+}
+
+function propios(ctx: Contexto): PokemonEnJuego[] {
+  const j = ctx.vista.jugadores[ctx.yo];
+  return [...(j.activo ? [j.activo] : []), ...j.banca];
+}
+
+function buscar(ctx: Contexto, uid: string): PokemonEnJuego | null {
+  for (const j of ctx.vista.jugadores) {
+    for (const p of [j.activo, ...j.banca]) if (p?.carta === uid) return p;
+  }
+  return null;
+}
+
+function esActivo(ctx: Contexto, uid: string): boolean {
+  return ctx.vista.jugadores.some((j) => j.activo?.carta === uid);
+}
+
+/** ¿El Activo propio va a caer en el próximo turno rival? */
+function activoEnPeligro(ctx: Contexto): boolean {
+  const activo = ctx.vista.jugadores[ctx.yo].activo;
+  return activo !== null && amenaza(ctx.vista, activo) >= restante(ctx.vista, activo);
+}
+
+/** Valor de un Pokémon como Activo: aguante y capacidad de atacar. */
+function valorComoActivo(ctx: Contexto, p: PokemonEnJuego): number {
+  const vida = restante(ctx.vista, p);
+  const cae = amenaza(ctx.vista, p) >= vida ? 15 * ctx.pesos.prudencia : 0;
+  return vida / 10 + potencial(ctx.vista, p) / 5 - cae;
+}
+
+/** Mayor daño esperado del Activo propio este turno (con los ataques que puede pagar). */
+function mejorAtaque(ctx: Contexto, objetivo: PokemonEnJuego | null, extra = 0): number {
+  const activo = ctx.vista.jugadores[ctx.yo].activo;
+  const c = activo ? cartaPokemon(ctx.vista, activo.carta) : null;
+  if (!activo || !c || activo.estados.rotacion === 'dormido' || activo.estados.rotacion === 'paralizado') return 0;
+  let mejor = 0;
+  c.ataques.forEach((_, i) => {
+    if (pagable(c, i, tiposDe(activo, ctx.vista.turno))) mejor = Math.max(mejor, danoEsperado(ctx.vista, activo, i, objetivo) + extra);
+  });
+  return mejor;
+}
+
+/** Cuánto mejora el potencial de un Pokémon al unirle estas Energías. */
+function ganancia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly TipoEnergia[]): number {
+  const antes = tiposDe(p, ctx.vista.turno);
+  return potencial(ctx.vista, p, [...antes, ...nuevas]) - potencial(ctx.vista, p, antes);
+}
+
+/** Puntuación de unir Energía a un Pokémon propio. */
+function valorEnergia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly TipoEnergia[]): number {
+  const activo = esActivo(ctx, p.carta);
+  const c = cartaPokemon(ctx.vista, p.carta);
+  // Energía para poder retirarse, por si hace falta.
+  const retirada = activo && c && p.energias.length < c.costeRetirada ? 1 : 0;
+  const peso = activo ? ctx.pesos.energiaActivo : ctx.pesos.energiaBanca;
+  return peso * (ganancia(ctx, p, nuevas) / 10) + retirada + (activo ? 1 : 0.5);
+}
+
+/** Valor de una carta en la mano, el mazo o el descarte (para buscarla o descartarla). */
+function valorCarta(ctx: Contexto, id: string | null): number {
+  const c = id ? ctx.vista.definiciones[id] : undefined;
+  if (!c) return 0;
+  if (c.categoria === 'Energía') return 4;
+  if (c.categoria === 'Entrenador') return 3;
+  const enJuego = propios(ctx).map((p) => cartaPokemon(ctx.vista, p.carta)?.nombre);
+  if (c.fase === 'Básico') return ctx.vista.jugadores[ctx.yo].banca.length < 3 ? 5 + c.ps / 30 : 2;
+  return c.evolucionaDe !== null && enJuego.includes(c.evolucionaDe) ? 8 : 2;
+}
+
+// --- Puntuación de las acciones ---
+
+function puntuarEntrenador(ctx: Contexto, uid: string): number {
+  const c = carta(ctx, uid);
+  if (!c) return -1;
+  const { vista, pesos } = ctx;
+  const yo = vista.jugadores[ctx.yo];
+  const rival = vista.jugadores[ctx.rival];
+  const otrasEnMano = vista.mano.length - 1;
+  const activo = yo.activo;
+  const enPeligro = activoEnPeligro(ctx);
+
+  if (c.categoria === 'Energía') {
+    // Energía especial: al mejor Pokémon propio.
+    const aporta: TipoEnergia[] = c.nombre === 'Double Colorless Energy' ? ['Incoloro', 'Incoloro'] : ['Incoloro'];
+    return Math.max(...propios(ctx).map((p) => valorEnergia(ctx, p, aporta))) - 0.5;
+  }
+
+  let valor: number;
+  switch (c.nombre) {
+    case 'Bill':
+      valor = yo.cartasEnMazo > 0 ? 8 : -1;
+      break;
+    case 'Professor Oak':
+      valor = 9 - 2 * otrasEnMano;
+      break;
+    case 'Impostor Professor Oak':
+      valor = rival.cartasEnMano - 4;
+      break;
+    case 'Computer Search':
+      valor = otrasEnMano >= 4 ? 2 : -1;
+      break;
+    case 'Item Finder':
+      valor = otrasEnMano >= 4 ? 1 : -1;
+      break;
+    case 'Pokémon Breeder':
+      valor = 18;
+      break;
+    case 'Pokémon Trader':
+    case 'Maintenance':
+    case 'Pokédex':
+      valor = 1;
+      break;
+    case 'Revive':
+      valor = yo.banca.length === 0 ? 10 : 4;
+      break;
+    case 'Potion':
+    case 'Super Potion': {
+      const cura = c.nombre === 'Potion' ? 20 : 40;
+      const herido = propios(ctx).some((p) => p.dano >= cura);
+      valor = herido ? 3 + (activo && activo.dano >= cura && enPeligro ? 4 : 0) : -1;
+      break;
+    }
+    case 'Full Heal':
+      valor = activo?.estados.rotacion ? 7 : 4;
+      break;
+    case 'Defender':
+      valor = activo && enPeligro && amenaza(vista, activo) - 20 < restante(vista, activo) ? 8 : -1;
+      break;
+    case 'PlusPower': {
+      const defensor = rival.activo;
+      if (!defensor) {
+        valor = -1;
+        break;
+      }
+      const vida = restante(vista, defensor);
+      valor = mejorAtaque(ctx, defensor) < vida && mejorAtaque(ctx, defensor, 10) >= vida ? 9 : -1;
+      break;
+    }
+    case 'Energy Removal':
+    case 'Super Energy Removal': {
+      const cargado = rival.activo && rival.activo.energias.length > 0;
+      valor = cargado ? (c.nombre === 'Energy Removal' ? 7 : rival.activo!.energias.length >= 2 ? 6 : -1) : 2;
+      break;
+    }
+    case 'Gust of Wind': {
+      const posible = rival.banca.some((p) => mejorAtaque(ctx, p) >= restante(vista, p));
+      valor = posible ? 12 : -1;
+      break;
+    }
+    case 'Switch':
+      valor = enPeligro && yo.banca.some((p) => valorComoActivo(ctx, p) > (activo ? valorComoActivo(ctx, activo) : 0)) ? pesos.retirada : -1;
+      break;
+    case 'Scoop Up':
+      valor = enPeligro && activo && activo.debajo.length === 0 && yo.banca.length > 0 ? 3 : -5;
+      break;
+    case 'Lass':
+    case 'Pokémon Center':
+    case 'Pokémon Flute':
+    case 'Devolution Spray':
+      valor = -3;
+      break;
+    default:
+      valor = 1;
+  }
+  return valor * pesos.entrenador;
+}
+
+function puntuarPoder(ctx: Contexto, pokemon: string, poder: number): number {
+  const c = cartaPokemon(ctx.vista, pokemon);
+  const nombre = c?.poderes[poder]?.nombre ?? '';
+  if (PODERES_REPETIBLES.has(nombre) && (ctx.memoria.usosPoder[`${pokemon}:${poder}`] ?? 0) >= ctx.pesos.usosPoderRepetible) {
+    return -1;
+  }
+  const activo = ctx.vista.jugadores[ctx.yo].activo;
+  switch (nombre) {
+    case 'Rain Dance':
+      return 2 + Math.max(0, ...propios(ctx).map((p) => (cartaPokemon(ctx.vista, p.carta)?.tipos.includes('Agua') ? ganancia(ctx, p, ['Agua']) / 5 : 0)));
+    case 'Energy Burn': {
+      // Útil si así puede pagar un ataque que con sus tipos reales no paga.
+      const p = buscar(ctx, pokemon);
+      if (!c || !p || activo?.carta !== pokemon) return -1;
+      const reales = tiposDe(p, ctx.vista.turno);
+      const fuego = reales.map((): TipoEnergia => 'Fuego');
+      return c.ataques.some((_, i) => !pagable(c, i, reales) && pagable(c, i, fuego)) ? 8 : -1;
+    }
+    case 'Energy Trans': {
+      if (!activo) return -1;
+      const ac = cartaPokemon(ctx.vista, activo.carta);
+      const necesita = ac?.ataques.some((a, i) => !pagable(ac, i, tiposDe(activo, ctx.vista.turno)) && (a.coste.includes('Planta') || a.coste.includes('Incoloro')));
+      const hayPlanta = ctx.vista.jugadores[ctx.yo].banca.some((p) => p.energias.some((e) => e.tipo === 'Planta'));
+      return necesita && hayPlanta ? 6 : -1;
+    }
+    default:
+      // Damage Swap, Buzzap y los que no conoce: no los usa.
+      return -1;
+  }
+}
+
+function puntuarRetirada(ctx: Contexto, nuevo: string): number {
+  const activo = ctx.vista.jugadores[ctx.yo].activo;
+  const candidato = buscar(ctx, nuevo);
+  if (!activo || !candidato) return -1;
+  const coste = cartaPokemon(ctx.vista, activo.carta)?.costeRetirada ?? 0;
+  const mejora = valorComoActivo(ctx, candidato) - valorComoActivo(ctx, activo);
+  if (mejora <= 0) return -1;
+  // Se retira si va a caer, o si no puede hacer nada y hay alguien listo en la Banca.
+  const inutil = danoMaximo(ctx.vista, activo) < 10 || (potencial(ctx.vista, activo) < 10 && mejorAtaque(ctx, ctx.vista.jugadores[ctx.rival].activo) === 0);
+  if (!activoEnPeligro(ctx) && !inutil) return -1;
+  return ctx.pesos.retirada * (inutil && !activoEnPeligro(ctx) ? 0.5 : 1) + mejora / 5 - 2 * coste * ctx.pesos.prudencia;
+}
+
+function puntuarAtaque(ctx: Contexto, indice: number): number {
+  const { vista, pesos } = ctx;
+  const activo = vista.jugadores[ctx.yo].activo;
+  const defensor = vista.jugadores[ctx.rival].activo;
+  const c = activo ? cartaPokemon(vista, activo.carta) : null;
+  if (!activo || !c) return 0;
+  const dano = danoEsperado(vista, activo, indice, defensor);
+  const ko = defensor !== null && dano >= restante(vista, defensor);
+  let valor = ko ? pesos.ko + dano : 1 + pesos.dano * dano;
+  // Efectos sin daño (estados, protecciones...) valen algo.
+  if (c.ataques[indice]?.texto) valor += 3;
+  // Penaliza dejarse KO a sí mismo y descartar Energías si no deja KO.
+  if (danoPropioEsperado(c, indice) >= restante(vista, activo)) valor -= pesos.ko * pesos.prudencia;
+  const ataque = c.ataques[indice];
+  if (!ko && ataque?.texto?.includes('Discard')) valor -= 5 * pesos.prudencia;
+  return valor;
+}
+
+function puntuarColocacion(ctx: Contexto, activo: string, banca: readonly string[]): number {
+  const valor = (uid: string) => {
+    const c = cartaPokemon(ctx.vista, uid);
+    if (!c) return 0;
+    const ataques = c.ataques.map((a) => (Number.parseInt(a.dano ?? '0', 10) || 10) / (1 + a.coste.length));
+    return c.ps / 10 + Math.max(0, ...ataques) / 5 - c.costeRetirada;
+  };
+  return valor(activo) * 2 + banca.length * ctx.pesos.basicoBanca;
+}
+
+function puntuar(ctx: Contexto, accion: Accion): number {
+  const { vista, pesos } = ctx;
+  switch (accion.tipo) {
+    case 'colocarInicial':
+      return puntuarColocacion(ctx, accion.activo, accion.banca);
+    case 'unirEnergia': {
+      const energia = vista.jugadores[ctx.yo].energiaDisponible;
+      const p = buscar(ctx, accion.destino);
+      return energia && p ? valorEnergia(ctx, p, [energia]) : 0;
+    }
+    case 'jugarBasico':
+      return pesos.basicoBanca * (vista.jugadores[ctx.yo].banca.length === 0 ? 2 : 1);
+    case 'evolucionar': {
+      const nueva = cartaPokemon(vista, accion.carta);
+      const vieja = buscar(ctx, accion.objetivo);
+      const antes = vieja ? cartaPokemon(vista, vieja.carta) : null;
+      return pesos.evolucion + ((nueva?.ps ?? 0) - (antes?.ps ?? 0)) / 10 + (esActivo(ctx, accion.objetivo) ? 2 : 0);
+    }
+    case 'retirar':
+      return puntuarRetirada(ctx, accion.nuevoActivo);
+    case 'atacar':
+      return puntuarAtaque(ctx, accion.ataque);
+    case 'pasar':
+      return 0;
+    case 'elegirActivo': {
+      const p = buscar(ctx, accion.carta);
+      return p ? valorComoActivo(ctx, p) : 0;
+    }
+    case 'jugarCarta':
+      return puntuarEntrenador(ctx, accion.carta);
+    case 'usarPoder':
+      return puntuarPoder(ctx, accion.pokemon, accion.poder);
+    case 'decidir':
+      return 0;
+  }
+}
+
+// --- Decisiones ---
+
+/** Puntuación de una opción para quien decide: mayor es mejor. */
+function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision): number {
+  const { vista } = ctx;
+  const fuente = decision.fuente.nombre;
+  switch (opcion.tipo) {
+    case 'pokemon': {
+      const p = buscar(ctx, opcion.id);
+      if (!p) return 0;
+      const vida = restante(vista, p);
+      if (opcion.dueno !== ctx.yo) {
+        // Pokémon rival: el más fácil de dejar KO (Gust of Wind) o el más cargado de Energía.
+        return -vida / 10 + p.energias.length * 2 + (mejorAtaque(ctx, p) >= vida ? 20 : 0);
+      }
+      // Pokémon propio que pierde algo: el que menos importa.
+      if (
+        (fuente === 'Energy Trans' && decision.clave === 'origen') ||
+        (fuente === 'Super Energy Removal' && decision.clave === 'propio') ||
+        fuente === 'Devolution Spray'
+      ) {
+        return (esActivo(ctx, p.carta) ? -10 : 0) - potencial(vista, p) / 10;
+      }
+      if (fuente === 'Scoop Up') return esActivo(ctx, p.carta) ? 10 : -vida / 10;
+      // Curaciones: el más dañado.
+      if (decision.motivo.includes('curar')) return p.dano / 10 + (esActivo(ctx, p.carta) ? 2 : 0);
+      // Energía que se une (Energía especial, Rain Dance, Energy Trans, Buzzap...).
+      if (fuente === 'Rain Dance') return valorEnergia(ctx, p, ['Agua']);
+      if (fuente === 'Double Colorless Energy') return valorEnergia(ctx, p, ['Incoloro', 'Incoloro']);
+      if (fuente === 'Energy Trans') return valorEnergia(ctx, p, ['Planta']);
+      if (fuente === 'Buzzap' || fuente === 'Defender') return esActivo(ctx, p.carta) ? 10 : potencial(vista, p) / 10;
+      // Nuevo Activo propio (Whirlwind rival, Switch...): el mejor para ese puesto.
+      return valorComoActivo(ctx, p);
+    }
+    case 'energia': {
+      const dueno = propios(ctx).some((p) => p.carta === opcion.pokemon);
+      // Más valiosa: la especial y la de tipos que pide su Pokémon.
+      const p = buscar(ctx, opcion.pokemon);
+      const c = p ? cartaPokemon(vista, p.carta) : null;
+      const pedida = c?.ataques.some((a) => opcion.tipos.some((t) => a.coste.includes(t))) ? 2 : 0;
+      const valor = opcion.tipos.length * 3 + pedida;
+      return dueno ? -valor : valor;
+    }
+    case 'carta':
+      // Descartar o devolver de la mano: la menos valiosa. Buscar o recuperar: la más valiosa.
+      return decision.que === 'mano' ? -valorCarta(ctx, opcion.carta) : valorCarta(ctx, opcion.carta);
+    case 'ataque': {
+      const atacante = buscar(ctx, opcion.pokemon);
+      if (!atacante) return 0;
+      // Metronome (copiar) o Amnesia (bloquear): el ataque que más daño hace.
+      const objetivo = vista.jugadores[ctx.yo].activo;
+      return danoEsperado(vista, atacante, opcion.indice, objetivo === atacante ? vista.jugadores[ctx.rival].activo : objetivo);
+    }
+    case 'tipoEnergia': {
+      // El tipo que más piden los ataques de los Pokémon propios.
+      return propios(ctx).reduce((s, p) => {
+        const c = cartaPokemon(vista, p.carta);
+        return s + (c?.ataques.reduce((n, a) => n + a.coste.filter((t) => t === opcion.energia).length, 0) ?? 0);
+      }, 0);
+    }
+  }
+}
+
+function puntuarDecision(ctx: Contexto, decision: Decision, eleccion: readonly string[]): number {
+  const porId = new Map(decision.opciones.map((o) => [o.id, o]));
+  return eleccion.reduce((s, id) => {
+    const opcion = porId.get(id);
+    return s + (opcion ? puntuarOpcion(ctx, decision, opcion) : 0);
+  }, 0);
+}
+
+// --- Elección ---
+
+/** La de mayor puntuación; en un empate, la de menor forma canónica (determinista). */
+function mejor(acciones: readonly Accion[], puntuacion: (a: Accion) => number): { accion: Accion; puntos: number } | null {
+  let elegida: { accion: Accion; puntos: number; clave: string } | null = null;
+  for (const accion of acciones) {
+    const puntos = puntuacion(accion);
+    const clave = claveAccion(accion);
+    if (!elegida || puntos > elegida.puntos || (puntos === elegida.puntos && clave < elegida.clave)) {
+      elegida = { accion, puntos, clave };
+    }
+  }
+  return elegida;
+}
+
+/**
+ * Elige una de las acciones legales a partir de la vista. Devuelve también la memoria
+ * actualizada, que hay que pasar en la siguiente llamada.
+ */
+export function elegirAccion(
+  vista: VistaJugador,
+  legales: readonly Accion[],
+  pesos: PesosIA,
+  memoriaAnterior: MemoriaIA = MEMORIA_INICIAL,
+): { accion: Accion; memoria: MemoriaIA } {
+  if (legales.length === 0) throw new Error('La IA no tiene acciones legales.');
+  const memoria: MemoriaIA = memoriaAnterior.turno === vista.turno ? memoriaAnterior : { turno: vista.turno, usosPoder: {} };
+  const ctx: Contexto = { vista, pesos, memoria, yo: vista.jugador, rival: rivalDe(vista) };
+
+  let accion: Accion;
+  const decision = vista.decision;
+  if (vista.fase === 'decision' && esDecisionPropia(decision)) {
+    accion = mejor(legales, (a) => (a.tipo === 'decidir' ? puntuarDecision(ctx, decision, a.eleccion) : -Infinity))!.accion;
+  } else {
+    // Primero lo que prepara el ataque; después atacar o pasar.
+    const preparacion = mejor(
+      legales.filter((a) => !FINALES.has(a.tipo)),
+      (a) => puntuar(ctx, a),
+    );
+    if (preparacion && (preparacion.puntos > 0 || !legales.some((a) => FINALES.has(a.tipo)))) {
+      accion = preparacion.accion;
+    } else {
+      accion = mejor(
+        legales.filter((a) => FINALES.has(a.tipo)),
+        (a) => puntuar(ctx, a),
+      )!.accion;
+    }
+  }
+
+  if (accion.tipo === 'usarPoder') {
+    const clave = `${accion.pokemon}:${accion.poder}`;
+    return { accion, memoria: { turno: memoria.turno, usosPoder: { ...memoria.usosPoder, [clave]: (memoria.usosPoder[clave] ?? 0) + 1 } } };
+  }
+  return { accion, memoria };
+}

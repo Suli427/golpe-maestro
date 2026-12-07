@@ -4,11 +4,31 @@
 import datosCatalogo from '../../../data/era-original.json';
 import type { Carta, CartaPokemon, Catalogo, TipoEnergia } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
+import type { Accion } from '../acciones';
 import { nuevoPokemon } from '../consultas';
+import { aplicarAccion as aplicarAccionMotor, crearDuelo as crearDueloMotor, type ConfigDuelo } from '../duelo';
 import { crearRng, lanzarMoneda } from '../rng';
-import type { EstadoDuelo, Estados, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
+import type { EstadoDuelo, Estados, Evento, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
 
 const catalogo = datosCatalogo as Catalogo;
+
+/**
+ * Estado de los tests: el del motor más el registro acumulado de todos sus eventos.
+ * El motor no guarda eventos en el estado; estas ayudas los van sumando para comprobarlos.
+ */
+export type EstadoPrueba = EstadoDuelo & { registro: Evento[] };
+
+/** crearDuelo del motor con un registro vacío. */
+export function crearDuelo(config: ConfigDuelo): EstadoPrueba {
+  return { ...crearDueloMotor(config), registro: [] };
+}
+
+/** aplicarAccion del motor que acumula los eventos nuevos en `registro`. */
+export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoPrueba {
+  const { registro, ...limpio } = estado as Partial<EstadoPrueba> & EstadoDuelo;
+  const { estado: nuevo, eventos } = aplicarAccionMotor(limpio, accion);
+  return { ...nuevo, registro: [...(registro ?? []), ...eventos] };
+}
 
 export function carta(id: string): Carta {
   const encontrada = catalogo.cartas.find((c) => c.id === id);
@@ -95,7 +115,7 @@ export function estadoDePrueba(opciones: {
   jugadorActual?: IdJugador;
   turno?: number;
   semilla?: number;
-}): EstadoDuelo {
+}): EstadoPrueba {
   const definiciones: Record<string, Carta> = {};
   const instancias: Record<string, string> = {};
 

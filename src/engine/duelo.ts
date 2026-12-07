@@ -1,6 +1,7 @@
 // Núcleo del motor: creación del duelo y aplicación de acciones.
 //
-// aplicarAccion(estado, accion) devuelve un estado nuevo y nunca modifica el que recibe.
+// aplicarAccion(estado, accion) devuelve { estado, eventos }: el estado nuevo y los eventos
+// que ha producido la acción. Nunca modifica el estado que recibe.
 // Si la acción no es válida, lanza AccionInvalida (o AtaqueNoSoportado).
 
 import type { Carta, TipoEnergia } from '../cards/catalogo';
@@ -17,11 +18,11 @@ import {
   pokemonEnJuego,
 } from './consultas';
 import { AccionInvalida } from './errores';
-import { finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
+import { capturarEventos, finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
 import { decidir, iniciarCarta, iniciarPoder, iniciarRetirada, procesarCola } from './interprete';
 import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
 import { barajar, crearRng, lanzarMoneda, type EstadoRng } from './rng';
-import type { EstadoDuelo, IdJugador, Jugador } from './tipos';
+import type { EstadoDuelo, Evento, IdJugador, Jugador } from './tipos';
 
 export { cartaDe, esBasico, otro, pokemonEnJuego } from './consultas';
 
@@ -49,39 +50,46 @@ function crearJugador(
     throw new Error(`Jugador ${indice}: la Zona de Energía no genera Energía Incolora.`);
   }
 
-  const uids = mazo.map((carta, i) => {
+  for (const carta of mazo) {
     // Solo pueden usarse cartas con todos sus efectos implementados.
     if (!cartaJugable(carta)) {
       throw new Error(`Carta no implementada todavía: ${carta.nombre} (${carta.id}).`);
     }
     definiciones[carta.id] = carta;
-    const uid = `j${indice}-${String(i + 1).padStart(2, '0')}`;
-    instancias[uid] = carta.id;
-    return uid;
-  });
+  }
 
-  const basico = (uid: string) => {
-    const carta = definiciones[instancias[uid] ?? ''];
-    return carta?.categoria === 'Pokémon' && carta.fase === 'Básico';
-  };
-  if (!uids.some(basico)) {
+  const basico = (carta: Carta) => carta.categoria === 'Pokémon' && carta.fase === 'Básico';
+  if (!mazo.some(basico)) {
     throw new Error(`Jugador ${indice}: el mazo necesita al menos un Pokémon Básico.`);
   }
 
   // Mano inicial con al menos un Básico: se vuelve a barajar sin penalización hasta que salga.
   let estadoRng = rng;
-  let barajado: string[];
+  let barajado: Carta[];
   do {
-    const tirada = barajar(estadoRng, uids);
+    const tirada = barajar(estadoRng, mazo);
     estadoRng = tirada.rng;
     barajado = tirada.valor;
   } while (!barajado.slice(0, MANO_INICIAL).some(basico));
 
+  // Ids de instancia sin información: después de barajar, cada carta recibe un número al azar,
+  // sin relación con el orden de la lista del mazo ni con su posición en el mazo barajado.
+  const numeros = barajar(
+    estadoRng,
+    barajado.map((_, i) => i + 1),
+  );
+  estadoRng = numeros.rng;
+  const uids = barajado.map((carta, i) => {
+    const uid = `j${indice}-${String(numeros.valor[i]).padStart(2, '0')}`;
+    instancias[uid] = carta.id;
+    return uid;
+  });
+
   return {
     rng: estadoRng,
     jugador: {
-      mazo: barajado.slice(MANO_INICIAL),
-      mano: barajado.slice(0, MANO_INICIAL),
+      mazo: uids.slice(MANO_INICIAL),
+      mano: uids.slice(0, MANO_INICIAL),
       descarte: [],
       activo: null,
       banca: [],
@@ -122,7 +130,6 @@ export function crearDuelo(config: ConfigDuelo): EstadoDuelo {
     decision: null,
     resultado: null,
     rng: moneda.rng,
-    registro: [],
   };
 }
 
@@ -283,10 +290,21 @@ function elegirActivo(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'eleg
   else if (despues === 'siguienteTurno') pasarAlSiguienteTurno(estado);
 }
 
-/** Aplica una acción y devuelve el estado nuevo. No modifica `estado`. */
-export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoDuelo {
+export interface ResultadoAccion {
+  estado: EstadoDuelo;
+  /** Solo los eventos producidos por esta acción, en orden. */
+  eventos: Evento[];
+}
+
+/** Aplica una acción y devuelve el estado nuevo y sus eventos. No modifica `estado`. */
+export function aplicarAccion(estado: EstadoDuelo, accion: Accion): ResultadoAccion {
   if (estado.fase === 'terminado') throw new AccionInvalida('El duelo ha terminado.');
   const borrador = structuredClone(estado);
+  const eventos = capturarEventos(borrador, () => ejecutarAccion(borrador, accion));
+  return { estado: borrador, eventos };
+}
+
+function ejecutarAccion(borrador: EstadoDuelo, accion: Accion): void {
   switch (accion.tipo) {
     case 'colocarInicial':
       colocarInicial(borrador, accion);
@@ -326,5 +344,4 @@ export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoDuelo 
       throw new AccionInvalida(`Acción desconocida: ${JSON.stringify(desconocida)}`);
     }
   }
-  return borrador;
 }

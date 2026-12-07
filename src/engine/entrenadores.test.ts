@@ -1,10 +1,10 @@
 // Entrenadores y Energía especial de base1, y el mecanismo de decisión pendiente.
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { aplicarAccion } from './duelo';
+
 import { accionesLegales } from './legales';
-import { ID, estadoDePrueba, tipos, type JugadorDePrueba } from './pruebas/ayudas';
-import type { EstadoDuelo, IdJugador } from './tipos';
+import { ID, estadoDePrueba, tipos, type JugadorDePrueba, aplicarAccion, type EstadoPrueba } from './pruebas/ayudas';
+import type { IdJugador } from './tipos';
 
 const T = {
   computerSearch: 'base1-71',
@@ -37,13 +37,13 @@ const T = {
 /** Defensor neutro: Dragonair, PS 80, sin Debilidad. */
 const NEUTRO = 'base1-18';
 
-const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, turno = 3): EstadoDuelo =>
+const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, turno = 3): EstadoPrueba =>
   estadoDePrueba({ jugadores: [j0, j1], turno });
-const jugar = (e: EstadoDuelo, carta: string, jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'jugarCarta', jugador, carta });
-const decidir = (e: EstadoDuelo, eleccion: string[], jugador: IdJugador = 0) =>
+const jugar = (e: EstadoPrueba, carta: string, jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'jugarCarta', jugador, carta });
+const decidir = (e: EstadoPrueba, eleccion: string[], jugador: IdJugador = 0) =>
   aplicarAccion(e, { tipo: 'decidir', jugador, eleccion });
-const legal = (e: EstadoDuelo, accion: Accion) => accionesLegales(e).some((a) => JSON.stringify(a) === JSON.stringify(accion));
-const puedeJugar = (e: EstadoDuelo, carta: string, jugador: IdJugador = 0) => legal(e, { tipo: 'jugarCarta', jugador, carta });
+const legal = (e: EstadoPrueba, accion: Accion) => accionesLegales(e).some((a) => JSON.stringify(a) === JSON.stringify(accion));
+const puedeJugar = (e: EstadoPrueba, carta: string, jugador: IdJugador = 0) => legal(e, { tipo: 'jugarCarta', jugador, carta });
 
 describe('Partidarios y Objetos', () => {
   it('Bill roba 2; solo un Partidario por turno; los Objetos no tienen límite', () => {

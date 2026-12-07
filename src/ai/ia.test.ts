@@ -1,0 +1,169 @@
+// IA heurística: juega solo con la vista y las acciones legales, gana al azar y es determinista.
+import { describe, expect, it } from 'vitest';
+import { crearIA, elegirAccion, EQUILIBRADA, MEMORIA_INICIAL, type MemoriaIA } from '.';
+import type { Accion } from '../engine/acciones';
+import { claveAccion, esLegal, jugarPartida, type Participante } from '../engine/controlador';
+import { aplicarAccion, crearDuelo } from '../engine/duelo';
+import { ID, estadoDePrueba, type JugadorDePrueba } from '../engine/pruebas/ayudas';
+import type { EstadoDuelo, IdJugador } from '../engine/tipos';
+import { accionesLegalesDe, quienActua, vistaJugador } from '../engine/vista';
+import { configPartida, crearAlAzar } from './pruebas';
+
+const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, jugadorActual: IdJugador = 0) =>
+  estadoDePrueba({ jugadores: [j0, j1], jugadorActual });
+
+/** Lo que haría la IA en este estado (con la vista del jugador que debe actuar). */
+function decide(estado: EstadoDuelo, jugador: IdJugador = quienActua(estado)[0]!, memoria: MemoriaIA = MEMORIA_INICIAL) {
+  const legales = accionesLegalesDe(estado, jugador);
+  const resultado = elegirAccion(vistaJugador(estado, jugador), legales, EQUILIBRADA, memoria);
+  expect(esLegal(resultado.accion, legales)).toBe(true);
+  return resultado;
+}
+
+describe('IA contra la política al azar', () => {
+  it('gana más del 80 % de 100 partidas y nunca intenta una acción ilegal', () => {
+    let ganadas = 0;
+    let decisionesEnTurnoRival = 0;
+    let accionesIA = 0;
+    for (let n = 0; n < 100; n++) {
+      const { config } = configPartida(n);
+      const asiento = (n % 2) as IdJugador;
+      const ia = crearIA();
+      const participantes: [Participante, Participante] = asiento === 0 ? [ia, crearAlAzar(n)] : [crearAlAzar(n), ia];
+      let anterior = crearDuelo(config);
+      // jugarPartida rechaza cualquier acción que no esté entre las legales.
+      const { estado } = jugarPartida(anterior, participantes, {
+        alAplicar: (paso) => {
+          if (paso.jugador === asiento) {
+            accionesIA++;
+            if (anterior.fase !== 'preparacion' && anterior.jugadorActual !== asiento) decisionesEnTurnoRival++;
+          }
+          anterior = paso.estado;
+        },
+      });
+      if (estado.resultado?.tipo === 'victoria' && estado.resultado.ganador === asiento) ganadas++;
+    }
+    expect(ganadas).toBeGreaterThan(80);
+    expect(accionesIA).toBeGreaterThan(1000);
+    // También responde en el turno rival (nuevo Activo tras un KO, Whirlwind...).
+    expect(decisionesEnTurnoRival).toBeGreaterThan(0);
+  });
+});
+
+describe('IA contra IA', () => {
+  it('con la misma semilla la partida es siempre idéntica', () => {
+    for (const n of [0, 1, 2, 3]) {
+      const jugar = () => {
+        const acciones: string[] = [];
+        const { estado } = jugarPartida(crearDuelo(configPartida(n).config), [crearIA(), crearIA()], {
+          alAplicar: (paso) => acciones.push(claveAccion(paso.accion)),
+        });
+        return { acciones, estado };
+      };
+      const a = jugar();
+      const b = jugar();
+      expect(a.estado.fase).toBe('terminado');
+      expect(b.acciones).toEqual(a.acciones);
+      expect(b.estado).toEqual(a.estado);
+    }
+  });
+});
+
+describe('decisiones de la IA', () => {
+  it('responde a Whirlwind en el turno rival eligiendo su mejor Pokémon de la Banca', () => {
+    // j1-01 Pidgey ataca a j0-01 Dragonair; j0 elige entre Rattata (j0-02) y Chansey (j0-03).
+    const e = duelo(
+      { activo: 'base1-18', banca: [ID.rattata, 'base1-3'] },
+      { activo: { id: 'base1-57', energias: ['Agua', 'Agua'] } },
+      1,
+    );
+    const tras = aplicarAccion(e, { tipo: 'atacar', jugador: 1, ataque: 0 }).estado;
+    expect(tras.decision?.jugador).toBe(0);
+    expect(quienActua(tras)).toEqual([0]);
+    expect(decide(tras).accion).toEqual({ tipo: 'decidir', jugador: 0, eleccion: ['j0-03'] });
+  });
+
+  it('tras un doble KO, cada jugador elige su nuevo Activo', () => {
+    // Double-edge de Chansey (80, y 80 a sí misma) deja KO a los dos Activos.
+    const e = duelo(
+      { activo: { id: 'base1-3', energias: ['Agua', 'Agua', 'Agua', 'Agua'], dano: 40 }, banca: [ID.rattata, ID.hitmonchan] },
+      { activo: ID.machop, banca: [ID.diglett, 'base1-18'] },
+    );
+    let tras = aplicarAccion(e, { tipo: 'atacar', jugador: 0, ataque: 1 }).estado;
+    expect(tras.fase).toBe('sustituirActivo');
+    expect([...quienActua(tras)].sort()).toEqual([0, 1]);
+    const eleccion0 = decide(tras, 0).accion;
+    const eleccion1 = decide(tras, 1).accion;
+    expect(eleccion0).toEqual({ tipo: 'elegirActivo', jugador: 0, carta: 'j0-03' });
+    expect(eleccion1).toEqual({ tipo: 'elegirActivo', jugador: 1, carta: 'j1-03' });
+    tras = aplicarAccion(aplicarAccion(tras, eleccion0).estado, eleccion1).estado;
+    expect(tras.fase).toBe('turno');
+  });
+
+  it('limita los usos de un poder repetible por turno (Energy Trans)', () => {
+    // Venusaur Activo (Solarbeam: 4 Planta) y Bulbasaur en la Banca con 4 Planta.
+    let e: EstadoDuelo = duelo(
+      { activo: 'base1-15', banca: [{ id: 'base1-44', energias: ['Planta', 'Planta', 'Planta', 'Planta'] }] },
+      { activo: 'base1-18' },
+    );
+    let memoria = MEMORIA_INICIAL;
+    let usos = 0;
+    const turno = e.turno;
+    while (e.turno === turno && e.fase !== 'terminado') {
+      const r = decide(e, 0, memoria);
+      memoria = r.memoria;
+      if (r.accion.tipo === 'usarPoder') usos++;
+      e = aplicarAccion(e, r.accion).estado;
+    }
+    expect(usos).toBe(EQUILIBRADA.usosPoderRepetible);
+  });
+});
+
+describe('prioridades de la IA', () => {
+  it('ataca con el ataque que deja KO', () => {
+    // Hitmonchan contra Dragonair con 40 PS restantes: Jab (20) no lo deja KO; Special Punch (40) sí.
+    const e = duelo({ activo: { id: ID.hitmonchan, energias: ['Lucha', 'Lucha', 'Lucha'] } }, { activo: { id: NEUTRO_80, dano: 40 } });
+    expect(decide(e).accion).toEqual({ tipo: 'atacar', jugador: 0, ataque: 1 });
+  });
+
+  it('evoluciona y une Energía antes de atacar', () => {
+    // Charmander Activo (2 Fuego) con Charmeleon en la mano y Energía Fuego disponible:
+    // con la tercera Energía, Charmeleon ya puede atacar.
+    let e: EstadoDuelo = estadoDePrueba({
+      jugadores: [
+        { activo: { id: ID.charmander, energias: ['Fuego', 'Fuego'] }, mano: [ID.charmeleon], energiaDisponible: 'Fuego', tiposEnergia: ['Fuego'] },
+        { activo: 'base1-18' },
+      ],
+    });
+    const tipos: Accion['tipo'][] = [];
+    while (e.jugadorActual === 0 && e.fase === 'turno') {
+      const accion = decide(e).accion;
+      tipos.push(accion.tipo);
+      e = aplicarAccion(e, accion).estado;
+    }
+    expect(tipos).toEqual(['evolucionar', 'unirEnergia', 'atacar']);
+  });
+
+  it('se retira si el Activo va a caer y hay un Pokémon mejor en la Banca', () => {
+    // Rattata (20 PS restantes, débil a Lucha) contra Hitmonchan; Chansey en la Banca.
+    const e = duelo({ activo: { id: ID.rattata, dano: 10 }, banca: ['base1-3'] }, { activo: { id: ID.hitmonchan, energias: ['Lucha'] } });
+    expect(decide(e).accion).toEqual({ tipo: 'retirar', jugador: 0, nuevoActivo: 'j0-02' });
+  });
+});
+
+describe('la IA solo usa la vista', () => {
+  it('ningún archivo de src/ai usa el estado completo del duelo', () => {
+    const fuentes = import.meta.glob<string>(['./*.ts', '!./*.test.ts', '!./pruebas.ts'], { query: '?raw', import: 'default', eager: true });
+    expect(Object.keys(fuentes).length).toBeGreaterThanOrEqual(4);
+    const permitidos = ['../engine/vista', '../engine/controlador', '../engine/tipos', '../engine/acciones', '../engine/reglas'];
+    for (const [archivo, codigo] of Object.entries(fuentes)) {
+      expect(codigo, archivo).not.toMatch(/EstadoDuelo/);
+      for (const [, origen] of codigo.matchAll(/from '([^']+)'/g)) {
+        if (origen!.startsWith('../engine')) expect(permitidos, `${archivo}: ${origen}`).toContain(origen);
+      }
+    }
+  });
+});
+
+/** Dragonair: PS 80, sin Debilidad. */
+const NEUTRO_80 = 'base1-18';

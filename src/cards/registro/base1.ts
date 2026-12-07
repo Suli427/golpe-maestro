@@ -407,8 +407,9 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
   // Lass: los dos jugadores barajan los Entrenadores de su mano en su mazo.
   'base1-75': {
     entrenador: partidario([
-      { tipo: 'barajarManoEnMazo', lado: 'propio', soloEntrenadores: true },
-      { tipo: 'barajarManoEnMazo', lado: 'rival', soloEntrenadores: true },
+      // «Los dos jugadores enseñan su mano»: los Entrenadores que vuelven al mazo se ven.
+      { tipo: 'barajarManoEnMazo', lado: 'propio', soloEntrenadores: true, publica: true },
+      { tipo: 'barajarManoEnMazo', lado: 'rival', soloEntrenadores: true, publica: true },
     ]),
   },
   // Pokémon Breeder: pone una Fase 2 de la mano sobre su Básico (si ese Básico pudiera evolucionar).
@@ -428,8 +429,9 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
       [
         elegirUno('entrega', { de: 'mano', filtro: 'pokemon' }, 'Pokémon de la mano que cambiar'),
         elegirUno('recibe', { de: 'mazo', filtro: 'pokemon' }, 'Pokémon del mazo que poner en la mano'),
-        { tipo: 'mover', clave: 'recibe', a: 'mano' },
-        { tipo: 'mover', clave: 'entrega', a: 'mazo' },
+        // «Enseña las dos cartas a tu rival.»
+        { tipo: 'mover', clave: 'recibe', a: 'mano', publica: true },
+        { tipo: 'mover', clave: 'entrega', a: 'mazo', publica: true },
         { tipo: 'barajarMazo', lado: 'propio' },
       ],
       [hay({ de: 'mano', filtro: 'pokemon' }), hay({ de: 'mazo', filtro: 'pokemon' })],

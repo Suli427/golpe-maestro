@@ -25,7 +25,19 @@ import { AccionInvalida } from './errores';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
 import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, puntosPorKO } from './reglas';
 import { barajar } from './rng';
-import type { ContextoEfecto, EstadoDuelo, IdJugador, Jugador, PokemonEnJuego, Tarea } from './tipos';
+import type {
+  ContextoEfecto,
+  Decision,
+  EstadoDuelo,
+  FuenteDecision,
+  IdJugador,
+  Jugador,
+  OpcionDecision,
+  PokemonEnJuego,
+  QueSeElige,
+  Tarea,
+  ZonaCarta,
+} from './tipos';
 
 // --- Contexto y referencias ---
 
@@ -150,7 +162,8 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
     case 'descarte':
       return cartas(estado.jugadores[jugadorDeLado(ctx, seleccion.lado)].descarte, seleccion.filtro);
     case 'mazo':
-      return cartas(propio.mazo, seleccion.filtro);
+      // Ordenadas por carta y no por posición, para que la decisión no revele el orden del mazo.
+      return cartas(propio.mazo, seleccion.filtro).sort((a, b) => a.equivalencia.localeCompare(b.equivalencia) || a.id.localeCompare(b.id));
     case 'topeMazo':
       return cartas(propio.mazo.slice(seleccion.desde, seleccion.hasta + 1));
     case 'energia': {
@@ -181,6 +194,95 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
       return [...pokemon.debajo.slice(1), pokemon.carta].map((uid) => ({ id: uid, equivalencia: uid, unidades: 1 }));
     }
   }
+}
+
+// --- Decisiones tipadas ---
+
+function queSeElige(seleccion: Seleccion): QueSeElige {
+  return seleccion.de === 'energiaRetirada' ? 'energia' : seleccion.de;
+}
+
+function fuenteDe(estado: EstadoDuelo, ctx: ContextoEfecto): FuenteDecision {
+  if (ctx.ataque) {
+    const carta = cartaDe(estado, ctx.ataque.atacante);
+    return { tipo: 'ataque', nombre: carta.ataques[ctx.ataque.indice]?.nombre ?? '', carta: carta.id };
+  }
+  if (ctx.usuario) {
+    const carta = cartaDe(estado, ctx.usuario);
+    return { tipo: 'poder', nombre: REGISTRO[carta.id]?.poderes?.[ctx.poder ?? 0]?.nombre ?? '', carta: carta.id };
+  }
+  if (ctx.carta) {
+    const carta = definicionDe(estado, ctx.carta);
+    return { tipo: 'carta', nombre: carta.nombre, carta: carta.id };
+  }
+  return { tipo: 'retirada', nombre: '', carta: null };
+}
+
+/** Describe cada opción para que la interfaz y la IA no tengan que consultar el estado. */
+function describirOpciones(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Seleccion, ids: ReadonlySet<string>): OpcionDecision[] {
+  const usadas = opcionesDe(estado, ctx, seleccion).filter((o) => ids.has(o.id));
+  switch (seleccion.de) {
+    case 'pokemon':
+      return usadas.map((o): OpcionDecision => {
+        const dueno = duenoDe(o.id);
+        const zona = estado.jugadores[dueno].activo?.carta === o.id ? 'activo' : 'banca';
+        return { tipo: 'pokemon', id: o.id, carta: estado.instancias[o.id] ?? '', dueno, zona };
+      });
+    case 'energia':
+    case 'energiaRetirada': {
+      const pokemon = seleccion.de === 'energia' ? resolverRef(estado, ctx, seleccion.en) : estado.jugadores[ctx.jugador].activo;
+      if (!pokemon) return [];
+      return cartasDeEnergia(estado, pokemon)
+        .filter((c) => ids.has(c.id))
+        .map((c) => ({
+          tipo: 'energia',
+          id: c.id,
+          pokemon: pokemon.carta,
+          tipos: [...c.tipos],
+          carta: c.carta === null ? null : (estado.instancias[c.carta] ?? null),
+        }));
+    }
+    case 'ataque': {
+      const pokemon = resolverRef(estado, ctx, seleccion.en);
+      if (!pokemon) return [];
+      const carta = cartaDe(estado, pokemon.carta);
+      return usadas.map((o) => ({
+        tipo: 'ataque',
+        id: o.id,
+        pokemon: pokemon.carta,
+        indice: Number(o.id),
+        nombre: carta.ataques[Number(o.id)]?.nombre ?? '',
+      }));
+    }
+    case 'tipoEnergia':
+      return usadas.map((o) => ({ tipo: 'tipoEnergia', id: o.id, energia: o.id as TipoEnergia }));
+    default:
+      return usadas.map((o) => ({ tipo: 'carta', id: o.id, carta: estado.instancias[o.id] ?? '' }));
+  }
+}
+
+function crearDecision(
+  estado: EstadoDuelo,
+  ctx: ContextoEfecto,
+  jugador: IdJugador,
+  clave: string,
+  motivo: string,
+  seleccion: Seleccion,
+  validas: string[][],
+): Decision {
+  const ids = new Set(validas.flat());
+  const largos = validas.map((v) => v.length);
+  return {
+    jugador,
+    clave,
+    motivo,
+    que: queSeElige(seleccion),
+    fuente: fuenteDe(estado, ctx),
+    minimo: Math.min(...largos),
+    maximo: Math.max(...largos),
+    opciones: describirOpciones(estado, ctx, seleccion, ids),
+    validas,
+  };
 }
 
 const TIPOS_BASICOS: readonly TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
@@ -381,7 +483,7 @@ export function iniciarPoder(estado: EstadoDuelo, indice: IdJugador, uid: string
   if (definicion.tipo !== 'activo') return;
   if (definicion.limite) estado.jugadores[indice].poderesUsados.push(claveUso(uid, poder, definicion.limite, definicion.nombre));
   registrar(estado, { tipo: 'poder', jugador: indice, pokemon: uid, poder: definicion.nombre });
-  estado.contexto = { jugador: indice, carta: null, usuario: uid, ataque: null, elecciones: {} };
+  estado.contexto = { jugador: indice, carta: null, usuario: uid, poder, ataque: null, elecciones: {} };
   estado.cola = [...definicion.efectos.map((paso): Tarea => ({ tipo: 'paso', paso })), { tipo: 'finCarta' }];
 }
 
@@ -409,13 +511,13 @@ export function decidir(estado: EstadoDuelo, jugador: IdJugador, respuesta: read
   if (!valida) throw new AccionInvalida(`Elección no válida para "${decision.motivo}".`);
   estado.decision = null;
   estado.fase = 'turno';
-  guardarEleccion(estado, jugador, decision.clave, decision.motivo, valida);
+  guardarEleccion(estado, jugador, decision.clave, decision.motivo, decision.que, valida);
   procesarCola(estado);
 }
 
-function guardarEleccion(estado: EstadoDuelo, jugador: IdJugador, clave: string, motivo: string, valor: string[]): void {
+function guardarEleccion(estado: EstadoDuelo, jugador: IdJugador, clave: string, motivo: string, que: QueSeElige, valor: string[]): void {
   contexto(estado).elecciones[clave] = valor;
-  registrar(estado, { tipo: 'eleccion', jugador, motivo, eleccion: valor });
+  registrar(estado, { tipo: 'eleccion', jugador, motivo, que, eleccion: valor });
 }
 
 function ejecutarTarea(estado: EstadoDuelo, tarea: Tarea): void {
@@ -469,27 +571,29 @@ function pasos(...lista: Paso[]): Tarea[] {
 }
 
 /** Quita una carta de la mano, el descarte o el mazo de su dueño. */
-function sacarCarta(jugador: Jugador, uid: string): void {
+/** Saca la carta de la mano, el descarte o el mazo de su dueño y devuelve de dónde salió. */
+function sacarCarta(jugador: Jugador, uid: string): ZonaCarta {
   for (const zona of ['mano', 'descarte', 'mazo'] as const) {
     const i = jugador[zona].indexOf(uid);
     if (i !== -1) {
       jugador[zona].splice(i, 1);
-      return;
+      return zona;
     }
   }
   throw new Error(`La carta ${uid} no está en la mano, el descarte ni el mazo.`);
 }
 
 /** Pone una carta en la mano de su dueño; con la mano llena (10) va al descarte, como al robar. */
-function aLaMano(estado: EstadoDuelo, indice: IdJugador, uid: string): void {
+function aLaMano(estado: EstadoDuelo, indice: IdJugador, uid: string, desde: ZonaCarta, publica?: boolean): void {
   const jugador = estado.jugadores[indice];
+  const visible = publica ? { publica } : {};
   if (jugador.mano.length >= MAX_MANO) {
     jugador.descarte.push(uid);
-    registrar(estado, { tipo: 'moverCarta', jugador: indice, carta: uid, a: 'descarte' });
+    registrar(estado, { tipo: 'moverCarta', jugador: indice, carta: uid, desde, a: 'descarte', ...visible });
     return;
   }
   jugador.mano.push(uid);
-  registrar(estado, { tipo: 'moverCarta', jugador: indice, carta: uid, a: 'mano' });
+  registrar(estado, { tipo: 'moverCarta', jugador: indice, carta: uid, desde, a: 'mano', ...visible });
 }
 
 function barajarMazoDe(estado: EstadoDuelo, indice: IdJugador): void {
@@ -666,9 +770,9 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       const validas = validasDe(estado, ctx, paso.seleccion, paso.minimo, paso.maximo);
       const elige = jugadorDeLado(ctx, paso.elige ?? 'propio');
       if (validas.length <= 1) {
-        guardarEleccion(estado, elige, paso.clave, paso.motivo, validas[0] ?? []);
+        guardarEleccion(estado, elige, paso.clave, paso.motivo, queSeElige(paso.seleccion), validas[0] ?? []);
       } else {
-        estado.decision = { jugador: elige, clave: paso.clave, motivo: paso.motivo, validas };
+        estado.decision = crearDecision(estado, ctx, elige, paso.clave, paso.motivo, paso.seleccion, validas);
         estado.fase = 'decision';
       }
       break;
@@ -684,7 +788,8 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       const van = jugador.mano.filter((uid) => !paso.soloEntrenadores || definicionDe(estado, uid).categoria === 'Entrenador');
       jugador.mano = jugador.mano.filter((uid) => !van.includes(uid));
       jugador.mazo.push(...van);
-      for (const carta of van) registrar(estado, { tipo: 'moverCarta', jugador: indice, carta, a: 'mazo' });
+      const visible = paso.publica ? { publica: true } : {};
+      for (const carta of van) registrar(estado, { tipo: 'moverCarta', jugador: indice, carta, desde: 'mano', a: 'mazo', ...visible });
       barajarMazoDe(estado, indice);
       break;
     }
@@ -699,19 +804,20 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       for (const uid of eleccion(ctx, paso.clave)) {
         const dueno = duenoDe(uid);
         const jugador = estado.jugadores[dueno];
-        sacarCarta(jugador, uid);
+        const desde = sacarCarta(jugador, uid);
+        const visible = paso.publica ? { publica: true } : {};
         if (paso.a === 'banca') {
           const pokemon = nuevoPokemon(uid, estado.turno);
           // Revive: daño igual a la mitad de sus PS, redondeado a la decena inferior.
           if (paso.danoMitadPS) pokemon.dano = Math.floor(cartaDe(estado, uid).ps / 20) * 10;
           jugador.banca.push(pokemon);
         } else if (paso.a === 'mano') {
-          aLaMano(estado, dueno, uid);
+          aLaMano(estado, dueno, uid, desde, paso.publica);
           continue;
         } else {
           jugador[paso.a].push(uid);
         }
-        registrar(estado, { tipo: 'moverCarta', jugador: dueno, carta: uid, a: paso.a });
+        registrar(estado, { tipo: 'moverCarta', jugador: dueno, carta: uid, desde, a: paso.a, ...visible });
       }
       break;
     case 'barajarMazo':
@@ -836,7 +942,7 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       else jugador.banca = jugador.banca.filter((p) => p !== pokemon);
       // Si era el Activo, su dueño elige otro en finCarta, como tras un KO.
       registrar(estado, { tipo: 'devolverAMano', jugador: dueno, carta: basico!, descartadas });
-      aLaMano(estado, dueno, basico!);
+      aLaMano(estado, dueno, basico!, 'juego');
       break;
     }
     case 'centroPokemon':

@@ -127,11 +127,40 @@ export interface ContextoEfecto {
   jugador: IdJugador;
   /** Carta jugada que aún no está en ninguna zona (va al descarte en finCarta). */
   carta: string | null;
-  /** Pokémon que usa un Poder Pokémon. */
+  /** Pokémon que usa un Poder Pokémon, y el índice del poder. */
   usuario?: string | null;
+  poder?: number;
   ataque: AtaqueEnCurso | null;
   /** Elecciones hechas, por clave. */
   elecciones: Record<string, string[]>;
+}
+
+/** Zona de la que sale una carta movida (`juego`: estaba en juego). */
+export type ZonaCarta = 'mano' | 'descarte' | 'mazo' | 'juego';
+
+/** Qué se elige en una decisión. */
+export type QueSeElige = 'pokemon' | 'mano' | 'mazo' | 'topeMazo' | 'descarte' | 'energia' | 'ataque' | 'tipoEnergia' | 'evolucion';
+
+/**
+ * Una opción de una decisión, con lo necesario para dibujarla sin consultar el estado.
+ * `id` es lo que se envía en `decidir`; `carta` es siempre un id de catálogo.
+ */
+export type OpcionDecision =
+  | { tipo: 'pokemon'; id: string; carta: string; dueno: IdJugador; zona: 'activo' | 'banca' }
+  /** Carta de la mano, el mazo, el descarte o la pila de evolución. */
+  | { tipo: 'carta'; id: string; carta: string }
+  /** Carta de Energía unida: `carta` es null para la Energía de la Zona. */
+  | { tipo: 'energia'; id: string; pokemon: string; tipos: TipoEnergia[]; carta: string | null }
+  | { tipo: 'ataque'; id: string; pokemon: string; indice: number; nombre: string }
+  | { tipo: 'tipoEnergia'; id: string; energia: TipoEnergia };
+
+/** Lo que provoca la decisión: un ataque, un Poder Pokémon, una carta jugada o la retirada. */
+export interface FuenteDecision {
+  tipo: 'ataque' | 'poder' | 'carta' | 'retirada';
+  /** Nombre del ataque, del poder o de la carta (vacío en la retirada). */
+  nombre: string;
+  /** Id de catálogo de la carta (el Pokémon que ataca o usa el poder, o la carta jugada). */
+  carta: string | null;
 }
 
 /** Decisión pendiente: el jugador debe responder con una de las elecciones válidas. */
@@ -139,7 +168,14 @@ export interface Decision {
   jugador: IdJugador;
   clave: string;
   motivo: string;
-  /** Combinaciones válidas (ids de instancia, de carta de Energía o índices de ataque). Las equivalentes aparecen una vez. */
+  que: QueSeElige;
+  fuente: FuenteDecision;
+  /** Cuántas opciones lleva como mínimo y como máximo una elección válida. */
+  minimo: number;
+  maximo: number;
+  /** Todas las opciones que aparecen en alguna elección válida. */
+  opciones: OpcionDecision[];
+  /** Combinaciones válidas (ids de las opciones). Las equivalentes aparecen una vez. */
   validas: string[][];
 }
 
@@ -159,11 +195,19 @@ export type Evento =
   | { tipo: 'unirEnergiaEspecial'; jugador: IdJugador; destino: string; carta: string }
   | { tipo: 'jugarBasico'; jugador: IdJugador; carta: string }
   | { tipo: 'jugarCarta'; jugador: IdJugador; carta: string }
-  | { tipo: 'eleccion'; jugador: IdJugador; motivo: string; eleccion: string[] }
+  | { tipo: 'eleccion'; jugador: IdJugador; motivo: string; que: QueSeElige; eleccion: string[] }
   | { tipo: 'evolucionar'; jugador: IdJugador; carta: string; sobre: string }
   | { tipo: 'retirar'; jugador: IdJugador; anterior: string; nuevo: string; descartadas: TipoEnergia[] }
   | { tipo: 'cambioActivo'; jugador: IdJugador; anterior: string; nuevo: string }
-  | { tipo: 'moverCarta'; jugador: IdJugador; carta: string; a: 'mano' | 'descarte' | 'mazo' | 'banca' }
+  /** Carta que cambia de zona de su dueño. `publica`: se enseña al rival aunque vaya entre zonas ocultas. */
+  | {
+      tipo: 'moverCarta';
+      jugador: IdJugador;
+      carta: string;
+      desde: ZonaCarta;
+      a: 'mano' | 'descarte' | 'mazo' | 'banca';
+      publica?: boolean;
+    }
   | { tipo: 'barajar'; jugador: IdJugador }
   | { tipo: 'descartarMano'; jugador: IdJugador; cartas: string[] }
   | { tipo: 'objetoTemporal'; carta: string; pokemon: string }
@@ -222,5 +266,4 @@ export interface EstadoDuelo {
   decision: Decision | null;
   resultado: Resultado | null;
   rng: EstadoRng;
-  registro: Evento[];
 }

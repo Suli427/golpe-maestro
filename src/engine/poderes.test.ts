@@ -2,10 +2,10 @@
 // (Metronome, Mirror Move, Destiny Bond, Conversion 1 y 2, Leek Slap).
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { aplicarAccion } from './duelo';
+
 import { accionesLegales } from './legales';
-import { ID, estadoDePrueba, tipos, type JugadorDePrueba } from './pruebas/ayudas';
-import type { EstadoDuelo, IdJugador } from './tipos';
+import { ID, estadoDePrueba, tipos, type JugadorDePrueba, aplicarAccion, type EstadoPrueba } from './pruebas/ayudas';
+import type { IdJugador } from './tipos';
 
 const P = {
   alakazam: 'base1-1',
@@ -27,13 +27,13 @@ const NEUTRO = 'base1-18';
 
 const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, opciones: { turno?: number; jugadorActual?: IdJugador } = {}) =>
   estadoDePrueba({ jugadores: [j0, j1], turno: opciones.turno ?? 3, jugadorActual: opciones.jugadorActual ?? 0 });
-const poder = (e: EstadoDuelo, pokemon: string, jugador: IdJugador = 0) =>
+const poder = (e: EstadoPrueba, pokemon: string, jugador: IdJugador = 0) =>
   aplicarAccion(e, { tipo: 'usarPoder', jugador, pokemon, poder: 0 });
-const decidir = (e: EstadoDuelo, eleccion: string[], jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'decidir', jugador, eleccion });
-const atacar = (e: EstadoDuelo, ataque: number, jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'atacar', jugador, ataque });
-const pasar = (e: EstadoDuelo) => aplicarAccion(e, { tipo: 'pasar', jugador: e.jugadorActual });
-const legal = (e: EstadoDuelo, accion: Accion) => accionesLegales(e).some((a) => JSON.stringify(a) === JSON.stringify(accion));
-const puedeUsar = (e: EstadoDuelo, pokemon: string, jugador: IdJugador = 0) =>
+const decidir = (e: EstadoPrueba, eleccion: string[], jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'decidir', jugador, eleccion });
+const atacar = (e: EstadoPrueba, ataque: number, jugador: IdJugador = 0) => aplicarAccion(e, { tipo: 'atacar', jugador, ataque });
+const pasar = (e: EstadoPrueba) => aplicarAccion(e, { tipo: 'pasar', jugador: e.jugadorActual });
+const legal = (e: EstadoPrueba, accion: Accion) => accionesLegales(e).some((a) => JSON.stringify(a) === JSON.stringify(accion));
+const puedeUsar = (e: EstadoPrueba, pokemon: string, jugador: IdJugador = 0) =>
   legal(e, { tipo: 'usarPoder', jugador, pokemon, poder: 0 });
 
 describe('Poderes Pokémon', () => {

@@ -1,54 +1,24 @@
 // Partidas completas entre dos mazos fijos, jugadas solo con accionesLegales y aplicarAccion.
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { aplicarAccion, crearDuelo } from './duelo';
+
 import { accionesLegales } from './legales';
 import { validarMazo } from './mazo';
 import { MAX_BANCA, MAX_MANO } from './reglas';
 import { crearRng, enteroEntre } from './rng';
-import { carta } from './pruebas/ayudas';
-import type { EstadoDuelo } from './tipos';
+import { aplicarAccion, type EstadoPrueba, crearDuelo } from './pruebas/ayudas';
+import {
+  MAZO_AGUA_PSIQUICO,
+  MAZO_ENTRENADORES_AGUA,
+  MAZO_ENTRENADORES_FUEGO,
+  MAZO_FUEGO_PLANTA,
+  MAZO_FUEGO_RAYO,
+  MAZO_LUCHA_AGUA,
+  MAZO_PODERES_AGUA,
+  MAZO_PODERES_PLANTA,
+} from './pruebas/mazos';
 
-// Básicos con solo ataques de daño fijo: 10 nombres × 2 copias por mazo.
-// Machop y Voltorb aparecen en dos series: una copia de cada una cuenta como 2 del mismo nombre.
-const doble = (ids: string[]) => ids.flatMap((id) => [carta(id), carta(id)]);
-const MAZO_LUCHA_AGUA = [
-  ...doble(['base1-7', 'base1-47', 'base1-41', 'base1-65', 'base2-53', 'base5-68', 'base1-61', 'base1-26', 'base1-67']),
-  carta('base1-52'),
-  carta('base5-59'),
-]; // Hitmonchan, Diglett, Seel, Staryu, Goldeen, Squirtle, Rattata, Dratini, Voltorb, Machop
-const MAZO_FUEGO_RAYO = [
-  ...doble(['base1-28', 'base1-60', 'base1-61', 'base1-26', 'base5-70', 'base1-41', 'base1-65', 'base5-68', 'base2-53']),
-  carta('base1-67'),
-  carta('base5-69'),
-]; // Growlithe, Ponyta, Rattata, Dratini, Zubat, Seel, Staryu, Squirtle, Goldeen, Voltorb
-
-// Mazos de base1 con evoluciones y ataques con efectos (monedas, estados, daño variable...).
-const MAZO_FUEGO_PLANTA = doble([
-  'base1-46', 'base1-24', 'base1-68', 'base1-28', 'base1-23', 'base1-60', 'base1-36', 'base1-69', 'base1-33', 'base1-48',
-]); // Charmander, Charmeleon, Vulpix, Growlithe, Arcanine, Ponyta, Magmar, Weedle, Kakuna, Doduo
-const MAZO_AGUA_PSIQUICO = doble([
-  'base1-63', 'base1-42', 'base1-65', 'base1-64', 'base1-41', 'base1-25', 'base1-35', 'base1-6', 'base1-43', 'base1-32',
-]); // Squirtle, Wartortle, Staryu, Starmie, Seel, Dewgong, Magikarp, Gyarados, Abra, Kadabra
-
-// Mazos de base1 con Entrenadores y Doble Incolora: entre los dos, todos los Entrenadores jugables.
-const una = (ids: string[]) => ids.map((id) => carta(id));
-const MAZO_ENTRENADORES_FUEGO = [
-  ...doble(['base1-46', 'base1-24', 'base1-68']), // Charmander, Charmeleon, Vulpix
-  ...una(['base1-28', 'base1-12']), // Growlithe, Ninetales (Lure)
-  // Bill, Professor Oak, Potion, Super Potion, Switch, Gust of Wind, PlusPower, Defender,
-  // Energy Removal, Scoop Up, Pokémon Center, Double Colorless Energy
-  ...una(['base1-91', 'base1-88', 'base1-94', 'base1-90', 'base1-95', 'base1-93', 'base1-84', 'base1-80', 'base1-92', 'base1-78', 'base1-85', 'base1-96']),
-];
-const MAZO_ENTRENADORES_AGUA = [
-  ...doble(['base1-59', 'base1-65']), // Poliwag, Staryu
-  ...una(['base1-38', 'base1-13', 'base1-57']), // Poliwhirl (Amnesia), Poliwrath, Pidgey (Whirlwind)
-  // Computer Search, Item Finder, Lass, Impostor Professor Oak, Maintenance, Pokédex, Revive,
-  // Pokémon Flute, Full Heal, Super Energy Removal, Pokémon Breeder, Pokémon Trader, Devolution Spray
-  ...una(['base1-71', 'base1-74', 'base1-75', 'base1-73', 'base1-83', 'base1-87', 'base1-89', 'base1-86', 'base1-82', 'base1-79', 'base1-76', 'base1-77', 'base1-72']),
-];
-
-function nuevoDuelo(semilla: number): EstadoDuelo {
+function nuevoDuelo(semilla: number): EstadoPrueba {
   return crearDuelo({
     mazos: [MAZO_LUCHA_AGUA, MAZO_FUEGO_RAYO],
     tiposEnergia: [['Lucha', 'Agua'], ['Fuego', 'Rayo', 'Agua']],
@@ -56,7 +26,7 @@ function nuevoDuelo(semilla: number): EstadoDuelo {
   });
 }
 
-function dueloConEntrenadores(semilla: number): EstadoDuelo {
+function dueloConEntrenadores(semilla: number): EstadoPrueba {
   return crearDuelo({
     mazos: [MAZO_ENTRENADORES_FUEGO, MAZO_ENTRENADORES_AGUA],
     tiposEnergia: [['Fuego'], ['Agua']],
@@ -64,19 +34,7 @@ function dueloConEntrenadores(semilla: number): EstadoDuelo {
   });
 }
 
-// Mazos con los 6 Poderes Pokémon y los ataques con mecánicas propias.
-const MAZO_PODERES_AGUA = [
-  ...doble(['base1-43', 'base1-63', 'base1-67', 'base1-5', 'base1-39', 'base1-50']), // Abra, Squirtle, Voltorb, Clefairy, Porygon, Gastly
-  // Kadabra, Alakazam, Wartortle, Blastoise, Electrode, Farfetch'd, Pidgey, Pidgeotto
-  ...una(['base1-32', 'base1-1', 'base1-42', 'base1-2', 'base1-21', 'base1-27', 'base1-57', 'base1-22']),
-];
-const MAZO_PODERES_PLANTA = [
-  ...doble(['base1-44', 'base1-46', 'base1-52', 'base1-76', 'base1-91', 'base1-96']), // Bulbasaur, Charmander, Machop, Breeder, Bill, DCE
-  // Ivysaur, Venusaur, Charmeleon, Charizard, Machoke, Machamp, Professor Oak, Switch
-  ...una(['base1-30', 'base1-15', 'base1-24', 'base1-4', 'base1-34', 'base1-8', 'base1-88', 'base1-95']),
-];
-
-function dueloConPoderes(semilla: number): EstadoDuelo {
+function dueloConPoderes(semilla: number): EstadoPrueba {
   return crearDuelo({
     mazos: [MAZO_PODERES_AGUA, MAZO_PODERES_PLANTA],
     tiposEnergia: [['Agua', 'Psíquico', 'Rayo'], ['Planta', 'Fuego', 'Lucha']],
@@ -85,13 +43,13 @@ function dueloConPoderes(semilla: number): EstadoDuelo {
 }
 
 /** Poderes usados en el turno actual (los que se pueden repetir se limitan en las políticas de prueba). */
-function poderesEsteTurno(estado: EstadoDuelo): number {
+function poderesEsteTurno(estado: EstadoPrueba): number {
   let inicio = estado.registro.length - 1;
   while (inicio > 0 && estado.registro[inicio]?.tipo !== 'inicioTurno') inicio--;
   return estado.registro.slice(inicio).filter((ev) => ev.tipo === 'poder' && ev.jugador === estado.jugadorActual).length;
 }
 
-function dueloConEfectos(semilla: number): EstadoDuelo {
+function dueloConEfectos(semilla: number): EstadoPrueba {
   return crearDuelo({
     mazos: [MAZO_FUEGO_PLANTA, MAZO_AGUA_PSIQUICO],
     tiposEnergia: [['Fuego', 'Planta'], ['Agua', 'Psíquico']],
@@ -103,7 +61,7 @@ function dueloConEfectos(semilla: number): EstadoDuelo {
  * Política sencilla: preparar con la Banca más grande, elegir la primera opción en las decisiones,
  * jugar cartas, bajar Básicos, unir al Activo y atacar con el ataque más fuerte.
  */
-function politicaSimple(estado: EstadoDuelo, legales: Accion[]): Accion {
+function politicaSimple(estado: EstadoPrueba, legales: Accion[]): Accion {
   const de = <T extends Accion['tipo']>(tipo: T) => legales.filter((a): a is Extract<Accion, { tipo: T }> => a.tipo === tipo);
   const decision = de('decidir')[0];
   if (decision) return decision;
@@ -128,7 +86,7 @@ function politicaSimple(estado: EstadoDuelo, legales: Accion[]): Accion {
 }
 
 /** Juega hasta el final eligiendo acciones con `elegir`. Comprueba invariantes en cada paso. */
-function jugar(estado: EstadoDuelo, elegir: (e: EstadoDuelo, legales: Accion[]) => Accion): EstadoDuelo {
+function jugar(estado: EstadoPrueba, elegir: (e: EstadoPrueba, legales: Accion[]) => Accion): EstadoPrueba {
   let e = estado;
   for (let pasos = 0; e.fase !== 'terminado'; pasos++) {
     if (pasos > 2000) throw new Error('La partida no termina');
@@ -140,7 +98,7 @@ function jugar(estado: EstadoDuelo, elegir: (e: EstadoDuelo, legales: Accion[]) 
   return e;
 }
 
-function comprobarInvariantes(e: EstadoDuelo): void {
+function comprobarInvariantes(e: EstadoPrueba): void {
   // Entre acciones la cola está vacía, salvo con una decisión pendiente.
   if (e.fase !== 'decision') {
     expect(e.cola).toEqual([]);

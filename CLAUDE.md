@@ -21,7 +21,7 @@ El diseño completo está en `docs/diseno.md`.
 src/
   engine/   motor de reglas: TypeScript puro, sin React ni DOM
   cards/    tipos del catálogo y registro de efectos de carta, indexado por id (igual en pokemon-tcg-data y TCGdex)
-  ai/       IA rival heurística
+  ai/       IA rival heurística (solo usa la vista y las acciones legales)
   story/    runs y escenas en JSON
   ui/       pantallas: guarida, selección de run, escena, duelo
 data/       catálogo de cartas por época (era-original.json), generado (no editar a mano);
@@ -65,7 +65,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - Confundido: al atacar, moneda: con cruz el ataque no ocurre (sin daño a sí mismo). Puede retirarse.
   - Dormido, Paralizado y Confundido se sustituyen entre sí; Envenenado y Quemado se acumulan con todo.
   - Retirarse, evolucionar o ir a la Banca quitan los estados.
-- Decisiones: cuando un efecto pide elegir (Energías al retirarse o como coste, objetivos de un Entrenador...), el motor se detiene en la fase `decision` con las combinaciones válidas; las equivalentes (misma carta o mismo tipo de Energía) se ofrecen una sola vez y si solo hay una se aplica sin preguntar. Se responde con la acción `decidir`.
+- Decisiones: cuando un efecto pide elegir (Energías al retirarse o como coste, objetivos de un Entrenador...), el motor se detiene en la fase `decision` con las combinaciones válidas; las equivalentes (misma carta o mismo tipo de Energía) se ofrecen una sola vez y si solo hay una se aplica sin preguntar. Se responde con la acción `decidir`. Cada decisión dice qué se elige (`que`: Pokémon, cartas de la mano, el mazo o el descarte, Energías, ataque, tipo...), quién la provoca (`fuente`) y describe sus `opciones` (para las Energías, su tipo y su carta), para dibujarlas sin consultar el estado.
 - Límite de la mano: una carta que iría a una mano con 10 cartas va al descarte, tanto al robar como por efectos (Scoop Up, Computer Search...).
 - Comprobar cada regla con el juego oficial antes de darla por buena.
 
@@ -102,7 +102,9 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 
 ## Reglas del proyecto
 
-- El motor es puro: `aplicarAccion(estado, accion) => nuevoEstado`. Nada de React, fetch ni Math.random dentro de `src/engine`.
+- El motor es puro: `aplicarAccion(estado, accion) => { estado, eventos }`, con solo los eventos de esa acción; el estado no guarda el registro. Nada de React, fetch ni Math.random dentro de `src/engine`.
+- Información oculta: la IA y la interfaz solo usan `vistaJugador(estado, jugador)` (su mano, cuántas cartas tiene el rival en la mano y el mazo, descartes, campo y puntos; sin semilla ni orden de los mazos), `eventosVisibles` (sin las cartas que el rival roba o mueve entre mano y mazo, salvo las que se enseñan) y `accionesLegalesDe`. Los ids de instancia se asignan al azar al crear el duelo, así que un id no revela qué carta es. `jugarPartida` (`src/engine/controlador.ts`) hace jugar a dos participantes y rechaza cualquier acción ilegal.
+- IA (`src/ai`): puntúa cada acción legal con pesos configurables por jefe (`PesosIA`, perfil `EQUILIBRADA`); primero prepara (evolucionar, Energía al atacante, Entrenadores útiles, retirarse si el Activo va a caer) y después ataca o pasa. Limita los poderes repetibles por turno con su memoria y resuelve los empates de forma determinista: con la misma semilla, una partida IA contra IA es siempre igual. No importa `EstadoDuelo` (lo comprueba un test).
 - Toda aleatoriedad usa el RNG con semilla de `src/engine/rng.ts`, guardado en el estado.
 - Solo cartas reales del TCG clásico. No inventar cartas ni cambiar sus textos o números: la adaptación se hace en el efecto programado, siguiendo el reglamento de conversión.
 - Cada carta con efecto tiene su implementación en `src/cards/` y su test en el mismo cambio. Una carta sin efecto implementado no puede aparecer en ningún mazo (`cartaJugable`, comprobado en `validarMazo` y `crearDuelo`).
@@ -125,4 +127,4 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (4a hecha: vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b: interfaz) → 5 primera run completa → 6 guarida y guardado → 7 resto de runs.

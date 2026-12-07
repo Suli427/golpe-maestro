@@ -1,13 +1,13 @@
 // Estados especiales con las reglas de Pocket y su revisión entre turnos.
 import { describe, expect, it } from 'vitest';
-import { aplicarAccion } from './duelo';
+
 import { AccionInvalida } from './errores';
 import { accionesLegales } from './legales';
-import { CARA, CRUZ, ID, estadoDePrueba, semillaPara, type PokemonDePrueba } from './pruebas/ayudas';
-import type { EstadoDuelo, Estados } from './tipos';
+import { CARA, CRUZ, ID, estadoDePrueba, semillaPara, type PokemonDePrueba, aplicarAccion, type EstadoPrueba } from './pruebas/ayudas';
+import type { Estados } from './tipos';
 
 /** Jugador 0 en su turno 3; el jugador 1 tiene un Hitmonchan con los estados indicados. */
-function conEstados(estados: Partial<Estados>, semilla = 1, extra: Partial<PokemonDePrueba> = {}): EstadoDuelo {
+function conEstados(estados: Partial<Estados>, semilla = 1, extra: Partial<PokemonDePrueba> = {}): EstadoPrueba {
   return estadoDePrueba({
     semilla,
     jugadores: [
@@ -16,8 +16,8 @@ function conEstados(estados: Partial<Estados>, semilla = 1, extra: Partial<Pokem
     ],
   });
 }
-const pasar = (e: EstadoDuelo) => aplicarAccion(e, { tipo: 'pasar', jugador: e.jugadorActual });
-const activo1 = (e: EstadoDuelo) => e.jugadores[1].activo!;
+const pasar = (e: EstadoPrueba) => aplicarAccion(e, { tipo: 'pasar', jugador: e.jugadorActual });
+const activo1 = (e: EstadoPrueba) => e.jugadores[1].activo!;
 
 describe('Envenenado', () => {
   it('recibe 10 de daño en cada revisión, tras el turno de cualquier jugador', () => {

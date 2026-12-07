@@ -151,10 +151,11 @@ export type Paso =
   | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string }
   | { tipo: 'robar'; lado: Lado; cantidad: number }
   /** Baraja la mano (o solo sus Entrenadores) en el mazo. */
-  | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean }
+  | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean; publica?: boolean }
   | { tipo: 'descartarMano' }
   /** Mueve las cartas elegidas (de la mano, el descarte o el mazo de su dueño) a otra zona de su dueño. */
-  | { tipo: 'mover'; clave: string; a: 'mano' | 'descarte' | 'mazo' | 'banca'; danoMitadPS?: boolean }
+  /** Con `publica`, las cartas se enseñan al rival aunque vayan de la mano al mazo o al revés (Pokémon Trader). */
+  | { tipo: 'mover'; clave: string; a: 'mano' | 'descarte' | 'mazo' | 'banca'; danoMitadPS?: boolean; publica?: boolean }
   | { tipo: 'barajarMazo'; lado: Lado }
   /** Ordena las `cantidad` cartas de arriba del mazo propio, eligiendo una a una (Pokédex). */
   | { tipo: 'ordenarTope'; cantidad: number }

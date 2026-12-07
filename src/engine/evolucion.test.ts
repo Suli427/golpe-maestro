@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarAccion } from './duelo';
+
 import { accionesLegales } from './legales';
-import { ID, estadoDePrueba } from './pruebas/ayudas';
+import { ID, estadoDePrueba, aplicarAccion } from './pruebas/ayudas';
 
 // j0-01: Charmander Activo; j0-02: Rattata en Banca; mano: j0-03 Charmeleon, j0-04 Charizard, j0-05 Charmander.
 const base = (turno = 3) =>

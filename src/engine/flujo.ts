@@ -8,8 +8,24 @@ import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO }
 import { enteroEntre, lanzarMoneda } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
 
+// Los eventos no se guardan en el estado: aplicarAccion abre una lista para su borrador
+// y la devuelve junto al estado nuevo.
+const eventosEnCurso = new WeakMap<EstadoDuelo, Evento[]>();
+
+/** Ejecuta `cambio` sobre el borrador y devuelve los eventos que registra. */
+export function capturarEventos(borrador: EstadoDuelo, cambio: () => void): Evento[] {
+  const eventos: Evento[] = [];
+  eventosEnCurso.set(borrador, eventos);
+  try {
+    cambio();
+  } finally {
+    eventosEnCurso.delete(borrador);
+  }
+  return eventos;
+}
+
 export function registrar(estado: EstadoDuelo, evento: Evento): void {
-  estado.registro.push(evento);
+  eventosEnCurso.get(estado)?.push(evento);
 }
 
 export function terminar(estado: EstadoDuelo, resultado: Resultado): void {

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Accion } from './acciones';
-import { aplicarAccion, crearDuelo, esBasico } from './duelo';
+import { esBasico } from './duelo';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
 import { accionesLegales } from './legales';
-import { ID, carta, estadoDePrueba, tipos } from './pruebas/ayudas';
+import { ID, carta, estadoDePrueba, tipos, aplicarAccion, type EstadoPrueba, crearDuelo } from './pruebas/ayudas';
 import { LIMITE_TURNOS } from './reglas';
-import type { EstadoDuelo, IdJugador } from './tipos';
+import type { IdJugador } from './tipos';
 
 const mazoSimple = () =>
   ['base1-7', 'base1-26', 'base1-28', 'base1-41', 'base1-47', 'base1-52', 'base1-60', 'base1-61', 'base1-65', 'base1-67'].flatMap(
@@ -15,12 +15,12 @@ const mazoSimple = () =>
 /** 1 Básico y 19 Pokémon de Fase 1. */
 const mazoUnBasico = () => [carta(ID.rattata), ...Array.from({ length: 19 }, () => carta(ID.charmeleon))];
 
-function duelo(semilla: number): EstadoDuelo {
+function duelo(semilla: number): EstadoPrueba {
   return crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Lucha'], ['Agua']], semilla });
 }
 
 /** Coloca para cada jugador el primer Básico de su mano como Activo, sin Banca. */
-function prepararAmbos(estado: EstadoDuelo): EstadoDuelo {
+function prepararAmbos(estado: EstadoPrueba): EstadoPrueba {
   let e = estado;
   for (const jugador of [0, 1] as IdJugador[]) {
     const activo = e.jugadores[jugador].mano.find((uid) => esBasico(e, uid))!;
