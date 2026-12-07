@@ -689,10 +689,10 @@
   },
   "base1-84": {
     "origen": "manual",
-    "nombre": "PlusPower",
+    "nombre": "PoderPlus",
     "poderes": null,
     "ataques": null,
-    "texto": "Une PlusPower a tu Pokémon Activo. Al final de tu turno, descarta PlusPower. Si el ataque de ese Pokémon hace daño al Pokémon Defensor (después de aplicar la Debilidad), el ataque hace 10 de daño más al Pokémon Defensor."
+    "texto": "Une PoderPlus a tu Pokémon Activo. Al final de tu turno, descarta PoderPlus. Si el ataque de ese Pokémon hace daño al Pokémon Defensor (después de aplicar la Debilidad), el ataque hace 10 de daño más al Pokémon Defensor."
   },
   "base1-85": {
     "origen": "pendiente",
@@ -731,7 +731,7 @@
   },
   "base1-90": {
     "origen": "manual",
-    "nombre": "Superpoción",
+    "nombre": "Super Poción",
     "poderes": null,
     "ataques": null,
     "texto": "Descarta 1 Energía unida a 1 de tus Pokémon para quitar hasta 4 contadores de daño de ese Pokémon."
@@ -752,7 +752,7 @@
   },
   "base1-93": {
     "origen": "manual",
-    "nombre": "Ráfaga de Viento",
+    "nombre": "Golpe de viento",
     "poderes": null,
     "ataques": null,
     "texto": "Elige 1 de los Pokémon en Banca de tu rival y cámbialo por su Pokémon Activo. Cuenta como Partidario: solo puedes jugar 1 Partidario por turno."
@@ -773,7 +773,7 @@
   },
   "base1-96": {
     "origen": "manual",
-    "nombre": "Energía Doble Incolora",
+    "nombre": "Doble Energía Incolora",
     "poderes": null,
     "ataques": null,
     "texto": "Proporciona 2 Energías Incoloras. Se une a 1 de tus Pokémon desde la mano, sin gastar la Energía de tu Zona; solo puedes unir 1 Energía especial por turno. No es una Energía básica y cuenta como una sola carta de Energía."

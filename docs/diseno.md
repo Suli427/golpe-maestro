@@ -109,7 +109,7 @@ El duelo usa las reglas de Pokémon TCG Pocket con cartas del TCG clásico, adap
 | Elemento de la carta clásica | Cómo funciona aquí |
 | --- | --- |
 | Energía básica | No va en el mazo; la genera la Zona de Energía. Los costes de ataque impresos se respetan |
-| Energía especial | Carta del mazo que se une desde la mano como efecto: no gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Incolora = 2 Incoloras) |
+| Energía especial | Carta del mazo que se une desde la mano como efecto: no gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Energía Incolora = 2 Incoloras) |
 | Cartas de Premio | Se convierten en puntos: cada Pokémon da los que daba en Premios (normal 1; EX, GX, V y ex 2; VMAX 3) |
 | «Busca Energía en tu mazo o pila de descartes» | Se toma de la Zona de Energía |
 | Banca de 5 | Banca de 3 |
