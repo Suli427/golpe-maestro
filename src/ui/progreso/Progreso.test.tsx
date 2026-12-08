@@ -193,7 +193,7 @@ describe('Selección de run', () => {
   it('con Contactos y Bolsillo secreto se eligen el mazo y la carta antes de empezar', async () => {
     const { useRun } = await import('../run/almacen');
     useRun.getState().salir();
-    conProgreso({ mejoras: ['contactos', 'bolsillo-secreto'], coleccion: ['base5-36'] });
+    conProgreso({ mejoras: ['contactos', 'bolsillo-secreto'], coleccion: ['base5-4', 'base5-36'] });
     render(<App />);
     fireEvent.click(boton('Empezar una run'));
     fireEvent.click(boton('Infiltrarse'));
@@ -201,6 +201,8 @@ describe('Selección de run', () => {
     fireEvent.click(boton('Empezar'));
     expect(screen.getByRole('heading', { name: 'Preparativos' })).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Mazo inicial de Lucha/));
+    // La carta estrella de Giovanni no se ofrece.
+    expect(screen.queryByRole('button', { name: 'Elegir Dark Charizard' })).not.toBeInTheDocument();
     fireEvent.click(boton('Elegir Dark Gloom'));
     expect(boton('Elegir Dark Gloom')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(boton('Empezar'));

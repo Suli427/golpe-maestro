@@ -4,7 +4,7 @@
 import {
   OPCIONES_BOTIN,
   REINTENTOS,
-  cartaDeLaEpoca,
+  cartaValidaParaBolsillo,
   cartasEstrella,
   cartasRobables,
   resumenObjetivos,
@@ -93,10 +93,10 @@ export function mazosDisponibles(progreso: Progreso, def: DefinicionRun): string
   return tieneMejora(progreso, 'contactos') ? [...def.mazosIniciales] : def.mazosIniciales.slice(0, 1);
 }
 
-/** Cartas de tu colección que puedes llevar en el Bolsillo secreto (vacío sin la mejora). */
+/** Cartas de tu colección que puedes llevar en el Bolsillo secreto: de la época y sin las cartas estrella (vacío sin la mejora). */
 export function cartasParaBolsillo(progreso: Progreso, def: DefinicionRun): string[] {
   if (!tieneMejora(progreso, 'bolsillo-secreto')) return [];
-  return progreso.coleccion.filter((id) => cartaDeLaEpoca(def, id));
+  return progreso.coleccion.filter((id) => cartaValidaParaBolsillo(def, id));
 }
 
 /** Opciones de una run nueva con las mejoras compradas. Lo elegido sin la mejora se ignora. */

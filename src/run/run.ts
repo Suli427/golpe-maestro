@@ -106,6 +106,11 @@ export function cartaDeLaEpoca(def: DefinicionRun, id: string): boolean {
   }
 }
 
+/** ¿Puede ir la carta en el Bolsillo secreto? De la época de la run y que no sea una carta estrella de sus jefes. */
+export function cartaValidaParaBolsillo(def: DefinicionRun, id: string): boolean {
+  return cartaDeLaEpoca(def, id) && !cartasEstrella(def).includes(id);
+}
+
 export function crearRun(def: DefinicionRun, semilla: number, nombre: string, opciones: OpcionesRun = {}): EstadoRun {
   const valido = validarNombre(nombre);
   if (!valido) throw new Error(`Nombre no válido: «${nombre}».`);
@@ -113,6 +118,7 @@ export function crearRun(def: DefinicionRun, semilla: number, nombre: string, op
   if (!clave || !def.mazosIniciales.includes(clave)) throw new Error(`La run ${def.id} no tiene el mazo inicial «${String(clave)}».`);
   const bolsillo = opciones.bolsillo ?? null;
   if (bolsillo !== null && !cartaDeLaEpoca(def, bolsillo)) throw new Error(`La carta ${bolsillo} no es de la época de la run.`);
+  if (bolsillo !== null && !cartaValidaParaBolsillo(def, bolsillo)) throw new Error(`La carta estrella ${bolsillo} no puede ir en el Bolsillo secreto.`);
   const opcionesBotin = opciones.opcionesBotin ?? OPCIONES_BOTIN;
   const reintentos = opciones.reintentos ?? REINTENTOS;
   if (!Number.isInteger(opcionesBotin) || opcionesBotin < 1) throw new Error('Número de cartas de botín no válido.');

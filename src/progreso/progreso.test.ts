@@ -194,17 +194,27 @@ describe('Mejoras', () => {
   });
 
   it('Bolsillo secreto: una carta de tu colección de la época entra en la colección de la run', () => {
-    const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-4', 'base5-36'] };
-    expect(cartasParaBolsillo(progreso, def)).toEqual(['base5-4', 'base5-36']);
-    const run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: 'base5-4' }));
-    expect(run.bolsillo).toBe('base5-4');
-    expect(run.coleccion).toContain('base5-4');
+    const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-36', 'base5-56'] };
+    expect(cartasParaBolsillo(progreso, def)).toEqual(['base5-36', 'base5-56']);
+    const run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: 'base5-36' }));
+    expect(run.bolsillo).toBe('base5-36');
+    expect(run.coleccion).toContain('base5-36');
     expect(run.coleccion).toHaveLength(21);
-    expect(run.mazo).not.toContain('base5-4');
+    expect(run.mazo).not.toContain('base5-36');
     // Una carta que no está en tu colección se ignora.
     expect(opcionesDeRun(progreso, def, { bolsillo: 'base1-4' }).bolsillo).toBeNull();
     // crearRun rechaza cartas de otra época.
     expect(() => crearRun(def, 1, NOMBRE, { bolsillo: 'no-existe' })).toThrow(/época/);
+  });
+
+  it('Bolsillo secreto: las cartas estrella de los jefes no se pueden llevar', () => {
+    // Dark Charizard (base5-4) es la carta estrella de Giovanni.
+    const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-4', 'base5-36'] };
+    expect(cartasParaBolsillo(progreso, def)).toEqual(['base5-36']);
+    expect(opcionesDeRun(progreso, def, { bolsillo: 'base5-4' }).bolsillo).toBeNull();
+    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: 'base5-4' })).toThrow(/carta estrella/);
+    // Solo con cartas estrella en la colección, no hay nada que elegir.
+    expect(cartasParaBolsillo({ ...progreso, coleccion: ['base5-4'] }, def)).toEqual([]);
   });
 
   it('la carta del bolsillo se puede poner en el mazo con el editor', () => {
