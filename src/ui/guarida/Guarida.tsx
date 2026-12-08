@@ -107,9 +107,31 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
         </div>
       </section>
 
+      <VerTutorial />
       <BorrarProgreso />
       {detalle && <DetalleCarta id={detalle} alCerrar={cerrar} />}
     </main>
+  );
+}
+
+/** Vuelve a activar el tutorial del primer duelo. */
+function VerTutorial() {
+  const visto = useProgreso((s) => s.progreso.tutorialVisto);
+  const marcarTutorial = useProgreso((s) => s.marcarTutorial);
+  const textos = datosGuarida.tutorial;
+  return (
+    <section aria-labelledby="titulo-tutorial-guarida" className="ficha tutorial-guarida">
+      <h2 id="titulo-tutorial-guarida" className="antetitulo">
+        {textos.titulo}
+      </h2>
+      <p>{textos.texto}</p>
+      <button type="button" className="boton-secundario" disabled={!visto} onClick={() => marcarTutorial(false)}>
+        {textos.boton}
+      </button>
+      <p className="nota-borrado" role="status">
+        {visto ? '' : textos.hecho}
+      </p>
+    </section>
   );
 }
 

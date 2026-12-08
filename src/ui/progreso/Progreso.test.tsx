@@ -164,6 +164,16 @@ describe('Guarida', () => {
     expect(within(vitrina).getByRole('img', { name: 'Carta estrella sin conseguir' })).toBeInTheDocument();
   });
 
+  it('«Ver tutorial otra vez» vuelve a activar el tutorial del primer duelo', () => {
+    conProgreso({ tutorialVisto: true });
+    abrirGuarida();
+    fireEvent.click(boton('Ver tutorial otra vez'));
+    expect(useProgreso.getState().progreso.tutorialVisto).toBe(false);
+    expect(guardado().tutorialVisto).toBe(false);
+    expect(screen.getByText('El tutorial saldrá en tu próximo duelo.')).toBeInTheDocument();
+    expect(boton('Ver tutorial otra vez')).toBeDisabled();
+  });
+
   it('borrar el progreso pide confirmación y borra también la run guardada', () => {
     conProgreso({ reputacion: 200, mejoras: ['plan-b'], coleccion: ['base5-4'] });
     localStorage.setItem(CLAVE_RUN, '{}');

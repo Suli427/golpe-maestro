@@ -97,6 +97,8 @@ export interface AlmacenProgreso {
   marcarRobadas(ids: readonly string[]): void;
   /** Suma lo conseguido en una run terminada y devuelve la reputación ganada. */
   terminarRun(run: EstadoRun, def: DefinicionRun): Reputacion;
+  /** Marca el tutorial del primer duelo como visto (o lo vuelve a activar con false). */
+  marcarTutorial(visto: boolean): void;
   /** Borra todo el progreso y la run guardada. */
   borrarTodo(): void;
   /** Vuelve a leer localStorage (tests). */
@@ -126,6 +128,10 @@ export const useProgreso = create<AlmacenProgreso>()((set, get) => {
         ids.filter((id) => ROBABLES.has(id)),
       );
       if (nuevo !== actual) guardar(nuevo);
+    },
+
+    marcarTutorial(visto) {
+      if (get().progreso.tutorialVisto !== visto) guardar({ ...get().progreso, tutorialVisto: visto });
     },
 
     terminarRun(run, def) {

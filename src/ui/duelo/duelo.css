@@ -447,11 +447,82 @@
   text-align: right;
 }
 
-.ayuda-seleccion {
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
+/* --- Banda de guía del turno (fase 7b) --- */
+
+.banda-guia {
+  border-radius: 12px;
+  background: var(--dorado-fondo);
+  border: 1px solid var(--dorado);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.banda-guia.banda-espera {
+  background: var(--panel);
+  border-color: var(--borde);
+  color: var(--texto-suave);
+}
+
+.banda-frase {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.banda-accion {
   color: var(--dorado);
+}
+
+.pasos-turno {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.paso-turno {
+  padding: 3px 8px;
+  border-radius: 10px;
+  border: 1px solid #5a4a22;
+  color: var(--texto-medio);
+}
+
+.paso-turno.paso-actual {
+  border-color: var(--dorado);
+  background: var(--dorado);
+  color: #1a1405;
+  font-weight: 700;
+}
+
+.paso-turno.paso-listo {
+  color: var(--texto-suave);
+  border-color: var(--borde);
+}
+
+/* Con algo seleccionado, lo que no es destino se atenúa. */
+.pokemon.atenuado {
+  opacity: 0.45;
+}
+
+/* --- Motivo de un ataque no disponible --- */
+
+.ataque-con-motivo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ataque-con-motivo .boton-ataque {
+  width: 100%;
+}
+
+.motivo-ataque {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--texto-suave);
 }
 
 /* --- Mano --- */
@@ -545,6 +616,51 @@
 .boton-principal:disabled,
 .boton-secundario:disabled {
   opacity: 0.4;
+}
+
+/* «Terminar turno»: dorado solo cuando no queda nada útil; si no, solo el borde. */
+.boton-terminar {
+  flex: 1.4;
+}
+
+.boton-terminar-pendiente {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--dorado);
+  background: transparent;
+  color: var(--dorado) !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.boton-terminar-pendiente:disabled {
+  opacity: 0.4;
+}
+
+.fila-acciones {
+  position: relative;
+}
+
+.confirmar-terminar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--dorado);
+  background: var(--panel);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirmar-terminar p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* --- Hoja inferior (decisiones y paneles) --- */
@@ -930,4 +1046,233 @@
 
 .objetivo-fallido:not(.marca-objetivo) {
   text-decoration: line-through;
+}
+
+/* --- Animaciones de la fase 7b (todas por debajo de 600 ms) --- */
+
+.duelo {
+  position: relative;
+}
+
+/* Daño flotante sobre el Pokémon. */
+.flotante-dano {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ff6b6b;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  animation: subir-dano 550ms ease-out forwards;
+}
+
+.pokemon-banca .flotante-dano {
+  font-size: 16px;
+}
+
+.flotante-debilidad {
+  font-family: Inter, sans-serif;
+  font-size: 10px;
+  color: var(--dorado);
+}
+
+@keyframes subir-dano {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.8);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px) scale(1);
+  }
+}
+
+/* Energía que se une: un pulso del color del tipo. */
+.pulso-energia {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 var(--color-energia);
+  animation: pulso-energia 450ms ease-out forwards;
+}
+
+@keyframes pulso-energia {
+  from {
+    box-shadow: 0 0 0 0 var(--color-energia);
+    opacity: 1;
+  }
+  to {
+    box-shadow: 0 0 0 10px var(--color-energia);
+    opacity: 0;
+  }
+}
+
+/* Monedas y KO, en una capa sobre el campo. */
+.capa-efectos {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.efecto-monedas,
+.efecto-ko {
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--texto-medio);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  animation: aparecer-efecto 550ms ease-out forwards;
+}
+
+.efecto-monedas .cara {
+  color: var(--dorado);
+}
+
+.efecto-monedas .cruz {
+  color: var(--texto);
+}
+
+.efecto-ko {
+  border-color: #e8643c;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff8a65;
+}
+
+.efecto-ko.ko-propio {
+  color: var(--texto);
+}
+
+@keyframes aparecer-efecto {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* Carta que llega a la mano. */
+.carta-mano.llega-mano {
+  animation: llega-mano 380ms ease-out;
+}
+
+@keyframes llega-mano {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flotante-dano,
+  .pulso-energia,
+  .capa-efectos {
+    display: none;
+  }
+
+  .carta-mano.llega-mano {
+    animation: none;
+  }
+}
+
+/* Tutorial del primer duelo: burbuja dorada bajo la parte de la que habla. */
+.burbuja-tutorial {
+  position: relative;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f2b544;
+  color: #1a1405;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: aparecer-efecto 300ms ease-out;
+}
+.burbuja-tutorial h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.burbuja-tutorial p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.flecha-tutorial {
+  position: absolute;
+  top: -7px;
+  left: 34px;
+  width: 14px;
+  height: 14px;
+  background: #f2b544;
+  transform: rotate(45deg);
+}
+.botones-tutorial {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.burbuja-tutorial .botones-tutorial button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.burbuja-tutorial .boton-saltar-tutorial {
+  border: 1px solid #1a1405;
+  background: transparent;
+  color: #1a1405;
+}
+.burbuja-tutorial .boton-entendido {
+  border: none;
+  background: #1a1405;
+  color: #f2b544;
+}
+.botones-tutorial button:focus-visible {
+  outline: 3px solid #1a1405;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .burbuja-tutorial {
+    animation: none;
+  }
+}
+/* La flecha apunta a los ataques y a «Terminar turno», que están a la derecha. */
+.burbuja-ataques .flecha-tutorial {
+  left: 55%;
+}
+.burbuja-acciones .flecha-tutorial {
+  left: 72%;
 }

@@ -1,12 +1,15 @@
 // Pantalla de duelo: tú contra la IA. Solo pinta la vista del humano y sus acciones legales.
 
-import { useEffect } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import tutorial from '../../story/tutorial.json';
 import type { CartaPokemon } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
 import { esDecisionPropia, type Accion, type PokemonEnJuego, type VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
 import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
+import type { EfectoVisual } from './efectos';
+import { accionesUtiles, guiaDelTurno, motivoAtaque } from './guia';
 import { PanelDecision } from './PanelDecision';
 import {
   AvisoRivalEligiendo,
@@ -18,6 +21,7 @@ import {
   PanelPreparacion,
   PanelRetirada,
 } from './Paneles';
+import { useProgreso } from '../progreso/almacen';
 import { COLOR_TIPO, HUMANO, IA } from './textos';
 import './duelo.css';
 
@@ -57,8 +61,61 @@ function destinos(seleccion: Seleccion | null, legales: readonly Accion[], vista
   return mapa;
 }
 
+/** Animaciones sobre un Pokémon en juego: daño flotante y Energía que se une. */
+function efectosSobre(efectos: readonly EfectoVisual[], uid: string): ReactNode {
+  const propios = efectos.filter((e) => 'carta' in e && e.carta === uid && (e.tipo === 'dano' || e.tipo === 'energia'));
+  if (propios.length === 0) return null;
+  return propios.map((e) =>
+    e.tipo === 'dano' ? (
+      <span key={e.id} className="flotante-dano" aria-hidden="true">
+        −{e.valor}
+        {e.debilidad && <span className="flotante-debilidad">¡Debilidad!</span>}
+      </span>
+    ) : e.tipo === 'energia' ? (
+      <span
+        key={e.id}
+        className="pulso-energia"
+        aria-hidden="true"
+        style={{ '--color-energia': e.energia ? COLOR_TIPO[e.energia] : '#F2B544' } as CSSProperties}
+      />
+    ) : null,
+  );
+}
+
+/** Capa con lo que no va sobre un Pokémon: monedas y KO. */
+function CapaEfectos() {
+  const efectos = useDuelo((s) => s.efectos);
+  const conocidas = useDuelo((s) => s.conocidas);
+  const nombres = useDuelo((s) => s.nombres);
+  const visibles = efectos.filter((e) => e.tipo === 'monedas' || e.tipo === 'ko');
+  if (visibles.length === 0) return null;
+  return (
+    <div className="capa-efectos" aria-hidden="true">
+      {visibles.map((e) =>
+        e.tipo === 'monedas' ? (
+          <span key={e.id} className="efecto-monedas">
+            {e.caras.length === 1 ? 'Moneda' : 'Monedas'}{' '}
+            {e.jugador === HUMANO ? '' : `de ${nombres.rival}`}:{' '}
+            {e.caras.map((cara, i) => (
+              <b key={i} className={cara ? 'cara' : 'cruz'}>
+                {cara ? 'cara' : 'cruz'}
+                {i < e.caras.length - 1 ? ', ' : ''}
+              </b>
+            ))}
+          </span>
+        ) : e.tipo === 'ko' ? (
+          <span key={e.id} className={`efecto-ko${e.jugador === HUMANO ? ' ko-propio' : ''}`}>
+            ¡KO! {conocidas[e.carta] ? textoDe(conocidas[e.carta]!).nombre : ''}
+          </span>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
 function Rival({ vista }: { vista: VistaJugador }) {
   const verDetalle = useDuelo((s) => s.verDetalle);
+  const efectos = useDuelo((s) => s.efectos);
   const nombreRival = useDuelo((s) => s.nombres.rival);
   const rival = vista.jugadores[IA];
   const activo = rival.activo;
@@ -80,7 +137,14 @@ function Rival({ vista }: { vista: VistaJugador }) {
         {Array.from({ length: MAX_BANCA }, (_, i) => {
           const p = rival.banca[i];
           return p ? (
-            <PokemonEnJuegoVisual key={p.carta} pokemon={p} id={vista.cartas[p.carta]!} tamano="banca" alDetalle={() => verDetalle(vista.cartas[p.carta]!)} />
+            <PokemonEnJuegoVisual
+              key={p.carta}
+              pokemon={p}
+              id={vista.cartas[p.carta]!}
+              tamano="banca"
+              alDetalle={() => verDetalle(vista.cartas[p.carta]!)}
+              extra={efectosSobre(efectos, p.carta)}
+            />
           ) : (
             <HuecoBanca key={i} etiqueta="" />
           );
@@ -89,7 +153,13 @@ function Rival({ vista }: { vista: VistaJugador }) {
       <div className="fila-activo-rival">
         {activo ? (
           <>
-            <PokemonEnJuegoVisual pokemon={activo} id={vista.cartas[activo.carta]!} tamano="activo" alDetalle={() => verDetalle(vista.cartas[activo.carta]!)} />
+            <PokemonEnJuegoVisual
+              pokemon={activo}
+              id={vista.cartas[activo.carta]!}
+              tamano="activo"
+              alDetalle={() => verDetalle(vista.cartas[activo.carta]!)}
+              extra={efectosSobre(efectos, activo.carta)}
+            />
             <div className="datos-activo-rival">
               <span>Daño {activo.dano}</span>
               {debilidad && <span>Debilidad {debilidad}</span>}
@@ -119,6 +189,37 @@ function Franja({ vista }: { vista: VistaJugador }) {
   );
 }
 
+/** Banda de guía: qué puedes hacer ahora y los pasos del turno (Energía, Cartas, Atacar). */
+function BandaGuia({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+  const seleccion = useDuelo((s) => s.seleccion);
+  const nombreRival = useDuelo((s) => s.nombres.rival);
+  if (vista.fase === 'preparacion' || vista.fase === 'terminado') return null;
+  const guia = guiaDelTurno(vista, legales, seleccion);
+  if (!guia) {
+    const texto = vista.jugadorActual === IA ? `Turno de ${nombreRival}…` : 'Esperando una elección…';
+    return (
+      <div className="banda-guia banda-espera" role="status">
+        <span className="banda-frase">{texto}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="banda-guia" role="status">
+      <span className="banda-frase">
+        Tu turno · <span className="banda-accion">{guia.frase}</span>
+      </span>
+      <ol className="pasos-turno" aria-label="Pasos del turno">
+        {guia.pasos.map((p, i) => (
+          <li key={p.clave} className={`paso-turno paso-${p.estado}`}>
+            <span aria-hidden="true">{p.estado === 'listo' ? '✓' : i + 1}</span> {p.nombre}
+            <span className="solo-lectores">{p.estado === 'actual' ? ': ahora' : p.estado === 'pendiente' ? ': pendiente' : ': nada pendiente'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function BotonesAtaque({ vista, legales, activo }: { vista: VistaJugador; legales: readonly Accion[]; activo: PokemonEnJuego }) {
   const enviar = useDuelo((s) => s.enviar);
   const id = vista.cartas[activo.carta]!;
@@ -130,23 +231,32 @@ function BotonesAtaque({ vista, legales, activo }: { vista: VistaJugador; legale
       {carta.ataques.map((ataque, i) => {
         const accion = legales.find((a) => a.tipo === 'atacar' && a.ataque === i);
         const nombre = texto.ataques[i]?.nombre ?? ataque.nombre;
+        // En tu turno, por qué no se puede usar (fuera de él no se explica nada).
+        const motivo = !accion && vista.fase === 'turno' && vista.jugadorActual === HUMANO ? motivoAtaque(vista, i, legales) : null;
         return (
-          <button
-            key={i}
-            type="button"
-            className={`boton-ataque${accion ? ' disponible' : ''}`}
-            disabled={!accion}
-            onClick={() => accion && enviar(accion)}
-            aria-label={`Atacar con ${nombre}${ataque.dano ? `, ${ataque.dano} de daño` : ''}. Coste: ${ataque.coste.join(', ') || 'ninguno'}`}
-          >
-            <span className="energias" aria-hidden="true">
-              {ataque.coste.map((t, j) => (
-                <PuntoEnergia key={j} tipo={t} tamano={10} />
-              ))}
-            </span>
-            <span className="ataque-nombre">{nombre}</span>
-            <span className="ataque-dano">{ataque.dano ?? ''}</span>
-          </button>
+          <div key={i} className="ataque-con-motivo">
+            <button
+              type="button"
+              className={`boton-ataque${accion ? ' disponible' : ''}`}
+              disabled={!accion}
+              onClick={() => accion && enviar(accion)}
+              aria-describedby={motivo ? `motivo-ataque-${i}` : undefined}
+              aria-label={`Atacar con ${nombre}${ataque.dano ? `, ${ataque.dano} de daño` : ''}. Coste: ${ataque.coste.join(', ') || 'ninguno'}`}
+            >
+              <span className="energias" aria-hidden="true">
+                {ataque.coste.map((t, j) => (
+                  <PuntoEnergia key={j} tipo={t} tamano={10} />
+                ))}
+              </span>
+              <span className="ataque-nombre">{nombre}</span>
+              <span className="ataque-dano">{ataque.dano ?? ''}</span>
+            </button>
+            {motivo && (
+              <span id={`motivo-ataque-${i}`} className="motivo-ataque">
+                {motivo}
+              </span>
+            )}
+          </div>
         );
       })}
       {poderes.map((a) => {
@@ -162,11 +272,12 @@ function BotonesAtaque({ vista, legales, activo }: { vista: VistaJugador; legale
   );
 }
 
-function Propio({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+function Propio({ vista, legales, burbuja }: { vista: VistaJugador; legales: readonly Accion[]; burbuja: ReactNode }) {
   const seleccion = useDuelo((s) => s.seleccion);
   const enviar = useDuelo((s) => s.enviar);
   const jugarConDestino = useDuelo((s) => s.jugarConDestino);
   const verDetalle = useDuelo((s) => s.verDetalle);
+  const efectos = useDuelo((s) => s.efectos);
   const yo = vista.jugadores[HUMANO];
   const mapa = destinos(seleccion, legales, vista);
 
@@ -184,8 +295,10 @@ function Propio({ vista, legales }: { vista: VistaJugador; legales: readonly Acc
       tamano={tamano}
       propio={tamano === 'activo'}
       destino={mapa.has(p.carta)}
+      atenuado={seleccion !== null && seleccion.tipo !== 'retirada' && !mapa.has(p.carta)}
       alTocar={mapa.has(p.carta) ? () => tocar(p.carta) : undefined}
       alDetalle={() => verDetalle(vista.cartas[p.carta]!)}
+      extra={efectosSobre(efectos, p.carta)}
     />
   );
   const bajar = mapa.get('banca');
@@ -195,6 +308,7 @@ function Propio({ vista, legales }: { vista: VistaJugador; legales: readonly Acc
         {yo.activo ? pokemon(yo.activo, 'activo') : <span className="activo-vacio">Sin Activo</span>}
         {yo.activo && <BotonesAtaque vista={vista} legales={legales} activo={yo.activo} />}
       </div>
+      {burbuja}
       <div className="fila-banca" aria-label="Tu Banca">
         {Array.from({ length: MAX_BANCA }, (_, i) => {
           const p = yo.banca[i];
@@ -250,6 +364,8 @@ function ZonaYPuntos({ vista, legales }: { vista: VistaJugador; legales: readonl
 
 function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
   const seleccion = useDuelo((s) => s.seleccion);
+  const efectos = useDuelo((s) => s.efectos);
+  const llegan = new Set(efectos.flatMap((e) => (e.tipo === 'llegaMano' ? [e.carta] : [])));
   const seleccionar = useDuelo((s) => s.seleccionar);
   const enviar = useDuelo((s) => s.enviar);
   const verDetalle = useDuelo((s) => s.verDetalle);
@@ -272,6 +388,7 @@ function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accio
             key={uid}
             id={id}
             seleccionada={seleccionada}
+            llega={llegan.has(uid)}
             jugable={conObjetivo || jugar !== undefined}
             subtitulo={clase(id, REGISTRO[id]?.entrenador?.cuentaComoPartidario)}
             alTocar={alTocar}
@@ -286,6 +403,10 @@ function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accio
 function Acciones({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
   const enviar = useDuelo((s) => s.enviar);
   const seleccionar = useDuelo((s) => s.seleccionar);
+  const [confirmando, setConfirmando] = useState(false);
+  const puedeAtacar = legales.some((a) => a.tipo === 'atacar');
+  // Dorado solo cuando ya no queda nada útil por hacer.
+  const listo = accionesUtiles(legales).length === 0;
   const activo = vista.jugadores[HUMANO].activo;
   const coste = activo ? (cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon).costeRetirada : 0;
   const puedeRetirar = legales.some((a) => a.tipo === 'retirar');
@@ -295,10 +416,101 @@ function Acciones({ vista, legales }: { vista: VistaJugador; legales: readonly A
       <button type="button" className="boton-secundario" disabled={!puedeRetirar} onClick={() => seleccionar({ tipo: 'retirada' })}>
         Retirar ({coste})
       </button>
-      <button type="button" className="boton-principal" disabled={!pasar} onClick={() => pasar && enviar(pasar)}>
+      <button
+        type="button"
+        className={listo ? 'boton-principal boton-terminar' : 'boton-terminar boton-terminar-pendiente'}
+        disabled={!pasar}
+        onClick={() => {
+          if (!pasar) return;
+          if (puedeAtacar) setConfirmando(true);
+          else enviar(pasar);
+        }}
+      >
         Terminar turno
       </button>
+      {confirmando && pasar && (
+        <div className="confirmar-terminar" role="alertdialog" aria-labelledby="titulo-confirmar-terminar">
+          <p id="titulo-confirmar-terminar">Aún puedes atacar. ¿Terminar el turno sin atacar?</p>
+          <div className="hoja-botones">
+            <button type="button" className="boton-secundario" autoFocus onClick={() => setConfirmando(false)}>
+              Seguir jugando
+            </button>
+            <button
+              type="button"
+              className="boton-principal"
+              onClick={() => {
+                setConfirmando(false);
+                enviar(pasar);
+              }}
+            >
+              Terminar turno
+            </button>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+type AnclaTutorial = 'zona' | 'propio' | 'ataques' | 'mano' | 'acciones';
+
+/**
+ * Tutorial del primer duelo de una run: un consejo cada vez, en una burbuja bajo la parte
+ * de la pantalla de la que habla. Los dos primeros avanzan solos al elegir la Energía de la
+ * Zona y al unirla. Al terminarlo o saltarlo queda visto en el progreso.
+ */
+function useTutorial(vista: VistaJugador, legales: readonly Accion[]) {
+  const enRun = useDuelo((s) => s.run !== null);
+  const seleccion = useDuelo((s) => s.seleccion);
+  const visto = useProgreso((s) => s.progreso.tutorialVisto);
+  const marcarTutorial = useProgreso((s) => s.marcarTutorial);
+  // Solo se guardan 0 (aún con la Energía) o del 2 en adelante; el 1 sale de la selección.
+  const [pasoGuardado, setPaso] = useState(0);
+  const activo = enRun && !visto && vista.fase === 'turno' && vista.jugadorActual === HUMANO && seleccion?.tipo !== 'retirada';
+  const puedeUnir = legales.some((a) => a.tipo === 'unirEnergia');
+  const zonaElegida = seleccion?.tipo === 'zona';
+
+  // Avance automático: con la Energía de la Zona elegida se pasa al consejo 2 y, al unirla
+  // (ya no se puede unir otra), al 3. Se ajusta durante el render, sin efecto.
+  const uniendo = activo && zonaElegida && puedeUnir;
+  const [uniendoAntes, setUniendoAntes] = useState(uniendo);
+  if (uniendo !== uniendoAntes) {
+    setUniendoAntes(uniendo);
+    if (uniendoAntes && activo && !puedeUnir && pasoGuardado < 2) setPaso(2);
+  }
+  const paso = pasoGuardado >= 2 ? pasoGuardado : zonaElegida ? 1 : 0;
+
+  const consejo = tutorial.consejos[paso];
+  // El primer consejo espera a un turno con Energía en la Zona.
+  if (!activo || !consejo || (paso === 0 && !puedeUnir)) return null;
+  const terminar = () => marcarTutorial(true);
+  return {
+    ancla: consejo.ancla as AnclaTutorial,
+    titulo: tutorial.titulo.replace('{n}', String(paso + 1)).replace('{total}', String(tutorial.consejos.length)),
+    texto: consejo.texto,
+    automatico: 'avance' in consejo,
+    saltar: terminar,
+    siguiente: () => (paso + 1 >= tutorial.consejos.length ? terminar() : setPaso(paso + 1)),
+  };
+}
+
+function BurbujaTutorial({ consejo }: { consejo: NonNullable<ReturnType<typeof useTutorial>> }) {
+  return (
+    <section className={`burbuja-tutorial burbuja-${consejo.ancla}`} aria-labelledby="titulo-tutorial" aria-live="polite">
+      <span className="flecha-tutorial" aria-hidden="true" />
+      <h2 id="titulo-tutorial">{consejo.titulo}</h2>
+      <p>{consejo.texto}</p>
+      <div className="botones-tutorial">
+        <button type="button" className="boton-saltar-tutorial" onClick={consejo.saltar}>
+          {tutorial.saltar}
+        </button>
+        {!consejo.automatico && (
+          <button type="button" className="boton-entendido" onClick={consejo.siguiente}>
+            {tutorial.entendido}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -335,6 +547,8 @@ export function Duelo() {
   const seleccion = useDuelo((s) => s.seleccion);
   const seleccionar = useDuelo((s) => s.seleccionar);
   const nombres = useDuelo((s) => s.nombres);
+  const consejo = useTutorial(vista, legales);
+  const burbuja = (ancla: AnclaTutorial) => consejo?.ancla === ancla && <BurbujaTutorial key={consejo.titulo} consejo={consejo} />;
 
   // Turno de la IA: una acción cada PAUSA_IA_MS, para que se pueda seguir en la franja.
   useEffect(() => {
@@ -353,13 +567,6 @@ export function Duelo() {
     return () => window.removeEventListener('keydown', tecla);
   }, [seleccion, seleccionar]);
 
-  const ayuda =
-    seleccion?.tipo === 'zona'
-      ? 'Toca un Pokémon para unirle la Energía'
-      : seleccion?.tipo === 'mano'
-        ? 'Toca un destino marcado (o la carta otra vez para anular)'
-        : null;
-
   return (
     <div className="duelo" aria-label={`Duelo contra ${nombres.rival}`}>
       <h1 className="solo-lectores">
@@ -367,15 +574,16 @@ export function Duelo() {
       </h1>
       <Rival vista={vista} />
       <Franja vista={vista} />
-      <Propio vista={vista} legales={legales} />
+      <BandaGuia vista={vista} legales={legales} />
+      <Propio vista={vista} legales={legales} burbuja={burbuja('ataques')} />
+      {burbuja('propio')}
       <ZonaYPuntos vista={vista} legales={legales} />
-      {ayuda && (
-        <p className="ayuda-seleccion" role="status">
-          {ayuda}
-        </p>
-      )}
+      {burbuja('zona')}
       <Mano vista={vista} legales={legales} />
+      {burbuja('mano')}
       <Acciones vista={vista} legales={legales} />
+      {burbuja('acciones')}
+      <CapaEfectos />
       <PanelActual vista={vista} legales={legales} />
       {historialAbierto && <Historial />}
       {detalle && <DetalleCarta id={detalle} />}

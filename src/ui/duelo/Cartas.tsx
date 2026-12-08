@@ -174,13 +174,15 @@ interface PropsPokemon {
   destino?: boolean;
   /** Tu Activo (borde dorado). */
   propio?: boolean;
+  /** Atenuado: hay algo seleccionado y este Pokémon no es un destino. */
+  atenuado?: boolean;
   alTocar?: () => void;
   alDetalle: () => void;
   extra?: ReactNode;
 }
 
 /** Un Pokémon en juego: nombre, PS, imagen, barra de vida, Energías y estados. */
-export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, alTocar, alDetalle, extra }: PropsPokemon) {
+export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, atenuado, alTocar, alDetalle, extra }: PropsPokemon) {
   const carta = cartaDeCatalogo(id) as CartaPokemon;
   const nombre = textoDe(id).nombre;
   const restante = Math.max(0, carta.ps - pokemon.dano);
@@ -191,7 +193,7 @@ export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, alT
   return (
     <button
       type="button"
-      className={`pokemon pokemon-${tamano}${destino ? ' es-destino' : ''}${propio ? ' es-propio' : ''}`}
+      className={`pokemon pokemon-${tamano}${destino ? ' es-destino' : ''}${propio ? ' es-propio' : ''}${atenuado ? ' atenuado' : ''}`}
       style={{ borderColor: destino ? undefined : color }}
       aria-label={`${nombre}, ${restante} de ${carta.ps} PS${lista.length ? `, ${lista.join(', ')}` : ''}${
         pokemon.energias.length ? `, ${pokemon.energias.length} Energías` : ''
@@ -237,19 +239,21 @@ export function clase(id: string, cuentaComoPartidario: boolean | undefined): st
 interface PropsMano {
   id: string;
   seleccionada: boolean;
+  /** Acaba de llegar a la mano (animación de entrada). */
+  llega?: boolean;
   jugable: boolean;
   subtitulo: string;
   alTocar?: () => void;
   alDetalle: () => void;
 }
 
-export function CartaMano({ id, seleccionada, jugable, subtitulo, alTocar, alDetalle }: PropsMano) {
+export function CartaMano({ id, seleccionada, llega, jugable, subtitulo, alTocar, alDetalle }: PropsMano) {
   const pulsacion = usePulsacion(jugable ? alTocar : undefined, alDetalle);
   const nombre = textoDe(id).nombre;
   return (
     <button
       type="button"
-      className={`carta-mano${seleccionada ? ' seleccionada' : ''}${jugable ? '' : ' no-jugable'}`}
+      className={`carta-mano${seleccionada ? ' seleccionada' : ''}${jugable ? '' : ' no-jugable'}${llega ? ' llega-mano' : ''}`}
       aria-pressed={seleccionada}
       aria-label={`${nombre} (${subtitulo})${jugable ? '' : ', no se puede jugar ahora'}`}
       {...pulsacion}

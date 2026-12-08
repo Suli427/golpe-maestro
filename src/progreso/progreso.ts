@@ -65,6 +65,8 @@ export interface Progreso {
   runsCompletadas: string[];
   /** Última run terminada (éxito o fracaso), o null. */
   ultimaRun: UltimaRun | null;
+  /** Si ya se vio (o se saltó) el tutorial del primer duelo. */
+  tutorialVisto: boolean;
 }
 
 export const PROGRESO_VACIO: Progreso = {
@@ -75,6 +77,7 @@ export const PROGRESO_VACIO: Progreso = {
   medallas: {},
   runsCompletadas: [],
   ultimaRun: null,
+  tutorialVisto: false,
 };
 
 export function tieneMejora(progreso: Progreso, id: IdMejora): boolean {
@@ -165,6 +168,7 @@ export function aplicarFinDeRun(progreso: Progreso, run: EstadoRun, def: Definic
   return {
     reputacion,
     progreso: {
+      ...progreso,
       reputacion: progreso.reputacion + reputacion.total,
       mejoras: progreso.mejoras,
       coleccion: unir(progreso.coleccion, run.botin.filter((id) => robables.has(id))),
@@ -232,6 +236,8 @@ export function sanearProgreso(datos: unknown, robables: ReadonlySet<string>, es
     medallas,
     runsCompletadas: listaDe(d.runsCompletadas, (x) => runs.has(x)),
     ultimaRun: sanearUltimaRun(d.ultimaRun, runs),
+    // Lo guardado antes de la fase 7b no lo tiene: el tutorial sale una vez.
+    tutorialVisto: d.tutorialVisto === true,
   };
 }
 

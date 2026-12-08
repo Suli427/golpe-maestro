@@ -7,7 +7,10 @@ import { crearIA } from '../../ai';
 import { quienActua, validarMazo } from '../../engine';
 import { ID, estadoDePrueba, type JugadorDePrueba } from '../../engine/pruebas/ayudas';
 import { App } from '../App';
-import { PAUSA_IA_MS, useDuelo } from './almacen';
+import type { ConfigDuelo } from '../../engine';
+import { PROGRESO_VACIO } from '../../progreso';
+import { useProgreso } from '../progreso/almacen';
+import { PAUSA_IA_MS, useDuelo, type DueloDeRun } from './almacen';
 import { Duelo } from './Duelo';
 import { JUGADOR, RIVAL } from './mazos';
 
@@ -148,6 +151,122 @@ describe('Pantalla de duelo', () => {
     fireEvent.click(within(fin).getByRole('button', { name: 'Jugar otra vez' }));
     expect(useDuelo.getState().estado.fase).toBe('preparacion');
     expect(screen.getByRole('region', { name: 'Prepara tu equipo' })).toBeInTheDocument();
+  });
+});
+
+describe('Duelo guiado', () => {
+  it('la banda dice qué hacer y marca los pasos del turno', () => {
+    montar({ activo: ID.machop, banca: [ID.diglett], mano: [ID.rattata], tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' }, { activo: NEUTRO });
+    const banda = screen.getByRole('status');
+    expect(banda).toHaveTextContent('Tu turno · Une una Energía a un Pokémon');
+    const pasos = within(screen.getByRole('list', { name: 'Pasos del turno' })).getAllByRole('listitem');
+    expect(pasos.map((p) => p.className)).toEqual(['paso-turno paso-actual', 'paso-turno paso-pendiente', 'paso-turno paso-listo']);
+    fireEvent.click(screen.getByRole('button', { name: /^Zona de Energía/ }));
+    // Con la Zona elegida, lo que no es destino se atenúa.
+    expect(screen.getByRole('button', { name: /^Diglett/ })).not.toHaveClass('atenuado');
+    expect(screen.getByRole('button', { name: /^Dragonair/ })).not.toHaveClass('atenuado');
+    fireEvent.click(screen.getByRole('button', { name: /^Machop/ }));
+    expect(screen.getByRole('status')).toHaveTextContent('Tu turno · Juega cartas de tu mano');
+    expect(within(screen.getByRole('list', { name: 'Pasos del turno' })).getAllByRole('listitem')[0]).toHaveClass('paso-listo');
+  });
+
+  it('bajo un ataque no disponible se explica por qué', () => {
+    montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] }, tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' }, { activo: NEUTRO });
+    const golpe = screen.getByRole('button', { name: /^Atacar con Golpe Especial/ });
+    expect(golpe).toBeDisabled();
+    expect(golpe).toHaveAccessibleDescription(/^Faltan 2 Energías: 1 Lucha y 1 de cualquier tipo\./);
+    expect(screen.getByRole('button', { name: /^Atacar con Puñetazo/ })).not.toHaveAccessibleDescription();
+  });
+
+  it('«Terminar turno» pide confirmación si aún puedes atacar y es dorado sin nada útil', () => {
+    montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: NEUTRO });
+    const terminar = screen.getByRole('button', { name: 'Terminar turno' });
+    expect(terminar).toHaveClass('boton-terminar-pendiente');
+    fireEvent.click(terminar);
+    const dialogo = screen.getByRole('alertdialog');
+    expect(dialogo).toHaveTextContent('Aún puedes atacar');
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Seguir jugando' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(useDuelo.getState().estado.jugadorActual).toBe(0);
+    fireEvent.click(terminar);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Terminar turno' }));
+    expect(useDuelo.getState().estado.jugadorActual).toBe(1);
+  });
+
+  it('sin nada útil, «Terminar turno» es dorado y pasa sin preguntar', () => {
+    montar({ activo: ID.hitmonchan }, { activo: NEUTRO });
+    const terminar = screen.getByRole('button', { name: 'Terminar turno' });
+    expect(terminar).toHaveClass('boton-principal');
+    fireEvent.click(terminar);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(useDuelo.getState().estado.jugadorActual).toBe(1);
+  });
+
+  it('el daño de un ataque se ve flotando sobre el Pokémon', () => {
+    montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: NEUTRO });
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Puñetazo/ }));
+    expect(document.querySelector('.flotante-dano')).toHaveTextContent('−20');
+  });
+});
+
+describe('Tutorial del primer duelo', () => {
+  const run: DueloDeRun = {
+    config: {} as ConfigDuelo,
+    nombres: { jugador: 'Tú', rival: 'Recluta' },
+    objetivos: [],
+    textosResultado: { victoria: 'Ganas', derrota: 'Pierdes', empate: 'Empate' },
+    alTerminar: () => {},
+  };
+  const consejo = () => screen.queryByRole('region', { name: /^Primer duelo · Consejo/ });
+
+  function montarRun(enRun = true) {
+    useDuelo.getState().iniciar({
+      estado: estadoDePrueba({
+        jugadores: [{ activo: ID.machop, banca: [ID.diglett], mano: [ID.rattata], tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' }, { activo: NEUTRO }],
+      }),
+      ...(enRun ? { run } : {}),
+    });
+    return render(<Duelo />);
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    useProgreso.getState().recargar();
+  });
+
+  it('avanza solo con la Energía, después con «Entendido», y al acabar queda visto', () => {
+    montarRun();
+    expect(consejo()).toHaveAccessibleName('Primer duelo · Consejo 1 de 5');
+    fireEvent.click(screen.getByRole('button', { name: /^Zona de Energía/ }));
+    expect(consejo()).toHaveAccessibleName('Primer duelo · Consejo 2 de 5');
+    expect(within(consejo()!).queryByRole('button', { name: 'Entendido' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Machop/ }));
+    expect(consejo()).toHaveAccessibleName('Primer duelo · Consejo 3 de 5');
+    for (const n of [4, 5]) {
+      fireEvent.click(screen.getByRole('button', { name: 'Entendido' }));
+      expect(consejo()).toHaveAccessibleName(`Primer duelo · Consejo ${n} de 5`);
+    }
+    expect(useProgreso.getState().progreso.tutorialVisto).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Entendido' }));
+    expect(consejo()).not.toBeInTheDocument();
+    expect(useProgreso.getState().progreso.tutorialVisto).toBe(true);
+  });
+
+  it('«Saltar tutorial» lo marca como visto', () => {
+    montarRun();
+    fireEvent.click(screen.getByRole('button', { name: 'Saltar tutorial' }));
+    expect(consejo()).not.toBeInTheDocument();
+    expect(useProgreso.getState().progreso.tutorialVisto).toBe(true);
+  });
+
+  it('no sale si ya se vio ni fuera de una run', () => {
+    useProgreso.setState({ progreso: { ...PROGRESO_VACIO, tutorialVisto: true } });
+    const { unmount } = montarRun();
+    expect(consejo()).not.toBeInTheDocument();
+    unmount();
+    useProgreso.setState({ progreso: PROGRESO_VACIO });
+    montarRun(false);
+    expect(consejo()).not.toBeInTheDocument();
   });
 });
 

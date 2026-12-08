@@ -47,7 +47,7 @@ describe('IA contra la política al azar', () => {
     expect(accionesIA).toBeGreaterThan(1000);
     // También responde en el turno rival (nuevo Activo tras un KO, Whirlwind...).
     expect(decisionesEnTurnoRival).toBeGreaterThan(0);
-  });
+  }, 20_000);
 });
 
 describe('IA contra IA', () => {

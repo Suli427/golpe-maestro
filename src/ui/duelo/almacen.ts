@@ -28,6 +28,7 @@ import {
   type Objetivo,
   type SeguimientoObjetivos,
 } from '../../run';
+import { efectosDeEventos, type EfectoVisual } from './efectos';
 import { JUGADOR, RIVAL, TEXTOS_RESULTADO } from './mazos';
 import { HUMANO, IA, crearNombres, describirEvento } from './textos';
 
@@ -90,6 +91,8 @@ export interface AlmacenDuelo {
   objetivos: Objetivo[];
   estadosObjetivos: EstadoObjetivo[];
   seguimiento: SeguimientoObjetivos;
+  /** Efectos visuales de la última acción (daño, KO, monedas, Energía, cartas a la mano). */
+  efectos: EfectoVisual[];
 
   /** Empieza un duelo nuevo con los mazos fijos (o con el estado dado, en los tests). */
   iniciar(opciones?: { semilla?: number; estado?: EstadoDuelo; ia?: Participante; run?: DueloDeRun }): void;
@@ -144,6 +147,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
       historial: [...historial, ...lineas],
       ultima: lineas.length > 0 ? lineas.map((l) => l.texto) : get().ultima,
       seleccion: null,
+      efectos: efectosDeEventos(visibles.eventos, HUMANO),
     });
   };
 
@@ -164,6 +168,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     objetivos: [],
     estadosObjetivos: [],
     seguimiento: SEGUIMIENTO_INICIAL,
+    efectos: [],
 
     iniciar(opciones = {}) {
       const run = opciones.run ?? null;
@@ -191,6 +196,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         seleccion: null,
         detalle: null,
         historialAbierto: false,
+        efectos: [],
         ia: opciones.ia ?? crearIA(),
       });
     },
@@ -212,6 +218,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         seleccion: null,
         detalle: null,
         historialAbierto: false,
+        efectos: [],
         ia: crearIA(),
       });
     },

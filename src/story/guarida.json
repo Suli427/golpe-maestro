@@ -30,5 +30,11 @@
     "objetivos": "Todos los objetivos",
     "secretos": "Todos los secretos"
   },
+  "tutorial": {
+    "titulo": "Tutorial",
+    "texto": "Los consejos del primer duelo te explican la Zona de Energía, la mano, los ataques y cuándo terminar el turno.",
+    "boton": "Ver tutorial otra vez",
+    "hecho": "El tutorial saldrá en tu próximo duelo."
+  },
   "avisoRuns": "Las demás organizaciones llegarán más adelante."
 }

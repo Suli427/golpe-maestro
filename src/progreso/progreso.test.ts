@@ -253,7 +253,14 @@ describe('Datos guardados', () => {
       medallas: { [def.id]: { completada: true, objetivos: false, secretos: false } },
       runsCompletadas: [def.id],
       ultimaRun: null,
+      tutorialVisto: false,
     });
+  });
+
+  it('el tutorial: solo cuenta como visto con true', () => {
+    expect(sanear({ tutorialVisto: true }).tutorialVisto).toBe(true);
+    expect(sanear({ tutorialVisto: 'sí' }).tutorialVisto).toBe(false);
+    expect(sanear({}).tutorialVisto).toBe(false);
   });
 
   it('la última run: se conserva si es válida y se descarta si no', () => {

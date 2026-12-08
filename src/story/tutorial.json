@@ -1,0 +1,29 @@
+{
+  "titulo": "Primer duelo · Consejo {n} de {total}",
+  "saltar": "Saltar tutorial",
+  "entendido": "Entendido",
+  "consejos": [
+    {
+      "ancla": "zona",
+      "texto": "Cada turno, la Zona de Energía genera 1 Energía. Tócala para elegirla.",
+      "avance": "elegirZona"
+    },
+    {
+      "ancla": "propio",
+      "texto": "Has elegido la Energía de la Zona. Ahora toca un Pokémon con borde dorado para unírsela.",
+      "avance": "unirEnergia"
+    },
+    {
+      "ancla": "mano",
+      "texto": "Estas son tus cartas. Las atenuadas no se pueden jugar ahora. Mantén pulsada una carta (o pulsa «i») para leerla entera."
+    },
+    {
+      "ancla": "ataques",
+      "texto": "Tus ataques están bajo tu Activo. Si uno no está disponible, debajo pone por qué. Atacar termina tu turno."
+    },
+    {
+      "ancla": "acciones",
+      "texto": "«Terminar turno» se pone dorado cuando ya no te queda nada útil. Cumple los objetivos del atraco para llevarte más botín."
+    }
+  ]
+}
