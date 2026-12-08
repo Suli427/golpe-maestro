@@ -8,7 +8,7 @@ export * from './acciones';
 export * from './errores';
 export * from './reglas';
 export * from './mazo';
-export { crearDuelo, aplicarAccion, type ConfigDuelo, type ResultadoAccion } from './duelo';
+export { crearDuelo, aplicarAccion, type ConfigDuelo, type ModificadoresJugador, type ResultadoAccion } from './duelo';
 export { accionesLegales } from './legales';
 export { vistaJugador, eventosVisibles, quienActua, accionesLegalesDe, esDecisionPropia } from './vista';
 export type { VistaJugador, JugadorVisible, DecisionAjena, EventoVisible } from './vista';

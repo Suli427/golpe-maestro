@@ -6,7 +6,7 @@ import type { Accion, PokemonEnJuego, VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { useDuelo } from './almacen';
 import { ImagenCarta, PuntoEnergia } from './Cartas';
-import { TEXTOS_RESULTADO } from './mazos';
+import type { EstadoObjetivo, Objetivo } from '../../run';
 import { HUMANO, textoResultado } from './textos';
 
 /** Hoja inferior con título y botones. */
@@ -195,8 +195,64 @@ export function AvisoRivalEligiendo({ motivo }: { motivo: string }) {
   );
 }
 
+const MARCA_OBJETIVO: Record<EstadoObjetivo, string> = { pendiente: '○', cumplido: '✓', fallido: '✗' };
+
+/** Lista de objetivos de atraco con su estado. */
+export function ListaObjetivos({ objetivos, estados }: { objetivos: readonly Objetivo[]; estados: readonly EstadoObjetivo[] }) {
+  return (
+    <ul className="lista-objetivos" aria-label="Objetivos de atraco">
+      {objetivos.map((o, i) => {
+        const estado = estados[i] ?? 'pendiente';
+        return (
+          <li key={i} className={`objetivo objetivo-${estado}`}>
+            <span aria-hidden="true">{MARCA_OBJETIVO[estado]}</span> {o.texto}
+            <span className="solo-lectores">: {estado}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Indicador pequeño de objetivos durante el duelo: cumplidos sobre el total; al tocarlo, la lista. */
+export function IndicadorObjetivos() {
+  const objetivos = useDuelo((s) => s.objetivos);
+  const estados = useDuelo((s) => s.estadosObjetivos);
+  const [abierto, setAbierto] = useState(false);
+  if (objetivos.length === 0) return null;
+  const cumplidos = estados.filter((e) => e === 'cumplido').length;
+  return (
+    <div className="indicador-objetivos">
+      <button
+        type="button"
+        className="boton-objetivos"
+        aria-expanded={abierto}
+        onClick={() => setAbierto(!abierto)}
+        aria-label={`Objetivos de atraco: ${cumplidos} de ${objetivos.length} cumplidos`}
+      >
+        <span className="marcas-objetivo" aria-hidden="true">
+          {estados.map((e, i) => (
+            <span key={i} className={`marca-objetivo objetivo-${e}`}>
+              {MARCA_OBJETIVO[e]}
+            </span>
+          ))}
+        </span>
+        <span className="etiqueta-objetivos" aria-hidden="true">
+          objetivos
+        </span>
+      </button>
+      {abierto && <ListaObjetivos objetivos={objetivos} estados={estados} />}
+    </div>
+  );
+}
+
 export function PanelFin({ vista }: { vista: VistaJugador }) {
   const iniciar = useDuelo((s) => s.iniciar);
+  const continuar = useDuelo((s) => s.continuar);
+  const enRun = useDuelo((s) => s.run !== null);
+  const textos = useDuelo((s) => s.textosResultado);
+  const objetivos = useDuelo((s) => s.objetivos);
+  const estados = useDuelo((s) => s.estadosObjetivos);
   if (!vista.resultado) return null;
   const resultado = textoResultado(vista.resultado);
   const titulo = resultado === 'victoria' ? 'Victoria' : resultado === 'derrota' ? 'Derrota' : 'Empate';
@@ -204,13 +260,20 @@ export function PanelFin({ vista }: { vista: VistaJugador }) {
     <div className="fondo-modal">
       <div className={`modal modal-fin fin-${resultado}`} role="dialog" aria-modal="true" aria-label={titulo}>
         <h2>{titulo}</h2>
-        <p>{TEXTOS_RESULTADO[resultado]}</p>
+        <p>{textos[resultado]}</p>
         <p className="marcador">
           Tú {vista.jugadores[HUMANO].puntos} · Rival {vista.jugadores[1].puntos}
         </p>
-        <button type="button" className="boton-principal" autoFocus onClick={() => iniciar()}>
-          Jugar otra vez
-        </button>
+        {objetivos.length > 0 && <ListaObjetivos objetivos={objetivos} estados={estados} />}
+        {enRun ? (
+          <button type="button" className="boton-principal" autoFocus onClick={continuar}>
+            Continuar
+          </button>
+        ) : (
+          <button type="button" className="boton-principal" autoFocus onClick={() => iniciar()}>
+            Jugar otra vez
+          </button>
+        )}
       </div>
     </div>
   );

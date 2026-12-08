@@ -1,0 +1,198 @@
+{
+  "id": "run-a",
+  "nombre": "Team Rocket",
+  "descripcion": "Infíltrate en el Team Rocket y desvalija a Giovanni. Cartas de la era original.",
+  "provisional": "Textos de relleno: el guion definitivo llega en la fase 5c.",
+  "series": ["base1", "base2", "base3", "base5"],
+  "mazoInicial": "inicial",
+  "personajes": {
+    "urraca": { "nombre": "La Urraca", "color": "#2F3A56" },
+    "recluta": { "nombre": "Recluta del Team Rocket", "color": "#7A2E3A" },
+    "comandante": { "nombre": "Comandante del Team Rocket", "color": "#5B2C83" },
+    "giovanni": { "nombre": "Giovanni", "color": "#8A5A12" },
+    "handsome": { "nombre": "Handsome", "color": "#3C6E57" }
+  },
+  "resultadoDuelo": {
+    "victoria": "Victoria. El botín te espera.",
+    "derrota": "Derrota. Esta vez te han pillado.",
+    "empate": "Empate. En una run cuenta como derrota."
+  },
+  "fin": {
+    "exito": "Sales por la puerta de atrás con los bolsillos llenos. El Team Rocket tardará en hacer inventario.",
+    "fracaso": "Te echan del edificio antes de llegar a la caja fuerte. Otra vez será."
+  },
+  "escenas": [
+    {
+      "tipo": "narracion",
+      "texto": "El Team Rocket busca reclutas. Tú buscas su caja fuerte. Con un poco de suerte, nadie notará la diferencia."
+    },
+    {
+      "tipo": "decision",
+      "texto": "En la puerta piden credenciales. ¿Cómo entras?",
+      "opciones": [
+        {
+          "efecto": "credenciales",
+          "texto": "Presentar credenciales falsas",
+          "coste": "En todos los duelos de la run, el rival empieza con 4 cartas en la mano en vez de 5. El botín no cambia."
+        },
+        {
+          "efecto": "soborno",
+          "texto": "Sobornar al portero",
+          "coste": "Empiezas cada duelo con 1 punto, pero eliges una carta menos de botín tras cada victoria (puedes quedarte sin botín)."
+        },
+        {
+          "efecto": "ganarte-puesto",
+          "texto": "Ganarte el puesto",
+          "coste": "Sin ventaja en los duelos, pero eliges una carta más de botín tras cada victoria."
+        }
+      ]
+    },
+    {
+      "tipo": "mazo",
+      "texto": "Antes de entrar, revisa tu mazo y los tipos de tu Zona de Energía."
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "recluta", "texto": "¿Tú eres el nuevo? Primero tendrás que vencerme." },
+        { "quien": "urraca", "texto": "Claro. Así aprendo cómo funciona esto." },
+        { "quien": "recluta", "texto": "¡Prepárate para los problemas!" }
+      ]
+    },
+    {
+      "id": "duelo-recluta",
+      "tipo": "duelo",
+      "rival": "recluta",
+      "quien": "recluta",
+      "objetivos": [
+        { "tipo": "ganarAntesDeTurno", "turno": 8, "texto": "Gana antes de tu turno 8" },
+        { "tipo": "koCarta", "nombre": "Dark Gloom", "texto": "Deja fuera de combate a Dark Gloom" }
+      ],
+      "victoria": "recluta-victoria",
+      "derrota": "recluta-derrota"
+    },
+    {
+      "id": "recluta-derrota",
+      "tipo": "dialogo",
+      "siguiente": "duelo-recluta",
+      "lineas": [
+        { "quien": "recluta", "texto": "¿Eso es todo? Vuelve cuando sepas jugar." },
+        { "quien": "urraca", "texto": "Era un calentamiento. Otra vez." }
+      ]
+    },
+    {
+      "id": "recluta-victoria",
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "recluta", "texto": "Vale, vale. Estás dentro." },
+        { "quien": "urraca", "texto": "Y tu mazo, un poco más ligero." }
+      ]
+    },
+    {
+      "tipo": "botin",
+      "texto": "El recluta no vigila su mazo. Llévate algo."
+    },
+    {
+      "tipo": "mazo",
+      "texto": "Ajusta tu mazo con lo que has conseguido."
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "comandante", "texto": "Un recluta nuevo que gana a la primera. Sospechoso." },
+        { "quien": "urraca", "texto": "Talento natural." },
+        { "quien": "comandante", "texto": "Veamos cuánto te dura." }
+      ]
+    },
+    {
+      "id": "duelo-comandante",
+      "tipo": "duelo",
+      "rival": "comandante",
+      "quien": "comandante",
+      "objetivos": [
+        { "tipo": "koCarta", "nombre": "Dark Alakazam", "texto": "Deja fuera de combate a Dark Alakazam" },
+        { "tipo": "sinPerderPokemon", "texto": "Gana sin perder ningún Pokémon" }
+      ],
+      "victoria": "comandante-victoria",
+      "derrota": "comandante-derrota"
+    },
+    {
+      "id": "comandante-derrota",
+      "tipo": "dialogo",
+      "siguiente": "duelo-comandante",
+      "lineas": [
+        { "quien": "comandante", "texto": "Lo sabía. No eres de los nuestros." },
+        { "quien": "urraca", "texto": "Todavía no. Dame otra oportunidad." }
+      ]
+    },
+    {
+      "id": "comandante-victoria",
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "comandante", "texto": "Giovanni querrá conocerte." },
+        { "quien": "urraca", "texto": "Qué casualidad. Yo también quiero conocer su caja fuerte." }
+      ]
+    },
+    {
+      "tipo": "botin",
+      "texto": "El comandante ha dejado su maletín abierto."
+    },
+    {
+      "tipo": "mazo",
+      "texto": "Último ajuste antes del jefe."
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "giovanni", "texto": "Así que tú eres quien está vaciando mis almacenes." },
+        { "quien": "urraca", "texto": "Solo hago inventario." },
+        { "quien": "giovanni", "texto": "Entonces cuenta bien lo que vas a perder." }
+      ]
+    },
+    {
+      "id": "duelo-giovanni",
+      "tipo": "duelo",
+      "rival": "giovanni",
+      "quien": "giovanni",
+      "objetivos": [
+        { "tipo": "koCarta", "nombre": "Dark Charizard", "texto": "Deja fuera de combate a Dark Charizard" },
+        { "tipo": "ganarAntesDeTurno", "turno": 10, "texto": "Gana antes de tu turno 10" }
+      ],
+      "victoria": "giovanni-victoria",
+      "derrota": "giovanni-derrota"
+    },
+    {
+      "id": "giovanni-derrota",
+      "tipo": "dialogo",
+      "siguiente": "duelo-giovanni",
+      "lineas": [
+        { "quien": "giovanni", "texto": "Decepcionante. Sacadlo de aquí." },
+        { "quien": "urraca", "texto": "Antes, la revancha." }
+      ]
+    },
+    {
+      "id": "giovanni-victoria",
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "giovanni", "texto": "Imposible..." },
+        { "quien": "urraca", "texto": "Me llevo esto. Por las molestias." }
+      ]
+    },
+    {
+      "tipo": "botin",
+      "texto": "La caja fuerte de Giovanni está abierta. Su carta estrella viene contigo.",
+      "estrella": "base5-4"
+    },
+    {
+      "tipo": "narracion",
+      "texto": "Suenan las alarmas. Sales por el conducto de ventilación con el botín a la espalda."
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "handsome", "texto": "Otro robo en una guarida criminal. Alguien les está haciendo el trabajo sucio..." },
+        { "quien": "handsome", "texto": "...y pienso averiguar quién." }
+      ]
+    }
+  ]
+}

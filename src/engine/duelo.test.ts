@@ -30,6 +30,27 @@ function prepararAmbos(estado: EstadoPrueba): EstadoPrueba {
 }
 
 describe('crearDuelo', () => {
+  it('aplica los modificadores iniciales: mano de 4 y puntos de partida', () => {
+    const e = crearDuelo({
+      mazos: [mazoSimple(), mazoSimple()],
+      tiposEnergia: [['Lucha'], ['Agua']],
+      semilla: 3,
+      modificadores: [{ puntosIniciales: 1 }, { manoInicial: 4 }],
+    });
+    expect(e.jugadores[0].mano).toHaveLength(5);
+    expect(e.jugadores[0].puntos).toBe(1);
+    expect(e.jugadores[1].mano).toHaveLength(4);
+    expect(e.jugadores[1].mazo).toHaveLength(16);
+    expect(e.jugadores[1].mano.some((uid) => esBasico(e, uid))).toBe(true);
+    expect(e.jugadores[1].puntos).toBe(0);
+  });
+
+  it('rechaza una mano inicial fuera de rango', () => {
+    expect(() =>
+      crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Lucha'], ['Agua']], semilla: 3, modificadores: [{ manoInicial: 0 }, {}] }),
+    ).toThrow();
+  });
+
   it('reparte 5 cartas a cada jugador y deja 15 en el mazo', () => {
     const e = duelo(1);
     for (const j of e.jugadores) {

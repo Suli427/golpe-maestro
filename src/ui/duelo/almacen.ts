@@ -13,11 +13,22 @@ import {
   quienActua,
   vistaJugador,
   type Accion,
+  type ConfigDuelo,
   type EstadoDuelo,
   type Participante,
+  type Resultado,
   type VistaJugador,
 } from '../../engine';
-import { JUGADOR, RIVAL } from './mazos';
+import {
+  SEGUIMIENTO_INICIAL,
+  contarCumplidos,
+  evaluarObjetivos,
+  seguirEventos,
+  type EstadoObjetivo,
+  type Objetivo,
+  type SeguimientoObjetivos,
+} from '../../run';
+import { JUGADOR, RIVAL, TEXTOS_RESULTADO } from './mazos';
 import { HUMANO, IA, crearNombres, describirEvento } from './textos';
 
 /** Pausa entre las acciones de la IA, para que se puedan seguir. */
@@ -36,6 +47,16 @@ export interface LineaHistorial {
   inicioTurno: boolean;
 }
 
+/** Duelo que forma parte de una run: configuración, objetivos y a quién avisar al terminar. */
+export interface DueloDeRun {
+  config: ConfigDuelo;
+  nombres: { jugador: string; rival: string };
+  objetivos: Objetivo[];
+  textosResultado: Record<'victoria' | 'derrota' | 'empate', string>;
+  /** Se llama con «Continuar» en el panel final. */
+  alTerminar(resultado: Resultado, cumplidos: number): void;
+}
+
 export interface AlmacenDuelo {
   /** Estado completo del motor: solo lo usa el almacén. */
   estado: EstadoDuelo;
@@ -51,9 +72,19 @@ export interface AlmacenDuelo {
   detalle: string | null;
   historialAbierto: boolean;
   ia: Participante;
+  nombres: { jugador: string; rival: string };
+  textosResultado: Record<'victoria' | 'derrota' | 'empate', string>;
+  /** Duelo de una run en curso; null en el duelo de prueba. */
+  run: DueloDeRun | null;
+  /** Objetivos de atraco y su estado, a partir de los eventos que ve el humano. */
+  objetivos: Objetivo[];
+  estadosObjetivos: EstadoObjetivo[];
+  seguimiento: SeguimientoObjetivos;
 
   /** Empieza un duelo nuevo con los mazos fijos (o con el estado dado, en los tests). */
-  iniciar(opciones?: { semilla?: number; estado?: EstadoDuelo; ia?: Participante }): void;
+  iniciar(opciones?: { semilla?: number; estado?: EstadoDuelo; ia?: Participante; run?: DueloDeRun }): void;
+  /** Panel final de un duelo de run: avisa a la run del resultado. */
+  continuar(): void;
   /** Aplica una acción del humano. Ignora las que no son legales. */
   enviar(accion: Accion): void;
   /** Juega una carta que pide un Pokémon de destino y responde la decisión con él. */
@@ -78,7 +109,7 @@ export function leTocaALaIA(estado: EstadoDuelo): boolean {
 
 export const useDuelo = create<AlmacenDuelo>()((set, get) => {
   const aplicar = (accion: Accion) => {
-    const { estado, conocidas, historial } = get();
+    const { estado, conocidas, historial, objetivos } = get();
     const resultado = aplicarAccion(estado, accion);
     const visibles = eventosVisibles(resultado.estado, resultado.eventos, HUMANO);
     const nuevasConocidas = { ...conocidas, ...visibles.cartas, ...vistaJugador(resultado.estado, HUMANO).cartas };
@@ -88,8 +119,11 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
       const texto = describirEvento(evento, nombres);
       if (texto) lineas.push({ id: ++contadorLineas, texto, inicioTurno: evento.tipo === 'inicioTurno' });
     }
+    const seguimiento = seguirEventos(get().seguimiento, visibles.eventos, nuevasConocidas, HUMANO);
     set({
       ...derivar(resultado.estado),
+      seguimiento,
+      estadosObjetivos: evaluarObjetivos(objetivos, seguimiento, resultado.estado.resultado ?? null, HUMANO),
       conocidas: nuevasConocidas,
       historial: [...historial, ...lineas],
       ultima: lineas.length > 0 ? lineas.map((l) => l.texto) : get().ultima,
@@ -108,16 +142,32 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     detalle: null,
     historialAbierto: false,
     ia: crearIA(),
+    nombres: { jugador: JUGADOR.nombre, rival: RIVAL.nombre },
+    textosResultado: TEXTOS_RESULTADO,
+    run: null,
+    objetivos: [],
+    estadosObjetivos: [],
+    seguimiento: SEGUIMIENTO_INICIAL,
 
     iniciar(opciones = {}) {
+      const run = opciones.run ?? null;
       const estado =
         opciones.estado ??
-        crearDuelo({
-          mazos: [JUGADOR.mazo, RIVAL.mazo],
-          tiposEnergia: [JUGADOR.tiposEnergia, RIVAL.tiposEnergia],
-          semilla: opciones.semilla ?? Math.floor(Math.random() * 2 ** 31),
-        });
+        crearDuelo(
+          run?.config ?? {
+            mazos: [JUGADOR.mazo, RIVAL.mazo],
+            tiposEnergia: [JUGADOR.tiposEnergia, RIVAL.tiposEnergia],
+            semilla: opciones.semilla ?? Math.floor(Math.random() * 2 ** 31),
+          },
+        );
+      const objetivos = run?.objetivos ?? [];
       set({
+        run,
+        nombres: run?.nombres ?? { jugador: JUGADOR.nombre, rival: RIVAL.nombre },
+        textosResultado: run?.textosResultado ?? TEXTOS_RESULTADO,
+        objetivos,
+        seguimiento: SEGUIMIENTO_INICIAL,
+        estadosObjetivos: evaluarObjetivos(objetivos, SEGUIMIENTO_INICIAL, null, HUMANO),
         ...derivar(estado),
         conocidas: { ...vistaJugador(estado, HUMANO).cartas },
         historial: [],
@@ -127,6 +177,12 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         historialAbierto: false,
         ia: opciones.ia ?? crearIA(),
       });
+    },
+
+    continuar() {
+      const { run, estado, estadosObjetivos } = get();
+      if (!run || !estado.resultado) return;
+      run.alTerminar(estado.resultado, contarCumplidos(estadosObjetivos));
     },
 
     enviar(accion) {

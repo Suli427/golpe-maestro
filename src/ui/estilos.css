@@ -69,6 +69,13 @@ body {
   cursor: pointer;
 }
 
+.boton-inicio-secundario {
+  margin-top: 0.75rem;
+  background: transparent;
+  color: #e9edf5;
+  border: 1px solid #2a3650;
+}
+
 .boton-inicio:focus-visible {
   outline: 3px solid #f2b544;
   outline-offset: 3px;

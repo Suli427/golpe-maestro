@@ -7,12 +7,12 @@ import { esDecisionPropia, type Accion, type PokemonEnJuego, type VistaJugador }
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
 import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
-import { JUGADOR, RIVAL } from './mazos';
 import { PanelDecision } from './PanelDecision';
 import {
   AvisoRivalEligiendo,
   DetalleCarta,
   Historial,
+  IndicadorObjetivos,
   PanelFin,
   PanelNuevoActivo,
   PanelPreparacion,
@@ -59,6 +59,7 @@ function destinos(seleccion: Seleccion | null, legales: readonly Accion[], vista
 
 function Rival({ vista }: { vista: VistaJugador }) {
   const verDetalle = useDuelo((s) => s.verDetalle);
+  const nombreRival = useDuelo((s) => s.nombres.rival);
   const rival = vista.jugadores[IA];
   const activo = rival.activo;
   const cartaActivo = activo ? (cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon) : null;
@@ -67,11 +68,12 @@ function Rival({ vista }: { vista: VistaJugador }) {
     <section className="zona-rival" aria-label="Rival">
       <div className="fila-info">
         <div className="info-jugador">
-          <span className="nombre-jugador">{RIVAL.nombre}</span>
+          <span className="nombre-jugador">{nombreRival}</span>
           <span className="info-secundaria">
             Mano {rival.cartasEnMano} · Mazo {rival.cartasEnMazo} · Descarte {rival.descarte.length}
           </span>
         </div>
+        <IndicadorObjetivos />
         <Puntos puntos={rival.puntos} color={COLOR_TIPO.Fuego} etiqueta="Puntos del rival" />
       </div>
       <div className="fila-banca" aria-label="Banca del rival">
@@ -332,6 +334,7 @@ export function Duelo() {
   const historialAbierto = useDuelo((s) => s.historialAbierto);
   const seleccion = useDuelo((s) => s.seleccion);
   const seleccionar = useDuelo((s) => s.seleccionar);
+  const nombres = useDuelo((s) => s.nombres);
 
   // Turno de la IA: una acción cada PAUSA_IA_MS, para que se pueda seguir en la franja.
   useEffect(() => {
@@ -358,9 +361,9 @@ export function Duelo() {
         : null;
 
   return (
-    <div className="duelo" aria-label={`Duelo contra ${RIVAL.nombre}`}>
+    <div className="duelo" aria-label={`Duelo contra ${nombres.rival}`}>
       <h1 className="solo-lectores">
-        {JUGADOR.nombre} contra {RIVAL.nombre}
+        {nombres.jugador} contra {nombres.rival}
       </h1>
       <Rival vista={vista} />
       <Franja vista={vista} />

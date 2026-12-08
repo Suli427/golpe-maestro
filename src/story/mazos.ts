@@ -22,11 +22,17 @@ export const MAZOS_RUN_A: Record<NombreMazoRunA, MazoDefinido> = Object.fromEntr
   ]),
 ) as Record<NombreMazoRunA, MazoDefinido>;
 
+/** Carta del catálogo por su id. */
+export function cartaPorId(id: string): Carta {
+  const carta = porId.get(id);
+  if (!carta) throw new Error(`No existe la carta ${id} en el catálogo.`);
+  return carta;
+}
+
 /** Cartas del catálogo de una lista [id, copias]. */
 export function cartasDe(lista: readonly (readonly [string, number])[]): Carta[] {
   return lista.flatMap(([id, copias]) => {
-    const carta = porId.get(id);
-    if (!carta) throw new Error(`No existe la carta ${id} en el catálogo.`);
+    const carta = cartaPorId(id);
     return Array.from({ length: copias }, () => carta);
   });
 }

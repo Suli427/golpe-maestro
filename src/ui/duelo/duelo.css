@@ -856,3 +856,78 @@
     border-radius: 18px 18px 0 0;
   }
 }
+
+/* --- Objetivos de atraco --- */
+
+.indicador-objetivos {
+  position: relative;
+  margin-left: auto;
+}
+
+.indicador-objetivos .lista-objetivos {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 250px;
+  z-index: 20;
+  border: 1px solid var(--borde);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.boton-objetivos {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 13px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.marcas-objetivo {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.etiqueta-objetivos {
+  font-size: 10px;
+  color: var(--texto-suave);
+}
+
+.marca-objetivo {
+  font-weight: 700;
+}
+
+.lista-objetivos {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--panel-claro, #222d44);
+  font-size: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.objetivo-pendiente {
+  color: var(--texto-medio, #c7d0e0);
+}
+
+.objetivo-cumplido {
+  color: #6fd08c;
+}
+
+.objetivo-fallido {
+  color: #e8828a;
+}
+
+.objetivo-fallido:not(.marca-objetivo) {
+  text-decoration: line-through;
+}

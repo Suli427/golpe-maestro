@@ -31,6 +31,16 @@ export interface ConfigDuelo {
   /** Tipos que genera la Zona de Energía de cada jugador (de 1 a 3, sin Incoloro). */
   tiposEnergia: [readonly TipoEnergia[], readonly TipoEnergia[]];
   semilla: number;
+  /** Ventajas o desventajas iniciales de cada jugador (decisiones de la run). */
+  modificadores?: [ModificadoresJugador, ModificadoresJugador];
+}
+
+/** Cambios en el arranque del duelo para un jugador. */
+export interface ModificadoresJugador {
+  /** Cartas de la mano inicial (por defecto 5; Credenciales falsas: 4 para el rival). */
+  manoInicial?: number;
+  /** Puntos con los que empieza (Soborno: 1). */
+  puntosIniciales?: number;
 }
 
 // --- Creación del duelo ---
@@ -42,7 +52,10 @@ function crearJugador(
   definiciones: Record<string, Carta>,
   instancias: Record<string, string>,
   rng: EstadoRng,
+  modificadores: ModificadoresJugador = {},
 ): { jugador: Jugador; rng: EstadoRng } {
+  const manoInicial = modificadores.manoInicial ?? MANO_INICIAL;
+  if (manoInicial < 1 || manoInicial > MANO_INICIAL) throw new Error(`Jugador ${indice}: mano inicial no válida (${manoInicial}).`);
   if (tiposEnergia.length < 1 || tiposEnergia.length > 3) {
     throw new Error(`Jugador ${indice}: la Zona de Energía necesita de 1 a 3 tipos.`);
   }
@@ -70,7 +83,7 @@ function crearJugador(
     const tirada = barajar(estadoRng, mazo);
     estadoRng = tirada.rng;
     barajado = tirada.valor;
-  } while (!barajado.slice(0, MANO_INICIAL).some(basico));
+  } while (!barajado.slice(0, manoInicial).some(basico));
 
   // Ids de instancia sin información: después de barajar, cada carta recibe un número al azar,
   // sin relación con el orden de la lista del mazo ni con su posición en el mazo barajado.
@@ -90,15 +103,15 @@ function crearJugador(
   return {
     rng: estadoRng,
     jugador: {
-      mazo: uids.slice(MANO_INICIAL),
-      mano: uids.slice(0, MANO_INICIAL),
+      mazo: uids.slice(manoInicial),
+      mano: uids.slice(0, manoInicial),
       descarte: [],
       activo: null,
       banca: [],
       tiposEnergia: [...tiposEnergia],
       energiaDisponible: null,
       energiaSiguiente: siguiente.valor,
-      puntos: 0,
+      puntos: modificadores.puntosIniciales ?? 0,
       preparado: false,
       haRetirado: false,
       partidarioJugado: false,
@@ -113,8 +126,9 @@ export function crearDuelo(config: ConfigDuelo): EstadoDuelo {
   const definiciones: Record<string, Carta> = {};
   const instancias: Record<string, string> = {};
 
-  const j0 = crearJugador(0, config.mazos[0], config.tiposEnergia[0], definiciones, instancias, crearRng(config.semilla));
-  const j1 = crearJugador(1, config.mazos[1], config.tiposEnergia[1], definiciones, instancias, j0.rng);
+  const [m0, m1] = config.modificadores ?? [{}, {}];
+  const j0 = crearJugador(0, config.mazos[0], config.tiposEnergia[0], definiciones, instancias, crearRng(config.semilla), m0);
+  const j1 = crearJugador(1, config.mazos[1], config.tiposEnergia[1], definiciones, instancias, j0.rng, m1);
   const moneda = lanzarMoneda(j1.rng);
   const primerJugador: IdJugador = moneda.valor ? 0 : 1;
 

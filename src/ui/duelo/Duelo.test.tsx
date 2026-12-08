@@ -48,7 +48,7 @@ describe('Pantalla de duelo', () => {
 
   it('desde la página de inicio se entra al duelo y el aviso de fans sigue visible', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Jugar duelo de prueba' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Duelo de prueba' }));
     expect(screen.getByText(RIVAL.nombre)).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent(/proyecto de fans no oficial/i);
     expect(screen.getByRole('region', { name: 'Prepara tu equipo' })).toBeInTheDocument();
