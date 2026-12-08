@@ -123,6 +123,14 @@ describe('Pantalla de duelo', () => {
     fireEvent.click(within(bill).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
+    // Clic derecho sobre una carta de la mano o un Pokémon en juego: detalle, sin menú del navegador.
+    const menu = fireEvent.contextMenu(screen.getByRole('button', { name: /^Bill/ }));
+    expect(menu).toBe(false); // preventDefault
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Bill' })).getByRole('button', { name: 'Cerrar' }));
+    fireEvent.contextMenu(screen.getByRole('button', { name: /^Hitmonchan,/ }));
+    expect(screen.getByRole('dialog', { name: 'Hitmonchan' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
+
     fireEvent.click(screen.getByRole('button', { name: /^Atacar con Puñetazo/ }));
     fireEvent.click(screen.getByRole('button', { name: /Abrir el historial/ }));
     const historial = screen.getByRole('dialog', { name: 'Historial de la partida' });

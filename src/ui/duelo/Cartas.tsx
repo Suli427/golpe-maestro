@@ -12,6 +12,7 @@ const PULSACION_LARGA_MS = 500;
 /**
  * Toque, doble toque y pulsación larga sobre un botón. El toque simple espera un poco por si
  * llega el segundo; con el teclado (Intro o Espacio) actúa en el acto, y la tecla «i» abre el detalle.
+ * En escritorio, el clic derecho abre el detalle en vez del menú contextual del navegador.
  */
 export function usePulsacion(alTocar: (() => void) | undefined, alDetalle: () => void) {
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -66,6 +67,9 @@ export function usePulsacion(alTocar: (() => void) | undefined, alDetalle: () =>
     onPointerCancel: cancelarLarga,
     onContextMenu(e: MouseEvent) {
       e.preventDefault();
+      cancelarLarga();
+      limpiar();
+      alDetalle();
     },
     onKeyDown(e: KeyboardEvent) {
       if (e.key === 'i' || e.key === 'I') {

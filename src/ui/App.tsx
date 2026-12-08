@@ -25,7 +25,7 @@ export function App() {
 
   if (hayRun || pantalla === 'seleccion') {
     return (
-      <div className="pagina">
+      <div className="pagina pagina-run">
         {hayRun ? <PantallaRun /> : <SeleccionRun alSalir={() => setPantalla('inicio')} />}
         <AvisoFans />
       </div>

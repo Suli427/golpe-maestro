@@ -5,6 +5,27 @@
   /* Alto del aviso de fans fijo en el duelo: los paneles inferiores quedan por encima. */
   --alto-aviso: 56px;
   line-height: 1.5;
+  /* Paleta común del duelo, la run y los modales (el detalle de carta se abre en las dos). */
+  --fondo: #0e1320;
+  --panel: #172033;
+  --panel-claro: #222d44;
+  --borde: #2a3650;
+  --texto: #e9edf5;
+  --texto-suave: #9aa6bd;
+  --texto-medio: #c7d0e0;
+  --dorado: #f2b544;
+  --dorado-fondo: #2a2416;
+}
+
+.fondo-modal button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fondo-modal button:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 2px;
 }
 
 * {
@@ -81,12 +102,14 @@ body {
   outline-offset: 3px;
 }
 
-/* En el duelo el aviso queda fijo abajo y siempre visible, también sobre los paneles. */
-.pagina-duelo {
+/* En el duelo y en la run el aviso queda fijo abajo y siempre visible, también sobre los paneles. */
+.pagina-duelo,
+.pagina-run {
   padding-bottom: var(--alto-aviso);
 }
 
-.pagina-duelo .aviso-fans {
+.pagina-duelo .aviso-fans,
+.pagina-run .aviso-fans {
   position: fixed;
   left: 0;
   right: 0;
@@ -110,6 +133,7 @@ body {
   bottom: var(--alto-aviso);
 }
 
-.pagina-duelo .fondo-modal {
+.pagina-duelo .fondo-modal,
+.pagina-run .fondo-modal {
   bottom: var(--alto-aviso);
 }

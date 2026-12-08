@@ -1,18 +1,81 @@
 // Pantallas de la run: selección, escenas (narración, diálogo, decisión), previa del duelo,
 // botín, editor del mazo y final. Los textos de la historia vienen del JSON de la run.
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { TipoEnergia } from '../../cards/catalogo';
 import { MAX_COPIAS, TAMANO_MAZO } from '../../engine/mazo';
 import { REINTENTOS, objetivosCumplidos, validarMazoRun, type DefinicionRun, type Escena, type EstadoRun, type Personaje } from '../../run';
 import { RUNS } from '../../story/runs';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
-import { ImagenCarta, PuntoEnergia } from '../duelo/Cartas';
-import { ListaObjetivos } from '../duelo/Paneles';
+import { ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
+import { DetalleCarta, ListaObjetivos } from '../duelo/Paneles';
 import { useRun } from './almacen';
 import './run.css';
 
 const TIPOS_ZONA: TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
+
+/** Tras mostrar 3 cartas de botín nuevas, no se pueden elegir durante este tiempo (evita el doble toque). */
+export const BLOQUEO_BOTIN_MS = 450;
+
+/** Abre el detalle de una carta (id de catálogo). */
+type VerDetalle = (id: string) => void;
+
+/**
+ * Carta que solo sirve para mirarla: el toque, el doble toque, la pulsación larga, la tecla «i»
+ * y el clic derecho abren su detalle.
+ */
+function CartaVisible({ id, clase, verDetalle, children }: { id: string; clase: string; verDetalle: VerDetalle; children?: ReactNode }) {
+  const abrir = () => verDetalle(id);
+  const pulsacion = usePulsacion(abrir, abrir);
+  return (
+    <button type="button" className={clase} aria-label={`Ver ${textoDe(id).nombre}`} {...pulsacion}>
+      <ImagenCarta id={id} />
+      {children}
+    </button>
+  );
+}
+
+/** Carta de botín: un toque la elige; doble toque, pulsación larga, «i» o clic derecho abren su detalle. */
+function CartaBotin({ id, bloqueado, alElegir, verDetalle }: { id: string; bloqueado: boolean; alElegir: () => void; verDetalle: VerDetalle }) {
+  const pulsacion = usePulsacion(alElegir, () => verDetalle(id));
+  const nombre = textoDe(id).nombre;
+  return (
+    <button type="button" className="carta-botin" disabled={bloqueado} aria-label={`Llevarte ${nombre}`} {...pulsacion}>
+      <ImagenCarta id={id} />
+      <span>{nombre}</span>
+    </button>
+  );
+}
+
+/**
+ * Las 3 cartas de una elección. Se monta de nuevo en cada elección (con `key`): entra con una
+ * animación y queda bloqueada un momento, y tras elegir no admite otra elección.
+ */
+function OpcionesBotin({ opciones, verDetalle }: { opciones: string[]; verDetalle: VerDetalle }) {
+  const elegir = useRun((s) => s.elegirBotin);
+  const [bloqueado, setBloqueado] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setBloqueado(false), BLOQUEO_BOTIN_MS);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <ul className="opciones-botin" aria-busy={bloqueado}>
+      {opciones.map((id) => (
+        <li key={id}>
+          <CartaBotin
+            id={id}
+            bloqueado={bloqueado}
+            verDetalle={verDetalle}
+            alElegir={() => {
+              setBloqueado(true);
+              elegir(id);
+            }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Retrato provisional: iniciales en un círculo del color del personaje. */
 export function Retrato({ personaje }: { personaje: Personaje }) {
@@ -151,8 +214,7 @@ function PrevioDuelo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'du
   );
 }
 
-function Botin({ escena, run }: { escena: Extract<Escena, { tipo: 'botin' }>; run: EstadoRun }) {
-  const elegir = useRun((s) => s.elegirBotin);
+function Botin({ escena, run, verDetalle }: { escena: Extract<Escena, { tipo: 'botin' }>; run: EstadoRun; verDetalle: VerDetalle }) {
   const continuar = useRun((s) => s.continuar);
   const botin = run.botinEnCurso;
   if (!botin) return null;
@@ -165,16 +227,8 @@ function Botin({ escena, run }: { escena: Extract<Escena, { tipo: 'botin' }>; ru
           <p className="nota" aria-live="polite">
             Elige 1 carta. {botin.pendientes === 1 ? 'Es tu última elección.' : `Te quedan ${botin.pendientes} elecciones.`}
           </p>
-          <ul className="opciones-botin">
-            {botin.opciones.map((id) => (
-              <li key={id}>
-                <button type="button" className="carta-botin" onClick={() => elegir(id)} aria-label={`Llevarte ${textoDe(id).nombre}`}>
-                  <ImagenCarta id={id} />
-                  <span>{textoDe(id).nombre}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <OpcionesBotin key={botin.pendientes} opciones={botin.opciones} verDetalle={verDetalle} />
+          <p className="nota">Doble toque, pulsación larga o clic derecho: ver la carta.</p>
         </>
       ) : (
         <>
@@ -186,8 +240,9 @@ function Botin({ escena, run }: { escena: Extract<Escena, { tipo: 'botin' }>; ru
               <ul className="obtenidas">
                 {botin.obtenidas.map((id, i) => (
                   <li key={`${id}-${i}`}>
-                    <ImagenCarta id={id} />
-                    <span>{textoDe(id).nombre}</span>
+                    <CartaVisible id={id} clase="carta-obtenida" verDetalle={verDetalle}>
+                      <span>{textoDe(id).nombre}</span>
+                    </CartaVisible>
                   </li>
                 ))}
               </ul>
@@ -217,7 +272,7 @@ function contar(ids: readonly string[]): Record<string, number> {
   return mapa;
 }
 
-function EditorMazo({ escena, run }: { escena: Extract<Escena, { tipo: 'mazo' }>; run: EstadoRun }) {
+function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tipo: 'mazo' }>; run: EstadoRun; verDetalle: VerDetalle }) {
   const guardar = useRun((s) => s.guardarMazo);
   const erroresGuardado = useRun((s) => s.errores);
   const [enMazo, setEnMazo] = useState(() => contar(run.mazo));
@@ -257,8 +312,9 @@ function EditorMazo({ escena, run }: { escena: Extract<Escena, { tipo: 'mazo' }>
           const llenoPorNombre = (porNombre[cartaDeCatalogo(id).nombre] ?? 0) >= MAX_COPIAS;
           return (
             <li key={id} className={n > 0 ? 'fila-editor en-mazo' : 'fila-editor'}>
-              <ImagenCarta id={id} clase="miniatura-editor" />
-              <span className="nombre-editor">{nombre}</span>
+              <CartaVisible id={id} clase="carta-editor" verDetalle={verDetalle}>
+                <span className="nombre-editor">{nombre}</span>
+              </CartaVisible>
               <span className="copias-editor" aria-label={`${n} en el mazo de ${tengo[id]} que tienes`}>
                 {n}/{tengo[id]}
               </span>
@@ -292,7 +348,7 @@ function EditorMazo({ escena, run }: { escena: Extract<Escena, { tipo: 'mazo' }>
   );
 }
 
-function FinRun({ def, run }: { def: DefinicionRun; run: EstadoRun }) {
+function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; verDetalle: VerDetalle }) {
   const salir = useRun((s) => s.salir);
   const exito = run.resultado === 'exito';
   return (
@@ -318,8 +374,9 @@ function FinRun({ def, run }: { def: DefinicionRun; run: EstadoRun }) {
         <ul className="obtenidas">
           {run.botin.map((id, i) => (
             <li key={`${id}-${i}`}>
-              <ImagenCarta id={id} />
-              <span>{textoDe(id).nombre}</span>
+              <CartaVisible id={id} clase="carta-obtenida" verDetalle={verDetalle}>
+                <span>{textoDe(id).nombre}</span>
+              </CartaVisible>
             </li>
           ))}
         </ul>
@@ -331,12 +388,23 @@ function FinRun({ def, run }: { def: DefinicionRun; run: EstadoRun }) {
   );
 }
 
-/** Pantalla de la escena actual de la run (el duelo se dibuja aparte, en App). */
+/** Pantalla de la escena actual de la run (el duelo se dibuja aparte, en App) y el detalle de carta abierto. */
 export function PantallaRun() {
+  const [detalle, setDetalle] = useState<string | null>(null);
+  const cerrarDetalle = useCallback(() => setDetalle(null), []);
+  return (
+    <>
+      <Escenario verDetalle={setDetalle} />
+      {detalle && <DetalleCarta id={detalle} alCerrar={cerrarDetalle} />}
+    </>
+  );
+}
+
+function Escenario({ verDetalle }: { verDetalle: VerDetalle }) {
   const def = useRun((s) => s.def);
   const run = useRun((s) => s.run);
   if (!def || !run) return null;
-  if (run.resultado) return <FinRun def={def} run={run} />;
+  if (run.resultado) return <FinRun def={def} run={run} verDetalle={verDetalle} />;
   const escena = def.escenas[run.escena];
   if (!escena) return null;
   switch (escena.tipo) {
@@ -349,8 +417,8 @@ export function PantallaRun() {
     case 'duelo':
       return <PrevioDuelo escena={escena} def={def} run={run} />;
     case 'botin':
-      return <Botin escena={escena} run={run} />;
+      return <Botin escena={escena} run={run} verDetalle={verDetalle} />;
     case 'mazo':
-      return <EditorMazo key={run.escena} escena={escena} run={run} />;
+      return <EditorMazo key={run.escena} escena={escena} run={run} verDetalle={verDetalle} />;
   }
 }

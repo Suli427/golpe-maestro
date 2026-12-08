@@ -9,6 +9,7 @@ El diseño completo está en `docs/diseno.md`.
 - Vite + React + TypeScript (modo estricto, `noUncheckedIndexedAccess`)
 - Zustand para el estado de la interfaz (a partir de la fase 4)
 - Vitest + jsdom + Testing Library
+- Sin linter: typescript-eslint no admite TypeScript 7 (no tiene API de JavaScript); la comprobación estática es `tsc -b` (en `npm run build`).
 - Datos de cartas volcados a `data/` con un script, un archivo por época:
   - Base en inglés (nombres, textos, números, rareza, imágenes) desde PokemonTCG/pokemon-tcg-data, fijado a un commit.
   - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español (`tcgdex`); si TCGdex solo trae el nombre, se guarda el nombre (`tcgdex-nombre`); si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
@@ -125,7 +126,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
 - Interfaz y comentarios del código en español.
 - El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas (en el duelo, fijo abajo y por encima de los paneles).
-- Interfaz del duelo: el almacén Zustand (`src/ui/duelo/almacen.ts`) hace de controlador y guarda el estado completo; los componentes solo leen `vistaJugador` del humano, sus `accionesLegalesDe` y los eventos visibles, y envían acciones con `enviar`. La IA actúa de una en una con una pausa de 600 ms. Primero móvil (390 px), ancho máximo 480 px, botones reales de 44 px como mínimo y foco visible. Detalle de carta con pulsación larga, doble toque o la tecla «i».
+- Interfaz del duelo: el almacén Zustand (`src/ui/duelo/almacen.ts`) hace de controlador y guarda el estado completo; los componentes solo leen `vistaJugador` del humano, sus `accionesLegalesDe` y los eventos visibles, y envían acciones con `enviar`. La IA actúa de una en una con una pausa de 600 ms. Primero móvil (390 px), ancho máximo 480 px, botones reales de 44 px como mínimo y foco visible. Detalle de carta con pulsación larga, doble toque, la tecla «i» o el clic derecho (sin menú del navegador), en el duelo, el botín y el editor de mazo.
 - Duelo de prueba: mazos fijos de base1 en `src/story/duelo-prueba.json` (Agua contra Lucha, equilibrados en partidas IA contra IA).
 - Mazos de la run A en `src/story/run-a-mazos.json` (cargados con `src/story/mazos.ts`): el inicial del jugador (Psíquico, comunes e infrecuentes, sin Fase 2), recluta (Planta), comandante (Psíquico) y Giovanni (Fuego, con Dark Charizard como carta estrella). Un test comprueba que son legales, jugables, de la época y están traducidos.
 - Run (`src/run`, funciones puras con el RNG con semilla guardado en `EstadoRun`; la interfaz las envuelve en `src/ui/run/almacen.ts`):
@@ -133,7 +134,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - Decisión de reclutamiento (`ConfigDuelo.modificadores`): Credenciales falsas (el rival empieza con 4 cartas), Soborno (empiezas con 1 punto; una elección de botín menos, puede quedarse en 0) y Ganarte el puesto (una elección más). La pantalla explica el coste de cada opción (`coste` en el JSON).
   - 2 reintentos por run: perder o empatar gasta uno y repite el duelo con otra semilla; sin reintentos, la run fracasa.
   - Objetivos de atraco (`ganarAntesDeTurno`, contando solo tus turnos; `koCarta`, por nombre del catálogo; `sinPerderPokemon`): se siguen con los eventos visibles del jugador, se enseñan antes del duelo y durante él (indicador pendiente/cumplido/fallido) y solo cuentan si ganas.
-  - Botín: 1 elección + objetivos cumplidos (± la decisión); cada elección es 1 carta entre 3 distintas del mazo rival, al menos una útil (Entrenador, Energía especial o Pokémon de un tipo de tu Zona). Al vencer al jefe se suma su carta estrella.
+  - Botín: tras cada elección, las 3 cartas nuevas entran animadas y bloqueadas un momento (`BLOQUEO_BOTIN_MS`) para que un doble toque no elija dos. 1 elección + objetivos cumplidos (± la decisión); cada elección es 1 carta entre 3 distintas del mazo rival, al menos una útil (Entrenador, Energía especial o Pokémon de un tipo de tu Zona). Al vencer al jefe se suma su carta estrella.
   - Editor del mazo entre duelos: 20 cartas legales de tu colección (mazo inicial + botín, sin pasar de las copias que tienes) y 1 o 2 tipos de Zona.
   - La run vive en memoria; el guardado llega en la fase 6. Los textos de `run-a.json` son provisionales (guion definitivo en la fase 5c).
 - Equilibrio de la run A: `src/story/equilibrio.test.ts` (solo con la variable de entorno `EQUILIBRIO=1`; `EQUILIBRIO_PARTIDAS` cambia las 200 partidas) mide la IA con el mazo inicial contra cada rival, alternando quién empieza. Objetivos: recluta ~70 %, comandante ~50 %, Giovanni ~35 % y ~50 % con 4 cartas de botín.

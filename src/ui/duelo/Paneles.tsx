@@ -1,6 +1,6 @@
 // Paneles del duelo: preparación, retirada, nuevo Activo, fin de partida, historial y detalle de carta.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CartaPokemon } from '../../cards/catalogo';
 import type { Accion, PokemonEnJuego, VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
@@ -56,8 +56,18 @@ function Modal({ titulo, alCerrar, children, clase }: { titulo: string; alCerrar
 
 function OpcionPokemon({ id, p, marcada, alTocar, extra }: { id: string; p?: PokemonEnJuego; marcada: boolean; alTocar: () => void; extra?: string }) {
   const carta = cartaDeCatalogo(id) as CartaPokemon;
+  const verDetalle = useDuelo((s) => s.verDetalle);
   return (
-    <button type="button" className={`opcion${marcada ? ' marcada' : ''}`} aria-pressed={marcada} onClick={alTocar}>
+    <button
+      type="button"
+      className={`opcion${marcada ? ' marcada' : ''}`}
+      aria-pressed={marcada}
+      onClick={alTocar}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        verDetalle(id);
+      }}
+    >
       <ImagenCarta id={id} clase="opcion-miniatura" />
       <span className="opcion-textos">
         <span className="opcion-titulo">{textoDe(id).nombre}</span>
@@ -303,12 +313,14 @@ export function Historial() {
   );
 }
 
-export function DetalleCarta({ id }: { id: string }) {
+/** Detalle de una carta. Sin `alCerrar`, cierra el detalle del almacén del duelo (fuera del duelo, pásalo estable). */
+export function DetalleCarta({ id, alCerrar }: { id: string; alCerrar?: () => void }) {
   const verDetalle = useDuelo((s) => s.verDetalle);
+  const cerrarDuelo = useCallback(() => verDetalle(null), [verDetalle]);
   const carta = cartaDeCatalogo(id);
   const texto = textoDe(id);
   return (
-    <Modal titulo={texto.nombre} alCerrar={() => verDetalle(null)} clase="modal-detalle">
+    <Modal titulo={texto.nombre} alCerrar={alCerrar ?? cerrarDuelo} clase="modal-detalle">
       {!texto.enEspanol && <p className="aviso-ingles">Texto en inglés: esta carta aún no tiene traducción completa.</p>}
       <ImagenCarta id={id} grande clase="detalle-imagen" />
       {carta.categoria === 'Pokémon' && (

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resultado } from '../../engine';
 import { App } from '../App';
@@ -48,7 +48,7 @@ describe('Run en la interfaz', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent(/proyecto de fans no oficial/i);
   });
 
-  it('recorre recluta: diálogo, objetivos, duelo con indicador, botín y editor', () => {
+  it('recorre recluta: diálogo, objetivos, duelo con indicador, botín y editor', async () => {
     hastaElPrimerDuelo(/Ganarte el puesto/);
 
     // Previa del duelo: rival, objetivos, decisión y reintentos.
@@ -74,15 +74,37 @@ describe('Run en la interfaz', () => {
     expect(screen.getByText(/Te quedan 2 elecciones/)).toBeInTheDocument();
     const opciones = screen.getAllByRole('button', { name: /^Llevarte/ });
     expect(opciones).toHaveLength(3);
+    // Las cartas entran bloqueadas un momento.
+    expect(opciones[0]).toBeDisabled();
+    await waitFor(() => expect(opciones[0]).toBeEnabled());
+    // Clic derecho: abre el detalle sin elegir.
+    fireEvent.contextMenu(opciones[1]!);
+    const detalle = screen.getByRole('dialog');
+    fireEvent.click(within(detalle).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useRun.getState().run?.botin).toHaveLength(0);
     fireEvent.click(opciones[0]!);
     expect(screen.getByText(/última elección/)).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: /^Llevarte/ })[0]!);
+    // Un segundo toque justo después no elige otra carta: las nuevas están bloqueadas.
+    const nuevas = screen.getAllByRole('button', { name: /^Llevarte/ });
+    fireEvent.click(nuevas[0]!);
+    expect(useRun.getState().run?.botin).toHaveLength(1);
+    await waitFor(() => expect(nuevas[0]).toBeEnabled());
+    fireEvent.click(nuevas[0]!);
     expect(screen.getByRole('heading', { name: 'Te llevas' })).toBeInTheDocument();
     expect(useRun.getState().run?.botin).toHaveLength(2);
     fireEvent.click(boton('Continuar'));
 
     // Editor: quitar una carta deja el mazo en 19 y no deja guardar; volver a ponerla, sí.
     expect(screen.getByRole('heading', { name: 'Tu mazo' })).toBeInTheDocument();
+    // Detalle de carta en el editor: con «i» y con clic derecho.
+    fireEvent.keyDown(boton('Ver Abra'), { key: 'i' });
+    expect(screen.getByRole('dialog', { name: 'Abra' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.contextMenu(boton('Ver Kadabra'));
+    expect(screen.getByRole('dialog', { name: 'Kadabra' })).toHaveTextContent(/PS/);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
     fireEvent.click(boton('Quitar Abra'));
     expect(screen.getByText('19 / 20 cartas')).toBeInTheDocument();
     expect(boton('Guardar y seguir')).toBeDisabled();

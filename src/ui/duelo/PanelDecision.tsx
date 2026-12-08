@@ -165,6 +165,11 @@ export function PanelDecision({ decision, vista }: { decision: Decision; vista: 
               onKeyDown={(e) => {
                 if (idCarta && (e.key === 'i' || e.key === 'I')) verDetalle(idCarta);
               }}
+              onContextMenu={(e) => {
+                if (!idCarta) return;
+                e.preventDefault();
+                verDetalle(idCarta);
+              }}
             >
               <ContenidoOpcion opcion={opcion} vista={vista} />
             </button>
