@@ -19,7 +19,15 @@
         "maxArgs": 2
       }
     ],
-    "vitest/no-conditional-expect": "off"
+    "vitest/no-conditional-expect": "off",
+    "vitest/no-standalone-expect": [
+      "error",
+      {
+        "additionalTestBlockFunctions": [
+          "itLargo"
+        ]
+      }
+    ]
   },
   "ignorePatterns": [
     "dist",

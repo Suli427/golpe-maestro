@@ -8,6 +8,7 @@ import { crearDuelo } from '../engine/duelo';
 import { validarMazo } from '../engine/mazo';
 import { MAZOS_RUN_A, cartasDe } from './mazos';
 import { RUN_A } from './runs';
+import { itLargo } from '../testsLargos';
 
 // Series de la era original (run A).
 const SERIES_RUN_A = ['base1', 'base2', 'base3', 'base5'];
@@ -48,7 +49,7 @@ describe('Mazos de la run A', () => {
     expect([...new Set(sinTraducir)]).toEqual([]);
   });
 
-  it('la IA juega partidas completas de los mazos iniciales contra cada rival', () => {
+  itLargo('la IA juega partidas completas de los mazos iniciales contra cada rival', () => {
     for (const propio of [MAZOS_RUN_A.inicial, MAZOS_RUN_A.inicialLucha])
     for (const rival of [MAZOS_RUN_A.recluta, MAZOS_RUN_A.comandante, MAZOS_RUN_A.giovanni]) {
       for (const semilla of [1, 2, 3]) {

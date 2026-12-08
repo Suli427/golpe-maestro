@@ -16,6 +16,7 @@ import { MAZO_AGUA_PSIQUICO, MAZO_FUEGO_PLANTA, MAZO_PODERES_AGUA, MAZO_PODERES_
 import { MAZOS_RUN_A, cartasDe } from '../../story/mazos';
 import { cartaDeCatalogo } from '../catalogo';
 import { accionesUtiles, energiasQueFaltan, fraseEnergiasQueFaltan, guiaDelTurno, motivoAtaque } from './guia';
+import { itLargo } from '../../testsLargos';
 
 const mazo = (clave: keyof typeof MAZOS_RUN_A) => ({ cartas: cartasDe(MAZOS_RUN_A[clave].lista), tipos: MAZOS_RUN_A[clave].tiposEnergia });
 
@@ -59,7 +60,7 @@ function jugarAlAzar(estadoInicial: EstadoDuelo, semilla: number, revisar: (esta
 }
 
 describe('Guía del turno: motivo de los ataques', () => {
-  it('en partidas al azar, motivoAtaque es null exactamente cuando el ataque es legal', () => {
+  itLargo('en partidas al azar, motivoAtaque es null exactamente cuando el ataque es legal', () => {
     let comprobados = 0;
     let conMotivo = 0;
     for (const [n, pareja] of PAREJAS.entries()) {

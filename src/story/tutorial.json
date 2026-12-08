@@ -2,6 +2,11 @@
   "titulo": "Primer duelo · Consejo {n} de {total}",
   "saltar": "Saltar tutorial",
   "entendido": "Entendido",
+  "previo": {
+    "titulo": "Primer duelo · Tu primer turno",
+    "ancla": "mano",
+    "texto": "Empiezas tú: este turno no hay Energía. Puedes bajar Pokémon a la Banca y jugar cartas; luego termina el turno."
+  },
   "consejos": [
     {
       "ancla": "zona",

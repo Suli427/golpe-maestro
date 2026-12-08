@@ -1,5 +1,5 @@
 // Medición del equilibrio de la run A: la IA con el mazo inicial contra cada rival.
-// Es lento, así que solo se ejecuta a petición:
+// Es lento, así que solo se ejecuta con «npm run test:todo» o a petición:
 //   EQUILIBRIO=1 npx vitest run src/story/equilibrio.test.ts
 // (en PowerShell: $env:EQUILIBRIO=1; npx vitest run src/story/equilibrio.test.ts)
 import { describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { crearIA } from '../ai';
 import { jugarPartida } from '../engine/controlador';
 import { crearDuelo, type ConfigDuelo } from '../engine/duelo';
 import { MAZOS_RUN_A, cartasDe, type MazoDefinido } from './mazos';
+import { TESTS_LARGOS } from '../testsLargos';
 
 const entorno = import.meta.env as Record<string, string | undefined>;
 const PARTIDAS = Number(entorno.EQUILIBRIO_PARTIDAS ?? 200);
@@ -57,7 +58,7 @@ export function medir(a: MazoDefinido, b: MazoDefinido, n: number): { victorias:
   return resultado;
 }
 
-describe.skipIf(!entorno.EQUILIBRIO)('Equilibrio de la run A', () => {
+describe.skipIf(!entorno.EQUILIBRIO && !TESTS_LARGOS)('Equilibrio de la run A', () => {
   const casos: [string, MazoDefinido, MazoDefinido][] = [
     ['inicial contra recluta', MAZOS_RUN_A.inicial, MAZOS_RUN_A.recluta],
     ['inicial contra comandante', MAZOS_RUN_A.inicial, MAZOS_RUN_A.comandante],

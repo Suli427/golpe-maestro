@@ -13,6 +13,7 @@ import { useProgreso } from '../progreso/almacen';
 import { PAUSA_IA_MS, useDuelo, type DueloDeRun } from './almacen';
 import { Duelo } from './Duelo';
 import { JUGADOR, RIVAL } from './mazos';
+import { describeLargo } from '../../testsLargos';
 
 const NEUTRO = 'base1-18'; // Dragonair, 80 PS, sin Debilidad
 const DCE = 'base1-96';
@@ -252,6 +253,21 @@ describe('Tutorial del primer duelo', () => {
     expect(useProgreso.getState().progreso.tutorialVisto).toBe(true);
   });
 
+  it('si empiezas tú, en tu primer turno sin Energía sale antes un consejo previo', () => {
+    useDuelo.getState().iniciar({
+      estado: estadoDePrueba({ turno: 1, jugadores: [{ activo: ID.machop, mano: [ID.diglett], tiposEnergia: ['Lucha'] }, { activo: NEUTRO }] }),
+      run,
+    });
+    render(<Duelo />);
+    expect(consejo()).toBeNull();
+    const previo = screen.getByRole('region', { name: 'Primer duelo · Tu primer turno' });
+    expect(previo).toHaveTextContent('Empiezas tú: este turno no hay Energía.');
+    fireEvent.click(within(previo).getByRole('button', { name: 'Entendido' }));
+    expect(screen.queryByRole('region', { name: /^Primer duelo/ })).not.toBeInTheDocument();
+    // No cuenta como visto: los 5 consejos salen cuando haya Energía.
+    expect(useProgreso.getState().progreso.tutorialVisto).toBe(false);
+  });
+
   it('«Saltar tutorial» lo marca como visto', () => {
     montarRun();
     fireEvent.click(screen.getByRole('button', { name: 'Saltar tutorial' }));
@@ -270,7 +286,7 @@ describe('Tutorial del primer duelo', () => {
   });
 });
 
-describe('Partidas completas', () => {
+describeLargo('Partidas completas', () => {
   it('la pantalla se pinta en todos los momentos de partidas completas con los mazos fijos', () => {
     for (const semilla of [11, 12, 13]) {
       useDuelo.getState().iniciar({ semilla });

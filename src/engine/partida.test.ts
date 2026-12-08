@@ -17,6 +17,7 @@ import {
   MAZO_PODERES_AGUA,
   MAZO_PODERES_PLANTA,
 } from './pruebas/mazos';
+import { itLargo } from '../testsLargos';
 
 function nuevoDuelo(semilla: number): EstadoPrueba {
   return crearDuelo({
@@ -132,7 +133,7 @@ describe('Partida completa', () => {
     expect(validarMazo(MAZO_FUEGO_RAYO)).toEqual([]);
   });
 
-  it('una partida termina y es reproducible con la misma semilla', () => {
+  itLargo('una partida termina y es reproducible con la misma semilla', () => {
     const a = jugar(nuevoDuelo(2026), politicaSimple);
     const b = jugar(nuevoDuelo(2026), politicaSimple);
     expect(a.fase).toBe('terminado');
@@ -141,14 +142,14 @@ describe('Partida completa', () => {
     expect(jugar(nuevoDuelo(2027), politicaSimple).registro).not.toEqual(a.registro);
   });
 
-  it('con la política simple hay victorias de los dos jugadores según la semilla', () => {
+  itLargo('con la política simple hay victorias de los dos jugadores según la semilla', () => {
     const resultados = Array.from({ length: 30 }, (_, s) => jugar(nuevoDuelo(s), politicaSimple).resultado);
     const ganadores = new Set(resultados.map((r) => (r?.tipo === 'victoria' ? r.ganador : 'empate')));
     expect(ganadores.has(0)).toBe(true);
     expect(ganadores.has(1)).toBe(true);
   });
 
-  it('jugando acciones legales al azar nunca hay errores y se cumplen las invariantes', () => {
+  itLargo('jugando acciones legales al azar nunca hay errores y se cumplen las invariantes', () => {
     for (let semilla = 0; semilla < 20; semilla++) {
       for (const crear of [nuevoDuelo, dueloConEfectos, dueloConEntrenadores, dueloConPoderes]) {
         let rng = crearRng(semilla + 1000);
@@ -172,7 +173,7 @@ describe('Partida completa con evoluciones y efectos', () => {
     expect(validarMazo(MAZO_AGUA_PSIQUICO)).toEqual([]);
   });
 
-  it('es reproducible con la misma semilla y usa evoluciones, monedas y estados', () => {
+  itLargo('es reproducible con la misma semilla y usa evoluciones, monedas y estados', () => {
     const a = jugar(dueloConEfectos(7), politicaSimple);
     expect(a).toEqual(jugar(dueloConEfectos(7), politicaSimple));
 
@@ -184,7 +185,7 @@ describe('Partida completa con evoluciones y efectos', () => {
     }
   });
 
-  it('con la política simple hay victorias de los dos jugadores según la semilla', () => {
+  itLargo('con la política simple hay victorias de los dos jugadores según la semilla', () => {
     const resultados = Array.from({ length: 30 }, (_, s) => jugar(dueloConEfectos(s), politicaSimple).resultado);
     const ganadores = new Set(resultados.map((r) => (r?.tipo === 'victoria' ? r.ganador : 'empate')));
     expect(ganadores.has(0)).toBe(true);
@@ -198,7 +199,7 @@ describe('Partida completa con Entrenadores y Doble Incolora', () => {
     expect(validarMazo(MAZO_ENTRENADORES_AGUA)).toEqual([]);
   });
 
-  it('es reproducible y juega Entrenadores, Energía especial y decisiones', () => {
+  itLargo('es reproducible y juega Entrenadores, Energía especial y decisiones', () => {
     const a = jugar(dueloConEntrenadores(11), politicaSimple);
     expect(a).toEqual(jugar(dueloConEntrenadores(11), politicaSimple));
 
@@ -223,7 +224,7 @@ describe('Partida completa con Poderes Pokémon', () => {
     expect(validarMazo(MAZO_PODERES_PLANTA)).toEqual([]);
   });
 
-  it('es reproducible y usa los Poderes Pokémon y los ataques con mecánicas propias', () => {
+  itLargo('es reproducible y usa los Poderes Pokémon y los ataques con mecánicas propias', () => {
     const a = jugar(dueloConPoderes(5), politicaSimple);
     expect(a).toEqual(jugar(dueloConPoderes(5), politicaSimple));
 

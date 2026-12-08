@@ -466,6 +466,7 @@ function useTutorial(vista: VistaJugador, legales: readonly Accion[]) {
   const marcarTutorial = useProgreso((s) => s.marcarTutorial);
   // Solo se guardan 0 (aún con la Energía) o del 2 en adelante; el 1 sale de la selección.
   const [pasoGuardado, setPaso] = useState(0);
+  const [previoLeido, setPrevioLeido] = useState(false);
   const activo = enRun && !visto && vista.fase === 'turno' && vista.jugadorActual === HUMANO && seleccion?.tipo !== 'retirada';
   const puedeUnir = legales.some((a) => a.tipo === 'unirEnergia');
   const zonaElegida = seleccion?.tipo === 'zona';
@@ -481,9 +482,22 @@ function useTutorial(vista: VistaJugador, legales: readonly Accion[]) {
   const paso = pasoGuardado >= 2 ? pasoGuardado : zonaElegida ? 1 : 0;
 
   const consejo = tutorial.consejos[paso];
-  // El primer consejo espera a un turno con Energía en la Zona.
-  if (!activo || !consejo || (paso === 0 && !puedeUnir)) return null;
+  if (!activo || !consejo) return null;
   const terminar = () => marcarTutorial(true);
+  // El primer consejo espera a un turno con Energía en la Zona. Si empiezas tú, tu primer
+  // turno no la tiene: antes sale un consejo previo, fuera de la cuenta de los 5.
+  if (paso === 0 && !puedeUnir) {
+    if (vista.turno !== 1 || previoLeido) return null;
+    const previo = tutorial.previo;
+    return {
+      ancla: previo.ancla as AnclaTutorial,
+      titulo: previo.titulo,
+      texto: previo.texto,
+      automatico: false,
+      saltar: terminar,
+      siguiente: () => setPrevioLeido(true),
+    };
+  }
   return {
     ancla: consejo.ancla as AnclaTutorial,
     titulo: tutorial.titulo.replace('{n}', String(paso + 1)).replace('{total}', String(tutorial.consejos.length)),

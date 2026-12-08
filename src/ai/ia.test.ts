@@ -8,6 +8,7 @@ import { ID, estadoDePrueba, type JugadorDePrueba } from '../engine/pruebas/ayud
 import type { EstadoDuelo, IdJugador } from '../engine/tipos';
 import { accionesLegalesDe, quienActua, vistaJugador } from '../engine/vista';
 import { configPartida, crearAlAzar } from './pruebas';
+import { itLargo } from '../testsLargos';
 
 const duelo = (j0: JugadorDePrueba, j1: JugadorDePrueba, jugadorActual: IdJugador = 0) =>
   estadoDePrueba({ jugadores: [j0, j1], jugadorActual });
@@ -21,7 +22,7 @@ function decide(estado: EstadoDuelo, jugador: IdJugador = quienActua(estado)[0]!
 }
 
 describe('IA contra la política al azar', () => {
-  it('gana más del 80 % de 100 partidas y nunca intenta una acción ilegal', () => {
+  itLargo('gana más del 80 % de 100 partidas y nunca intenta una acción ilegal', () => {
     let ganadas = 0;
     let decisionesEnTurnoRival = 0;
     let accionesIA = 0;
@@ -51,7 +52,7 @@ describe('IA contra la política al azar', () => {
 });
 
 describe('IA contra IA', () => {
-  it('con la misma semilla la partida es siempre idéntica', () => {
+  itLargo('con la misma semilla la partida es siempre idéntica', () => {
     for (const n of [0, 1, 2, 3]) {
       const jugar = () => {
         const acciones: string[] = [];

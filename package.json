@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:todo": "vitest run --mode todo",
     "lint": "oxlint --deny-warnings",
     "cartas": "node scripts/volcar-cartas.mjs"
   },
