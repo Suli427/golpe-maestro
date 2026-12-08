@@ -1,0 +1,91 @@
+/* Colección en la pantalla de inicio: rejilla de cartas robadas y siluetas. */
+
+.coleccion {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coleccion-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coleccion h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+}
+
+.contador-coleccion {
+  margin: 0;
+  color: var(--texto-suave);
+  font-weight: 700;
+}
+
+.rejilla-coleccion {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.carta-coleccion {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.carta-coleccion:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 2px;
+}
+
+.carta-coleccion img {
+  width: 100%;
+  border-radius: 5px;
+}
+
+.carta-coleccion.silueta {
+  cursor: default;
+  border-style: dashed;
+}
+
+.silueta-carta {
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #1c2539, #121a2b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-suave);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.nombre-coleccion {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--texto-medio);
+}

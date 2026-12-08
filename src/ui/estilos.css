@@ -47,6 +47,13 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.portada {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   padding: 2rem;
   text-align: center;
@@ -102,14 +109,14 @@ body {
   outline-offset: 3px;
 }
 
-/* En el duelo y en la run el aviso queda fijo abajo y siempre visible, también sobre los paneles. */
+/* En todas las pantallas el aviso queda fijo abajo y siempre visible, también sobre los paneles. */
 .pagina-duelo,
-.pagina-run {
+.pagina-aviso-fijo {
   padding-bottom: var(--alto-aviso);
 }
 
 .pagina-duelo .aviso-fans,
-.pagina-run .aviso-fans {
+.pagina-aviso-fijo .aviso-fans {
   position: fixed;
   left: 0;
   right: 0;
@@ -134,6 +141,6 @@ body {
 }
 
 .pagina-duelo .fondo-modal,
-.pagina-run .fondo-modal {
+.pagina-aviso-fijo .fondo-modal {
   bottom: var(--alto-aviso);
 }

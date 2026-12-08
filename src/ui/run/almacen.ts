@@ -11,14 +11,19 @@ import {
   decidir,
   elegirBotin,
   escenaActual,
+  conNombre,
   guardarMazo,
+  lineasVisibles,
   prepararDuelo,
+  PROTAGONISTA,
   terminarDuelo,
   type DefinicionRun,
   type EfectoDecision,
   type Escena,
+  type EstadoObjetivo,
   type EstadoRun,
 } from '../../run';
+import { useColeccion } from '../coleccion/almacen';
 import { useDuelo } from '../duelo/almacen';
 
 export interface AlmacenRun {
@@ -31,12 +36,13 @@ export interface AlmacenRun {
   /** Errores del último intento de guardar el mazo. */
   errores: string[];
 
-  empezar(def: DefinicionRun, semilla?: number): void;
+  /** Empieza la run con el nombre del protagonista (ya validado con `validarNombre`). */
+  empezar(def: DefinicionRun, nombre: string, semilla?: number): void;
   /** Siguiente línea de diálogo o, al final, siguiente escena. */
   continuar(): void;
   decidir(efecto: EfectoDecision): void;
   empezarDuelo(): void;
-  terminarDuelo(resultado: Resultado, cumplidos: number): void;
+  terminarDuelo(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
   elegirBotin(id: string): void;
   guardarMazo(mazo: readonly string[], tipos: readonly TipoEnergia[]): void;
   salir(): void;
@@ -47,7 +53,10 @@ export const useRun = create<AlmacenRun>()((set, get) => {
   const cambiar = (f: (run: EstadoRun, def: DefinicionRun) => EstadoRun) => {
     const { run, def } = get();
     if (!run || !def) return;
-    set({ run: f(run, def), linea: 0, errores: [] });
+    const nuevo = f(run, def);
+    // Lo que entra en el botín pasa a la colección en el acto, aunque la run fracase después.
+    if (nuevo.botin.length > run.botin.length) useColeccion.getState().marcar(nuevo.botin.slice(run.botin.length));
+    set({ run: nuevo, linea: 0, errores: [] });
   };
 
   return {
@@ -57,15 +66,15 @@ export const useRun = create<AlmacenRun>()((set, get) => {
     enDuelo: false,
     errores: [],
 
-    empezar(def, semilla = Math.floor(Math.random() * 2 ** 31)) {
-      set({ def, run: crearRun(def, semilla), linea: 0, enDuelo: false, errores: [] });
+    empezar(def, nombre, semilla = Math.floor(Math.random() * 2 ** 31)) {
+      set({ def, run: crearRun(def, semilla, nombre), linea: 0, enDuelo: false, errores: [] });
     },
 
     continuar() {
       const { run, def, linea } = get();
       if (!run || !def) return;
       const escena = escenaActual(run, def);
-      if (escena?.tipo === 'dialogo' && linea < escena.lineas.length - 1) {
+      if (escena?.tipo === 'dialogo' && linea < lineasVisibles(escena.lineas, run.decision).length - 1) {
         set({ linea: linea + 1 });
         return;
       }
@@ -84,16 +93,19 @@ export const useRun = create<AlmacenRun>()((set, get) => {
       useDuelo.getState().iniciar({
         run: {
           config: preparado.config,
-          nombres: { jugador: def.personajes.urraca?.nombre ?? 'Tú', rival: def.personajes[preparado.quien]?.nombre ?? preparado.rival.nombre },
+          nombres: {
+            jugador: conNombre(def.personajes[PROTAGONISTA]?.nombre ?? run.nombre, run.nombre),
+            rival: def.personajes[preparado.quien]?.nombre ?? preparado.rival.nombre,
+          },
           objetivos: preparado.objetivos,
           textosResultado: def.resultadoDuelo,
-          alTerminar: (resultado, cumplidos) => get().terminarDuelo(resultado, cumplidos),
+          alTerminar: (resultado, estados) => get().terminarDuelo(resultado, estados),
         },
       });
     },
 
-    terminarDuelo(resultado, cumplidos) {
-      cambiar((run, def) => terminarDuelo(run, def, resultado, cumplidos));
+    terminarDuelo(resultado, estados) {
+      cambiar((run, def) => terminarDuelo(run, def, resultado, estados));
       set({ enDuelo: false });
     },
 

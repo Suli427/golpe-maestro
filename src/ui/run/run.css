@@ -363,3 +363,71 @@
 .fin-fracaso h1 {
   color: #e8828a;
 }
+
+/* --- Nombre del protagonista --- */
+
+.formulario-nombre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formulario-nombre label {
+  font-weight: 700;
+}
+
+.campo-nombre {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.campo-nombre:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 2px;
+}
+
+.campo-nombre[aria-invalid='true'] {
+  border-color: #e8828a;
+}
+
+.error-nombre {
+  min-height: 1.4em;
+  color: #e8828a;
+  font-size: 0.9rem;
+}
+
+/* --- Textos del guion --- */
+
+.acotacion {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--texto-suave);
+}
+
+.opcion-descripcion {
+  font-style: italic;
+  color: var(--texto-medio);
+  font-size: 0.95rem;
+}
+
+.opcion-coste {
+  color: var(--dorado);
+}
+
+.resumen-objetivos {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}

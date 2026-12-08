@@ -27,7 +27,7 @@ src/
   ai/       IA rival heurística (solo usa la vista y las acciones legales)
   run/      flujo de una run: escenas, decisión, duelos con reintentos, objetivos, botín y editor (TypeScript puro)
   story/    runs y escenas en JSON (run-a.json, run-a-mazos.json; runs.ts las une)
-  ui/       pantallas: guarida, selección de run, escena, duelo (ui/duelo: almacén Zustand, pantalla y paneles; ui/run: almacén y pantallas de la run)
+  ui/       pantallas: guarida, selección de run, escena, duelo (ui/duelo: almacén Zustand, pantalla y paneles; ui/run: almacén y pantallas de la run; ui/coleccion: colección de cartas robadas)
 data/       catálogo de cartas por época (era-original.json), generado (no editar a mano);
             traducciones-es.json es la excepción: las entradas "manual" se escriben a mano
 scripts/    script de volcado del catálogo
@@ -125,19 +125,22 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Los textos de la historia viven en `src/story/*.json`, nunca escritos dentro de componentes.
 - Las imágenes de las cartas se cargan desde las URL del catálogo (`images.pokemontcg.io`); no se guardan en el repositorio.
 - Interfaz y comentarios del código en español.
-- El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas (en el duelo, fijo abajo y por encima de los paneles).
+- El aviso de proyecto de fans no oficial (`src/ui/AvisoFans.tsx`) se ve en todas las pantallas (en el duelo, la run y el inicio, fijo abajo y por encima de los paneles, con la clase `pagina-aviso-fijo`).
 - Interfaz del duelo: el almacén Zustand (`src/ui/duelo/almacen.ts`) hace de controlador y guarda el estado completo; los componentes solo leen `vistaJugador` del humano, sus `accionesLegalesDe` y los eventos visibles, y envían acciones con `enviar`. La IA actúa de una en una con una pausa de 600 ms. Primero móvil (390 px), ancho máximo 480 px, botones reales de 44 px como mínimo y foco visible. Detalle de carta con pulsación larga, doble toque, la tecla «i» o el clic derecho (sin menú del navegador), en el duelo, el botín y el editor de mazo.
 - Duelo de prueba: mazos fijos de base1 en `src/story/duelo-prueba.json` (Agua contra Lucha, equilibrados en partidas IA contra IA).
-- Mazos de la run A en `src/story/run-a-mazos.json` (cargados con `src/story/mazos.ts`): el inicial del jugador (Psíquico, comunes e infrecuentes, sin Fase 2), recluta (Planta), comandante (Psíquico) y Giovanni (Fuego, con Dark Charizard como carta estrella). Un test comprueba que son legales, jugables, de la época y están traducidos.
+- Mazos de la run A en `src/story/run-a-mazos.json` (cargados con `src/story/mazos.ts`): el inicial del jugador (Psíquico, comunes e infrecuentes, sin Fase 2), Recluta Toni (Planta), Comandante César (Psíquico) y Giovanni (Fuego, con Dark Charizard como carta estrella). Un test comprueba que son legales, jugables, de la época y están traducidos.
 - Run (`src/run`, funciones puras con el RNG con semilla guardado en `EstadoRun`; la interfaz las envuelve en `src/ui/run/almacen.ts`):
   - Escenas del JSON (`narracion`, `dialogo`, `decision`, `duelo`, `botin`, `mazo`) en orden; `siguiente`, `victoria` y `derrota` saltan por id. Sin escenas pendientes, la run termina con éxito.
   - Decisión de reclutamiento (`ConfigDuelo.modificadores`): Credenciales falsas (el rival empieza con 4 cartas), Soborno (empiezas con 1 punto; una elección de botín menos, puede quedarse en 0) y Ganarte el puesto (una elección más). La pantalla explica el coste de cada opción (`coste` en el JSON).
+  - Nombre del protagonista: se pide antes de la run (1 a 16 caracteres, `validarNombre`), se guarda en `EstadoRun.nombre` y sustituye `{nombre}` en los textos y en la etiqueta del diálogo.
   - 2 reintentos por run: perder o empatar gasta uno y repite el duelo con otra semilla; sin reintentos, la run fracasa.
-  - Objetivos de atraco (`ganarAntesDeTurno`, contando solo tus turnos; `koCarta`, por nombre del catálogo; `sinPerderPokemon`): se siguen con los eventos visibles del jugador, se enseñan antes del duelo y durante él (indicador pendiente/cumplido/fallido) y solo cuentan si ganas.
+  - Objetivos de atraco (`ganarAntesDeTurno`, contando solo tus turnos; `koCarta`, por nombre del catálogo; `sinPerderPokemon`; `sinEstado`, ningún Pokémon propio con ese estado; `sinRetirar`, sin retirarse, el cambio por efectos como Switch no cuenta; `sinPuntosRival`): se siguen con los eventos visibles del jugador, se enseñan antes del duelo y durante él (indicador pendiente/cumplido/fallido) y solo cuentan si ganas. Los objetivos con `secreto` (uno por duelo) se muestran como «???» hasta que se cumplen; uno fallido sigue oculto hasta el panel final. También suman botín.
+  - Pantalla final: «X de 6 objetivos completados» y «X de 3 objetivos secretos completados» (`resumenObjetivos`); la primera frase del texto de éxito es el título.
+  - Colección (`src/ui/coleccion`): todas las cartas robables (mazos rivales y cartas estrella, `cartasRobables`) con el contador «X de Y robadas»; las robadas se ven y abren el detalle, el resto es una silueta «???». Cuenta como robada al elegirla en el botín, aunque la run fracase. Se guarda en localStorage (`golpe-maestro:coleccion`, con número de versión, lecturas y escrituras en try/catch).
   - Botín: tras cada elección, las 3 cartas nuevas entran animadas y bloqueadas un momento (`BLOQUEO_BOTIN_MS`) para que un doble toque no elija dos. 1 elección + objetivos cumplidos (± la decisión); cada elección es 1 carta entre 3 distintas del mazo rival, al menos una útil (Entrenador, Energía especial o Pokémon de un tipo de tu Zona). Al vencer al jefe se suma su carta estrella.
   - Editor del mazo entre duelos: 20 cartas legales de tu colección (mazo inicial + botín, sin pasar de las copias que tienes) y 1 o 2 tipos de Zona.
-  - La run vive en memoria; el guardado llega en la fase 6. Los textos de `run-a.json` son provisionales (guion definitivo en la fase 5c).
-- Equilibrio de la run A: `src/story/equilibrio.test.ts` (solo con la variable de entorno `EQUILIBRIO=1`; `EQUILIBRIO_PARTIDAS` cambia las 200 partidas) mide la IA con el mazo inicial contra cada rival, alternando quién empieza. Objetivos: recluta ~70 %, comandante ~50 %, Giovanni ~35 % y ~50 % con 4 cartas de botín.
+  - La run vive en memoria; el guardado llega en la fase 6. El guion de la run A está en `run-a.json` (borrador en `docs/guion-run-a.md`).
+- Equilibrio de la run A: `src/story/equilibrio.test.ts` (solo con la variable de entorno `EQUILIBRIO=1`; `EQUILIBRIO_PARTIDAS` cambia las 200 partidas) mide la IA con el mazo inicial contra cada rival, alternando quién empieza. Objetivos: Toni ~70 %, César ~50 %, Giovanni ~35 % y ~50 % con 4 cartas de botín.
 
 ## Comandos
 
@@ -152,4 +155,4 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
 - Ejecutar tests, lint y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
-- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (hecha: 4a vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b pantalla de duelo contra la IA) → 5 primera run completa (5a hecha: registro de base5, mazos de la run A y su equilibrio; 5b hecha: estructura de la run con textos provisionales; 5c: guion) → 6 guarida y guardado → 7 resto de runs.
+- Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (hecha: 4a vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b pantalla de duelo contra la IA) → 5 primera run completa (5a hecha: registro de base5, mazos de la run A y su equilibrio; 5b hecha: estructura de la run con textos provisionales; 5c hecha: guion, nombre, objetivos secretos y colección) → 6 guarida y guardado → 7 resto de runs.

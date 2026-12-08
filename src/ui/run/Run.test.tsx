@@ -2,10 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resultado } from '../../engine';
 import { App } from '../App';
+import { useColeccion } from '../coleccion/almacen';
 import { useDuelo } from '../duelo/almacen';
 import { useRun } from './almacen';
 
 const boton = (nombre: string | RegExp) => screen.getByRole('button', { name: nombre });
+const NOMBRE = 'Ladrona';
 
 /** Termina el duelo en curso con el resultado dado (sin jugarlo). */
 function terminarDuelo(resultado: Resultado) {
@@ -18,59 +20,109 @@ function terminarDuelo(resultado: Resultado) {
   });
 }
 
-/** Desde el inicio hasta la pantalla previa al primer duelo. */
-function hastaElPrimerDuelo(opcion: RegExp) {
+/** Pulsa «Siguiente» o «Continuar» hasta que `hecho` se cumpla. */
+function continuarHasta(hecho: () => boolean) {
+  for (let i = 0; i < 40 && !hecho(); i++) {
+    const siguiente = screen.queryByRole('button', { name: 'Siguiente' }) ?? screen.queryByRole('button', { name: 'Continuar' });
+    if (!siguiente) throw new Error('No hay botón para avanzar.');
+    fireEvent.click(siguiente);
+  }
+  if (!hecho()) throw new Error('No se ha llegado.');
+}
+
+const hay = (texto: string | RegExp) => () => screen.queryByText(texto) !== null;
+const hayBoton = (nombre: string | RegExp) => () => screen.queryByRole('button', { name: nombre }) !== null;
+
+/** Desde el inicio hasta escribir el nombre y empezar la run. */
+function empezarRun() {
   render(<App />);
   fireEvent.click(boton('Empezar una run'));
   fireEvent.click(boton('Infiltrarse'));
-  fireEvent.click(boton('Continuar'));
+  fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: NOMBRE } });
+  fireEvent.click(boton('Empezar'));
+}
+
+/** Desde el inicio hasta la pantalla previa al primer duelo. */
+function hastaElPrimerDuelo(opcion: RegExp) {
+  empezarRun();
+  continuarHasta(hayBoton(opcion));
   fireEvent.click(boton(opcion));
+  continuarHasta(hayBoton('Guardar y seguir'));
   fireEvent.click(boton('Guardar y seguir'));
-  fireEvent.click(boton('Siguiente'));
-  fireEvent.click(boton('Siguiente'));
-  fireEvent.click(boton('Continuar'));
+  continuarHasta(hayBoton('Empezar duelo'));
 }
 
 describe('Run en la interfaz', () => {
   beforeEach(() => {
     useRun.getState().salir();
+    localStorage.clear();
+    useColeccion.getState().recargar();
   });
 
-  it('la decisión de reclutamiento explica el coste de cada opción', () => {
+  it('pide el nombre del protagonista (1 a 16 caracteres) y lo usa en los textos', () => {
     render(<App />);
     fireEvent.click(boton('Empezar una run'));
     fireEvent.click(boton('Infiltrarse'));
-    expect(screen.getByText(/caja fuerte/)).toBeInTheDocument();
+    const campo = screen.getByLabelText('Nombre');
+    expect(campo).toHaveAttribute('maxLength', '16');
+    expect(boton('Empezar')).toBeDisabled();
+    fireEvent.change(campo, { target: { value: '    ' } });
+    expect(boton('Empezar')).toBeDisabled();
+    fireEvent.submit(campo.closest('form')!);
+    expect(screen.getByRole('alert')).toHaveTextContent(/1 a 16 caracteres/);
+    fireEvent.change(campo, { target: { value: `  ${NOMBRE} ` } });
+    fireEvent.click(boton('Empezar'));
+    expect(useRun.getState().run?.nombre).toBe(NOMBRE);
+    // Narración con {nombre} sustituido, en párrafos.
+    expect(screen.getByText(`El Team Rocket busca reclutas. ${NOMBRE} busca una puerta.`)).toBeInTheDocument();
+    expect(screen.queryByText(/\{nombre\}/)).not.toBeInTheDocument();
+    // En los diálogos, el nombre es la etiqueta del protagonista.
     fireEvent.click(boton('Continuar'));
-    expect(boton(/Presentar credenciales falsas/)).toHaveTextContent(/el rival empieza con 4 cartas/);
-    expect(boton(/Sobornar/)).toHaveTextContent(/1 punto.*una carta menos de botín/);
-    expect(boton(/Ganarte el puesto/)).toHaveTextContent(/una carta más de botín/);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(/proyecto de fans no oficial/i);
+    expect(screen.getByText('Recluta Toni')).toBeInTheDocument();
+    fireEvent.click(boton('Siguiente'));
+    expect(screen.getByText(NOMBRE)).toBeInTheDocument();
+    expect(screen.getByText('¿Qué anuncio?')).toBeInTheDocument();
   });
 
-  it('recorre recluta: diálogo, objetivos, duelo con indicador, botín y editor', async () => {
+  it('la decisión explica el coste de cada opción y Toni responde según la elegida', () => {
+    empezarRun();
+    continuarHasta(hayBoton(/Credenciales falsas/));
+    expect(boton(/Credenciales falsas/)).toHaveTextContent(/placa de recluta.*4 cartas en mano/);
+    expect(boton(/Soborno/)).toHaveTextContent(/1 punto.*una elección de botín menos/);
+    expect(boton(/Ganarte el puesto/)).toHaveTextContent(/una elección de botín más/);
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/proyecto de fans no oficial/i);
+    fireEvent.click(boton(/Soborno/));
+    expect(screen.getByText(/Yo no he visto nada/)).toBeInTheDocument();
+    expect(screen.queryByText(/seguro que en esa foto/)).not.toBeInTheDocument();
+  });
+
+  it('recorre a Toni: objetivos con secreto, duelo con indicador, botín y editor', async () => {
     hastaElPrimerDuelo(/Ganarte el puesto/);
 
-    // Previa del duelo: rival, objetivos, decisión y reintentos.
-    expect(screen.getByRole('heading', { name: /Duelo contra Recluta/ })).toBeInTheDocument();
-    expect(screen.getByText('Gana antes de tu turno 8')).toBeInTheDocument();
-    expect(screen.getByText('Deja fuera de combate a Dark Gloom')).toBeInTheDocument();
+    // Previa del duelo: rival, objetivos (el secreto como «???»), decisión y reintentos.
+    expect(screen.getByRole('heading', { name: 'Duelo contra Recluta Toni' })).toBeInTheDocument();
+    const previa = screen.getByRole('list', { name: 'Objetivos de atraco' });
+    expect(within(previa).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Gana antes de tu turno 8'),
+      expect.stringContaining('Deja fuera de combate a Dark Gloom'),
+      expect.stringContaining('???'),
+    ]);
+    expect(previa).not.toHaveTextContent(/Envenenado/);
     expect(screen.getByText(/Reintentos: 2 de 2/)).toBeInTheDocument();
     fireEvent.click(boton('Empezar duelo'));
 
-    // Duelo: indicador pequeño de objetivos que se despliega.
-    const indicador = boton(/Objetivos de atraco: 0 de 2 cumplidos/);
-    fireEvent.click(indicador);
-    expect(within(screen.getByRole('list', { name: 'Objetivos de atraco' })).getAllByRole('listitem')).toHaveLength(2);
+    // Duelo: indicador pequeño con los tres objetivos; el secreto sigue oculto.
+    fireEvent.click(boton(/Objetivos de atraco: 0 de 3 cumplidos/));
+    const lista = screen.getByRole('list', { name: 'Objetivos de atraco' });
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(3);
+    expect(lista).toHaveTextContent('???');
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
     terminarDuelo({ tipo: 'victoria', ganador: 0, motivo: 'puntos' });
     fireEvent.click(boton('Continuar'));
 
-    // Diálogo de victoria (2 líneas) y botín: Ganarte el puesto da 2 elecciones.
-    fireEvent.click(boton('Siguiente'));
-    fireEvent.click(boton('Continuar'));
-    expect(screen.getByRole('heading', { name: 'Botín' })).toBeInTheDocument();
+    // Diálogo de victoria y botín: Ganarte el puesto da 2 elecciones.
+    continuarHasta(hay('Botín'));
     expect(screen.getByText(/Te quedan 2 elecciones/)).toBeInTheDocument();
     const opciones = screen.getAllByRole('button', { name: /^Llevarte/ });
     expect(opciones).toHaveLength(3);
@@ -85,6 +137,8 @@ describe('Run en la interfaz', () => {
     expect(useRun.getState().run?.botin).toHaveLength(0);
     fireEvent.click(opciones[0]!);
     expect(screen.getByText(/última elección/)).toBeInTheDocument();
+    // Lo elegido entra en la colección en el acto.
+    expect(useColeccion.getState().robadas).toEqual(useRun.getState().run?.botin);
     // Un segundo toque justo después no elige otra carta: las nuevas están bloqueadas.
     const nuevas = screen.getAllByRole('button', { name: /^Llevarte/ });
     fireEvent.click(nuevas[0]!);
@@ -93,10 +147,9 @@ describe('Run en la interfaz', () => {
     fireEvent.click(nuevas[0]!);
     expect(screen.getByRole('heading', { name: 'Te llevas' })).toBeInTheDocument();
     expect(useRun.getState().run?.botin).toHaveLength(2);
-    fireEvent.click(boton('Continuar'));
 
-    // Editor: quitar una carta deja el mazo en 19 y no deja guardar; volver a ponerla, sí.
-    expect(screen.getByRole('heading', { name: 'Tu mazo' })).toBeInTheDocument();
+    // Narración del pase y editor.
+    continuarHasta(hay('Tu mazo'));
     // Detalle de carta en el editor: con «i» y con clic derecho.
     fireEvent.keyDown(boton('Ver Abra'), { key: 'i' });
     expect(screen.getByRole('dialog', { name: 'Abra' })).toBeInTheDocument();
@@ -116,31 +169,90 @@ describe('Run en la interfaz', () => {
     expect(boton(/Fuego/)).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(boton('Guardar y seguir'));
     expect(useRun.getState().run?.tiposEnergia).toEqual(['Psíquico', 'Agua']);
-    expect(screen.getByText(/Un recluta nuevo/)).toBeInTheDocument();
+    expect(screen.getByText(/Planta B2/)).toBeInTheDocument();
+  });
+
+  it('el secreto fallido sigue como «???» durante el duelo y se marca en el panel final; el cumplido se revela', () => {
+    hastaElPrimerDuelo(/Credenciales falsas/);
+    fireEvent.click(boton('Empezar duelo'));
+    // Un Pokémon propio queda Envenenado: el secreto falla, pero no se nota.
+    act(() => {
+      useDuelo.setState((s) => ({ estadosObjetivos: ['pendiente', 'pendiente', 'fallido'], seguimiento: s.seguimiento }));
+    });
+    fireEvent.click(boton(/Objetivos de atraco/));
+    const lista = screen.getByRole('list', { name: 'Objetivos de atraco' });
+    const secreto = within(lista).getAllByRole('listitem')[2]!;
+    expect(secreto).toHaveTextContent('???');
+    expect(secreto).toHaveClass('objetivo-pendiente');
+
+    act(() => {
+      useDuelo.setState({ estadosObjetivos: ['cumplido', 'fallido', 'fallido'] });
+    });
+    terminarDuelo({ tipo: 'victoria', ganador: 0, motivo: 'puntos' });
+    const fin = screen.getByRole('dialog', { name: 'Victoria' });
+    const final = within(within(fin).getByRole('list', { name: 'Objetivos de atraco' })).getAllByRole('listitem');
+    expect(final[2]).toHaveTextContent('???');
+    expect(final[2]).toHaveClass('objetivo-fallido');
+  });
+
+  it('el secreto cumplido se revela en el indicador', () => {
+    hastaElPrimerDuelo(/Credenciales falsas/);
+    fireEvent.click(boton('Empezar duelo'));
+    act(() => {
+      useDuelo.setState({ estadosObjetivos: ['pendiente', 'pendiente', 'cumplido'] });
+    });
+    fireEvent.click(boton(/Objetivos de atraco: 1 de 3 cumplidos/));
+    expect(screen.getByText(/Gana sin que ninguno de tus Pokémon quede Envenenado/)).toBeInTheDocument();
   });
 
   it('una derrota gasta un reintento y vuelve al mismo duelo', () => {
-    hastaElPrimerDuelo(/Presentar credenciales falsas/);
+    hastaElPrimerDuelo(/Credenciales falsas/);
     fireEvent.click(boton('Empezar duelo'));
     expect(useDuelo.getState().estado.jugadores[1].mano).toHaveLength(4);
     terminarDuelo({ tipo: 'victoria', ganador: 1, motivo: 'puntos' });
     expect(screen.getByRole('dialog', { name: 'Derrota' })).toBeInTheDocument();
     fireEvent.click(boton('Continuar'));
+    expect(screen.getByText('¡Ja! ¡A la calle!')).toBeInTheDocument();
     fireEvent.click(boton('Siguiente'));
+    expect(screen.getByText(/saliendo/)).toBeInTheDocument();
     fireEvent.click(boton('Continuar'));
     expect(screen.getByText(/Reintentos: 1 de 2/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Duelo contra Recluta/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Duelo contra Recluta Toni' })).toBeInTheDocument();
   });
 
-  it('la pantalla final resume la run y vuelve al inicio', () => {
-    hastaElPrimerDuelo(/Sobornar/);
+  it('la pantalla final de fracaso resume la run y vuelve al inicio', () => {
+    hastaElPrimerDuelo(/Soborno/);
     act(() => {
       useRun.setState((s) => ({ run: { ...s.run!, resultado: 'fracaso', reintentos: 0 } }));
     });
     expect(screen.getByRole('heading', { name: 'Golpe fallido' })).toBeInTheDocument();
+    expect(screen.getByText(/los guardias ya te esperan/)).toBeInTheDocument();
+    expect(screen.getByText('0 de 6 objetivos completados')).toBeInTheDocument();
+    expect(screen.getByText('0 de 3 objetivos secretos completados')).toBeInTheDocument();
     expect(screen.getByText('Reintentos usados').nextElementSibling).toHaveTextContent('2 de 2');
     expect(screen.getByText(/manos vacías/)).toBeInTheDocument();
     fireEvent.click(boton('Volver al inicio'));
     expect(screen.getByRole('heading', { level: 1, name: 'Golpe Maestro' })).toBeInTheDocument();
+  });
+
+  it('la pantalla final de éxito usa el texto del guion y cuenta normales y secretos', () => {
+    hastaElPrimerDuelo(/Credenciales falsas/);
+    act(() => {
+      useRun.setState((s) => ({
+        run: {
+          ...s.run!,
+          resultado: 'exito',
+          duelos: [
+            { rival: 'recluta', cumplidos: 2, cumplidosSecretos: 1, derrotas: 0 },
+            { rival: 'comandante', cumplidos: 1, cumplidosSecretos: 0, derrotas: 0 },
+            { rival: 'giovanni', cumplidos: 0, cumplidosSecretos: 1, derrotas: 0 },
+          ],
+        },
+      }));
+    });
+    expect(screen.getByRole('heading', { name: 'Golpe completado' })).toBeInTheDocument();
+    expect(screen.getByText(/tardará semanas en hacer inventario/)).toBeInTheDocument();
+    expect(screen.getByText('3 de 6 objetivos completados')).toBeInTheDocument();
+    expect(screen.getByText('2 de 3 objetivos secretos completados')).toBeInTheDocument();
   });
 });

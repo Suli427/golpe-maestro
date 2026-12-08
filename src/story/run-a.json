@@ -1,14 +1,13 @@
 {
   "id": "run-a",
   "nombre": "Team Rocket",
-  "descripcion": "Infíltrate en el Team Rocket y desvalija a Giovanni. Cartas de la era original.",
-  "provisional": "Textos de relleno: el guion definitivo llega en la fase 5c.",
+  "descripcion": "Infíltrate en el escondite del Team Rocket, bajo el Casino de Ciudad Azulona, y roba el proyecto Oscuro. Cartas de la era original.",
   "series": ["base1", "base2", "base3", "base5"],
   "mazoInicial": "inicial",
   "personajes": {
-    "urraca": { "nombre": "La Urraca", "color": "#2F3A56" },
-    "recluta": { "nombre": "Recluta del Team Rocket", "color": "#7A2E3A" },
-    "comandante": { "nombre": "Comandante del Team Rocket", "color": "#5B2C83" },
+    "protagonista": { "nombre": "{nombre}", "color": "#2F3A56" },
+    "toni": { "nombre": "Recluta Toni", "color": "#6B8E23" },
+    "cesar": { "nombre": "Comandante César", "color": "#5B2C83" },
     "giovanni": { "nombre": "Giovanni", "color": "#8A5A12" },
     "handsome": { "nombre": "Handsome", "color": "#3C6E57" }
   },
@@ -18,33 +17,53 @@
     "empate": "Empate. En una run cuenta como derrota."
   },
   "fin": {
-    "exito": "Sales por la puerta de atrás con los bolsillos llenos. El Team Rocket tardará en hacer inventario.",
-    "fracaso": "Te echan del edificio antes de llegar a la caja fuerte. Otra vez será."
+    "exito": "Golpe completado. El Team Rocket tardará semanas en hacer inventario de todo lo que falta, y meses en admitir que fue una sola persona.",
+    "fracaso": "La tercera vez, los guardias ya te esperan en la escalera. Te vacían la mochila, te acompañan a la calle y te desean suerte con una sonrisa que no te gusta nada.\n\nEl Team Rocket se queda con su proyecto Oscuro. Por ahora."
   },
   "escenas": [
     {
       "tipo": "narracion",
-      "texto": "El Team Rocket busca reclutas. Tú buscas su caja fuerte. Con un poco de suerte, nadie notará la diferencia."
+      "texto": "Ciudad Azulona, medianoche. El casino sigue abierto: las máquinas pitan, los clientes pierden y nadie pregunta qué hay detrás del póster del fondo.\n\nDetrás del póster hay una escalera. Al final de la escalera, el escondite del Team Rocket. Y en el despacho de Giovanni, dicen, algo que lleva meses escondiendo: un proyecto llamado Oscuro.\n\nEl Team Rocket busca reclutas. {nombre} busca una puerta."
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "toni", "texto": "¡Alto! Esto es zona restringida. ¿Vienes por el anuncio?" },
+        { "quien": "protagonista", "texto": "¿Qué anuncio?" },
+        { "quien": "toni", "texto": "«Se buscan reclutas. Sin experiencia. Sin preguntas.»" },
+        { "quien": "protagonista", "texto": "Lo de sin preguntas me interesa." }
+      ]
     },
     {
       "tipo": "decision",
-      "texto": "En la puerta piden credenciales. ¿Cómo entras?",
+      "texto": "¿Cómo entras?",
       "opciones": [
         {
           "efecto": "credenciales",
-          "texto": "Presentar credenciales falsas",
-          "coste": "En todos los duelos de la run, el rival empieza con 4 cartas en la mano en vez de 5. El botín no cambia."
+          "texto": "Credenciales falsas",
+          "descripcion": "Enseñas una placa de recluta que «encontraste» ayer. Nadie se fija en la foto.",
+          "coste": "Los rivales empiezan cada duelo con 4 cartas en mano (en vez de 5). El botín no cambia."
         },
         {
           "efecto": "soborno",
-          "texto": "Sobornar al portero",
-          "coste": "Empiezas cada duelo con 1 punto, pero eliges una carta menos de botín tras cada victoria (puedes quedarte sin botín)."
+          "texto": "Soborno",
+          "descripcion": "Un sobre con dinero cambia de mano. Toni de repente no ha visto nada.",
+          "coste": "Empiezas cada duelo con 1 punto, pero ganas una elección de botín menos tras cada victoria (puedes quedarte sin botín)."
         },
         {
           "efecto": "ganarte-puesto",
           "texto": "Ganarte el puesto",
-          "coste": "Sin ventaja en los duelos, pero eliges una carta más de botín tras cada victoria."
+          "descripcion": "—Enséñame cómo luchan tus Pokémon —dice Toni, sacando sus Poké Balls.",
+          "coste": "Sin ventaja en los duelos, pero ganas una elección de botín más tras cada victoria."
         }
+      ]
+    },
+    {
+      "tipo": "dialogo",
+      "lineas": [
+        { "quien": "toni", "decision": "credenciales", "texto": "Vale, vale, pasa… Oye, ¿seguro que en esa foto sales tú?" },
+        { "quien": "toni", "decision": "soborno", "texto": "Yo no he visto nada. Pero si alguien pregunta, me ganaste en un combate." },
+        { "quien": "toni", "decision": "ganarte-puesto", "texto": "¡Prepárate para los problemas! Y… ¡y más vale que temas! No, espera, era al revés." }
       ]
     },
     {
@@ -52,101 +71,133 @@
       "texto": "Antes de entrar, revisa tu mazo y los tipos de tu Zona de Energía."
     },
     {
+      "tipo": "narracion",
+      "texto": "Primera noche como recluta. Te mandan a hacer inventario en el almacén. Es justo donde querías estar: según los albaranes, ahí guardan las Poké Balls confiscadas."
+    },
+    {
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "recluta", "texto": "¿Tú eres el nuevo? Primero tendrás que vencerme." },
-        { "quien": "urraca", "texto": "Claro. Así aprendo cómo funciona esto." },
-        { "quien": "recluta", "texto": "¡Prepárate para los problemas!" }
+        { "quien": "toni", "texto": "¿Qué haces con el armario de Poké Balls abierto?" },
+        { "quien": "protagonista", "texto": "Inventario. Me dijeron que contara." },
+        { "quien": "toni", "texto": "Ya. ¿Y por qué cuentas metiéndolas en tu mochila?" },
+        { "quien": "protagonista", "texto": "Para no contar dos veces la misma." },
+        { "quien": "toni", "texto": "¡Eso se lo vas a explicar a mis Pokémon venenosos!" }
       ]
     },
     {
-      "id": "duelo-recluta",
+      "id": "duelo-toni",
       "tipo": "duelo",
       "rival": "recluta",
-      "quien": "recluta",
+      "quien": "toni",
       "objetivos": [
         { "tipo": "ganarAntesDeTurno", "turno": 8, "texto": "Gana antes de tu turno 8" },
-        { "tipo": "koCarta", "nombre": "Dark Gloom", "texto": "Deja fuera de combate a Dark Gloom" }
+        { "tipo": "koCarta", "nombre": "Dark Gloom", "texto": "Deja fuera de combate a Dark Gloom" },
+        { "tipo": "sinEstado", "estado": "envenenado", "secreto": true, "texto": "Gana sin que ninguno de tus Pokémon quede Envenenado" }
       ],
-      "victoria": "recluta-victoria",
-      "derrota": "recluta-derrota"
+      "victoria": "toni-victoria",
+      "derrota": "toni-derrota"
     },
     {
-      "id": "recluta-derrota",
+      "id": "toni-derrota",
       "tipo": "dialogo",
-      "siguiente": "duelo-recluta",
+      "siguiente": "duelo-toni",
       "lineas": [
-        { "quien": "recluta", "texto": "¿Eso es todo? Vuelve cuando sepas jugar." },
-        { "quien": "urraca", "texto": "Era un calentamiento. Otra vez." }
+        { "quien": "toni", "texto": "¡Ja! ¡A la calle!" },
+        { "quien": "protagonista", "acotacion": "saliendo", "texto": "La puerta de servicio no tiene cerrojo. Volveré antes de que acabe su turno." }
       ]
     },
     {
-      "id": "recluta-victoria",
+      "id": "toni-victoria",
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "recluta", "texto": "Vale, vale. Estás dentro." },
-        { "quien": "urraca", "texto": "Y tu mazo, un poco más ligero." }
+        { "quien": "toni", "texto": "No es justo… Mis Pokémon eran los más tóxicos del turno de noche." },
+        { "quien": "protagonista", "texto": "Lo siguen siendo. Ahora viajan conmigo." },
+        { "quien": "toni", "texto": "Si se entera el comandante César, me manda a limpiar las tragaperras." },
+        { "quien": "protagonista", "texto": "Entonces no se lo digas." }
       ]
     },
     {
       "tipo": "botin",
-      "texto": "El recluta no vigila su mazo. Llévate algo."
+      "texto": "Lo que Toni guardaba en el almacén ya no es suyo."
+    },
+    {
+      "tipo": "narracion",
+      "texto": "En la mochila de Toni había algo más que Poké Balls: un pase de acceso al laboratorio. Planta B2. Proyecto Oscuro."
     },
     {
       "tipo": "mazo",
       "texto": "Ajusta tu mazo con lo que has conseguido."
     },
     {
+      "tipo": "narracion",
+      "texto": "Planta B2. Luz azul, olor a desinfectante y vitrinas con Pokémon de ojos rojos. El pase de Toni abre la puerta. No abre la sonrisa del hombre que te espera dentro."
+    },
+    {
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "comandante", "texto": "Un recluta nuevo que gana a la primera. Sospechoso." },
-        { "quien": "urraca", "texto": "Talento natural." },
-        { "quien": "comandante", "texto": "Veamos cuánto te dura." }
+        { "quien": "cesar", "texto": "Toni no tiene acceso a esta planta. Y tú no eres Toni." },
+        { "quien": "protagonista", "texto": "Me ha prestado el pase. Somos grandes amigos." },
+        { "quien": "cesar", "texto": "Mis Pokémon leen la mente, ¿sabes? La tuya está contando vitrinas." },
+        { "quien": "protagonista", "texto": "Siete. Y una cerradura que se abre con la tarjeta que llevas al cuello." },
+        { "quien": "cesar", "texto": "Ven a quitármela." }
       ]
     },
     {
-      "id": "duelo-comandante",
+      "id": "duelo-cesar",
       "tipo": "duelo",
       "rival": "comandante",
-      "quien": "comandante",
+      "quien": "cesar",
       "objetivos": [
         { "tipo": "koCarta", "nombre": "Dark Alakazam", "texto": "Deja fuera de combate a Dark Alakazam" },
-        { "tipo": "sinPerderPokemon", "texto": "Gana sin perder ningún Pokémon" }
+        { "tipo": "sinPerderPokemon", "texto": "Gana sin perder ningún Pokémon" },
+        { "tipo": "sinRetirar", "secreto": true, "texto": "Gana sin retirar nunca a tu Pokémon Activo" }
       ],
-      "victoria": "comandante-victoria",
-      "derrota": "comandante-derrota"
+      "victoria": "cesar-victoria",
+      "derrota": "cesar-derrota"
     },
     {
-      "id": "comandante-derrota",
+      "id": "cesar-derrota",
       "tipo": "dialogo",
-      "siguiente": "duelo-comandante",
+      "siguiente": "duelo-cesar",
       "lineas": [
-        { "quien": "comandante", "texto": "Lo sabía. No eres de los nuestros." },
-        { "quien": "urraca", "texto": "Todavía no. Dame otra oportunidad." }
+        { "quien": "cesar", "texto": "Seguridad. Fuera de mi laboratorio. Y averiguad quién prestó ese pase." },
+        { "quien": "protagonista", "acotacion": "a Toni, en el pasillo", "texto": "Te van a hacer preguntas. Diles que te lo robé. Es verdad." }
       ]
     },
     {
-      "id": "comandante-victoria",
+      "id": "cesar-victoria",
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "comandante", "texto": "Giovanni querrá conocerte." },
-        { "quien": "urraca", "texto": "Qué casualidad. Yo también quiero conocer su caja fuerte." }
+        { "quien": "cesar", "texto": "Tú no has entrado aquí como recluta. ¿Quién te envía?" },
+        { "quien": "protagonista", "texto": "Nadie. Por eso no tengo que repartir." },
+        { "quien": "cesar", "texto": "Giovanni ya sabe que estás aquí. Nadie sale de su despacho con lo que entró." },
+        { "quien": "protagonista", "texto": "Eso espero. Pienso salir con más." }
       ]
     },
     {
       "tipo": "botin",
-      "texto": "El comandante ha dejado su maletín abierto."
+      "texto": "Las vitrinas del laboratorio se abren con la tarjeta de César."
+    },
+    {
+      "tipo": "narracion",
+      "texto": "La tarjeta de César abre el ascensor privado. Un solo botón: «Despacho». Las puertas se cierran y, por primera vez esta noche, alguien te está esperando a ti."
     },
     {
       "tipo": "mazo",
-      "texto": "Último ajuste antes del jefe."
+      "texto": "Último ajuste antes de Giovanni."
+    },
+    {
+      "tipo": "narracion",
+      "texto": "El despacho es más pequeño de lo que imaginabas. Una mesa, un sillón, un Persian dormido y una caja fuerte abierta. Dentro, una sola Poké Ball, negra, con una etiqueta: «Charizard. Proyecto Oscuro»."
     },
     {
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "giovanni", "texto": "Así que tú eres quien está vaciando mis almacenes." },
-        { "quien": "urraca", "texto": "Solo hago inventario." },
-        { "quien": "giovanni", "texto": "Entonces cuenta bien lo que vas a perder." }
+        { "quien": "giovanni", "texto": "Dos de mis mejores hombres en una noche. Eso no lo hace un recluta." },
+        { "quien": "protagonista", "texto": "Toni no era de sus mejores hombres." },
+        { "quien": "giovanni", "acotacion": "cierra la caja fuerte", "texto": "No. Pero César sí. ¿Sabes qué es el proyecto Oscuro?" },
+        { "quien": "protagonista", "texto": "Algo que pronto será mío." },
+        { "quien": "giovanni", "texto": "Algo que saca lo peor de cada Pokémon. Veamos qué saca de ti." }
       ]
     },
     {
@@ -156,7 +207,8 @@
       "quien": "giovanni",
       "objetivos": [
         { "tipo": "koCarta", "nombre": "Dark Charizard", "texto": "Deja fuera de combate a Dark Charizard" },
-        { "tipo": "ganarAntesDeTurno", "turno": 10, "texto": "Gana antes de tu turno 10" }
+        { "tipo": "ganarAntesDeTurno", "turno": 10, "texto": "Gana antes de tu turno 10" },
+        { "tipo": "sinPuntosRival", "secreto": true, "texto": "Gana sin que Giovanni consiga ningún punto" }
       ],
       "victoria": "giovanni-victoria",
       "derrota": "giovanni-derrota"
@@ -166,33 +218,44 @@
       "tipo": "dialogo",
       "siguiente": "duelo-giovanni",
       "lineas": [
-        { "quien": "giovanni", "texto": "Decepcionante. Sacadlo de aquí." },
-        { "quien": "urraca", "texto": "Antes, la revancha." }
+        { "quien": "giovanni", "texto": "Persian, enseña la salida a nuestra visita." },
+        { "quien": "protagonista", "acotacion": "en la escalera", "texto": "Le he visto marcar la combinación al cerrarla. La próxima vez, voy directo a por ella." }
       ]
     },
     {
       "id": "giovanni-victoria",
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "giovanni", "texto": "Imposible..." },
-        { "quien": "urraca", "texto": "Me llevo esto. Por las molestias." }
+        { "quien": "giovanni", "acotacion": "abre la caja fuerte él mismo", "texto": "Llévatelo." },
+        { "quien": "protagonista", "texto": "¿Así, sin más?" },
+        { "quien": "giovanni", "texto": "Quien roba al Team Rocket se lleva algo más que un Pokémon: se lleva mi atención." },
+        { "quien": "protagonista", "texto": "Me han dicho cosas peores." },
+        { "quien": "giovanni", "texto": "Ya nos veremos. Cuando hayas vaciado a todos los demás." }
       ]
     },
     {
       "tipo": "botin",
-      "texto": "La caja fuerte de Giovanni está abierta. Su carta estrella viene contigo.",
+      "texto": "La Poké Ball negra de la caja fuerte viene contigo, y algo más del despacho.",
       "estrella": "base5-4"
     },
     {
       "tipo": "narracion",
-      "texto": "Suenan las alarmas. Sales por el conducto de ventilación con el botín a la espalda."
+      "texto": "Amanece sobre Ciudad Azulona. Sales por la puerta de servicio del casino con la mochila llena y la Poké Ball negra en el bolsillo interior. En la acera de enfrente, un hombre con gabardina finge leer el periódico. Lo tiene del revés."
     },
     {
       "tipo": "dialogo",
       "lineas": [
-        { "quien": "handsome", "texto": "Otro robo en una guarida criminal. Alguien les está haciendo el trabajo sucio..." },
-        { "quien": "handsome", "texto": "...y pienso averiguar quién." }
+        { "quien": "handsome", "texto": "Buenos días. Policía Internacional. ¿Ha visto salir a alguien sospechoso del casino?" },
+        { "quien": "protagonista", "texto": "Solo a alguien con gabardina leyendo un periódico del revés." },
+        { "quien": "handsome", "acotacion": "le da la vuelta al periódico", "texto": "Es una técnica de vigilancia avanzada." },
+        { "quien": "protagonista", "texto": "Se nota." },
+        { "quien": "handsome", "texto": "Esta noche alguien ha entrado en el escondite del Team Rocket. Y se ha llevado un Pokémon que no debería existir." },
+        { "quien": "protagonista", "texto": "Entonces no lo eche de menos." }
       ]
+    },
+    {
+      "tipo": "narracion",
+      "texto": "Handsome apunta algo en su libreta. Cuando levanta la vista, la acera está vacía.\n\nEn la mochila, entre el botín, hay un sobre que no recuerdas haber cogido. Lleva el sello del Team Rocket y una lista de nombres: Aqua. Magma. Galaxia. Plasma. Flare.\n\nDebajo, a mano: «Cuando acabes con ellos, ven a verme. —G.»"
     }
   ]
 }

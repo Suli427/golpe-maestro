@@ -80,6 +80,21 @@ export function usePulsacion(alTocar: (() => void) | undefined, alDetalle: () =>
   };
 }
 
+/**
+ * Carta que solo sirve para mirarla: el toque, el doble toque, la pulsación larga, la tecla «i»
+ * y el clic derecho abren su detalle (fuera del duelo: botín, editor, final y colección).
+ */
+export function CartaVisible({ id, clase, verDetalle, children }: { id: string; clase: string; verDetalle: (id: string) => void; children?: ReactNode }) {
+  const abrir = () => verDetalle(id);
+  const pulsacion = usePulsacion(abrir, abrir);
+  return (
+    <button type="button" className={clase} aria-label={`Ver ${textoDe(id).nombre}`} {...pulsacion}>
+      <ImagenCarta id={id} />
+      {children}
+    </button>
+  );
+}
+
 /** Imagen de la carta; si no carga, un hueco con su nombre. */
 export function ImagenCarta({ id, grande = false, clase }: { id: string; grande?: boolean; clase?: string }) {
   const [fallo, setFallo] = useState(false);

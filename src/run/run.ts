@@ -7,7 +7,18 @@ import type { ConfigDuelo, ModificadoresJugador, Resultado } from '../engine';
 import { validarMazo } from '../engine/mazo';
 import { barajar, crearRng, enteroEntre, siguiente, type EstadoRng } from '../engine/rng';
 import { cartaPorId, type MazoDefinido } from '../story/mazos';
-import type { BotinEnCurso, DefinicionRun, EfectoDecision, Escena, EstadoRun, Objetivo } from './tipos';
+import { cumplidosPorClase } from './objetivos';
+import {
+  MARCA_NOMBRE,
+  type BotinEnCurso,
+  type DefinicionRun,
+  type EfectoDecision,
+  type Escena,
+  type EstadoObjetivo,
+  type EstadoRun,
+  type LineaDialogo,
+  type Objetivo,
+} from './tipos';
 
 /** Reintentos de cada run. */
 export const REINTENTOS = 2;
@@ -15,6 +26,33 @@ export const REINTENTOS = 2;
 export const OPCIONES_BOTIN = 3;
 /** Jugador humano en los duelos de la run. */
 export const JUGADOR_RUN = 0;
+/** Longitud máxima del nombre del protagonista. */
+export const MAX_NOMBRE = 16;
+
+/** Nombre del protagonista sin espacios en los extremos, o null si no es válido (vacío o más de 16 caracteres). */
+export function validarNombre(nombre: string): string | null {
+  const limpio = nombre.trim().replace(/\s+/g, ' ');
+  const largo = [...limpio].length;
+  return largo >= 1 && largo <= MAX_NOMBRE ? limpio : null;
+}
+
+/** Sustituye {nombre} por el nombre del protagonista. */
+export function conNombre(texto: string, nombre: string): string {
+  return texto.split(MARCA_NOMBRE).join(nombre);
+}
+
+/** Párrafos de un texto: se separan con una línea en blanco. */
+export function parrafos(texto: string): string[] {
+  return texto
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+}
+
+/** Líneas de un diálogo que se ven con la decisión de reclutamiento tomada. */
+export function lineasVisibles(lineas: readonly LineaDialogo[], decision: EfectoDecision | null): LineaDialogo[] {
+  return lineas.filter((l) => !l.decision || l.decision === decision);
+}
 
 /** Lista [id, copias] → ids de catálogo, una entrada por copia. */
 export function idsDe(mazo: MazoDefinido): string[] {
@@ -58,11 +96,14 @@ function seguir(run: EstadoRun, def: DefinicionRun, destino?: string): EstadoRun
   return irA(run, def, id ? indiceDe(def, id) : run.escena + 1);
 }
 
-export function crearRun(def: DefinicionRun, semilla: number): EstadoRun {
+export function crearRun(def: DefinicionRun, semilla: number, nombre: string): EstadoRun {
+  const valido = validarNombre(nombre);
+  if (!valido) throw new Error(`Nombre no válido: «${nombre}».`);
   const inicial = mazoDe(def, def.mazoInicial);
   const ids = idsDe(inicial);
   const run: EstadoRun = {
     run: def.id,
+    nombre: valido,
     escena: 0,
     rng: crearRng(semilla),
     decision: null,
@@ -130,13 +171,14 @@ export function prepararDuelo(run: EstadoRun, def: DefinicionRun): DueloPreparad
 }
 
 /**
- * Anota el final del duelo actual. Ganar pasa al botín; perder o empatar gasta un reintento
- * y repite el duelo, y sin reintentos la run fracasa.
+ * Anota el final del duelo actual con el estado final de sus objetivos. Ganar pasa al botín;
+ * perder o empatar gasta un reintento y repite el duelo, y sin reintentos la run fracasa.
  */
-export function terminarDuelo(run: EstadoRun, def: DefinicionRun, resultado: Resultado, cumplidos: number): EstadoRun {
+export function terminarDuelo(run: EstadoRun, def: DefinicionRun, resultado: Resultado, estados: readonly EstadoObjetivo[]): EstadoRun {
   const escena = escenaDeTipo(run, def, 'duelo');
   if (resultado.tipo === 'victoria' && resultado.ganador === JUGADOR_RUN) {
-    const registro = { rival: escena.rival, cumplidos, total: escena.objetivos.length, derrotas: run.derrotasDueloActual };
+    const { normales, secretos } = cumplidosPorClase(escena.objetivos, estados);
+    const registro = { rival: escena.rival, cumplidos: normales, cumplidosSecretos: secretos, derrotas: run.derrotasDueloActual };
     return seguir({ ...run, duelos: [...run.duelos, registro], derrotasDueloActual: 0 }, def, escena.victoria);
   }
   if (run.reintentos <= 0) return { ...run, resultado: 'fracaso' };
@@ -186,7 +228,7 @@ function empezarBotin(run: EstadoRun, def: DefinicionRun, escena: Extract<Escena
   const estrella = escena.estrella ? [escena.estrella] : [];
   let botin: BotinEnCurso = {
     opciones: [],
-    pendientes: eleccionesDeBotin(run.decision, ultimo.cumplidos),
+    pendientes: eleccionesDeBotin(run.decision, ultimo.cumplidos + ultimo.cumplidosSecretos),
     restantes: idsDe(mazoDe(def, ultimo.rival)),
     obtenidas: estrella,
   };
@@ -259,7 +301,23 @@ export function guardarMazo(
   return { run: seguir({ ...run, mazo: [...mazo], tiposEnergia: [...tipos] }, def), errores };
 }
 
-/** Total de objetivos cumplidos en la run. */
-export function objetivosCumplidos(run: EstadoRun): number {
-  return run.duelos.reduce((n, d) => n + d.cumplidos, 0);
+/** Objetivos de la run (normales y secretos): cumplidos y totales, para el resumen final. */
+export function resumenObjetivos(run: EstadoRun, def: DefinicionRun) {
+  const objetivos = def.escenas.flatMap((e) => (e.tipo === 'duelo' ? e.objetivos : []));
+  return {
+    normales: run.duelos.reduce((n, d) => n + d.cumplidos, 0),
+    totalNormales: objetivos.filter((o) => !o.secreto).length,
+    secretos: run.duelos.reduce((n, d) => n + d.cumplidosSecretos, 0),
+    totalSecretos: objetivos.filter((o) => o.secreto).length,
+  };
+}
+
+/** Cartas que se pueden robar en la run: las de los mazos rivales y las cartas estrella, sin repetir. */
+export function cartasRobables(def: DefinicionRun): string[] {
+  const ids = new Set<string>();
+  for (const escena of def.escenas) {
+    if (escena.tipo === 'duelo') for (const id of idsDe(mazoDe(def, escena.rival))) ids.add(id);
+    if (escena.tipo === 'botin' && escena.estrella) ids.add(escena.estrella);
+  }
+  return [...ids];
 }

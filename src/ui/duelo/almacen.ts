@@ -21,7 +21,7 @@ import {
 } from '../../engine';
 import {
   SEGUIMIENTO_INICIAL,
-  contarCumplidos,
+  cartasPropias,
   evaluarObjetivos,
   seguirEventos,
   type EstadoObjetivo,
@@ -54,7 +54,7 @@ export interface DueloDeRun {
   objetivos: Objetivo[];
   textosResultado: Record<'victoria' | 'derrota' | 'empate', string>;
   /** Se llama con «Continuar» en el panel final. */
-  alTerminar(resultado: Resultado, cumplidos: number): void;
+  alTerminar(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
 }
 
 export interface AlmacenDuelo {
@@ -119,7 +119,8 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
       const texto = describirEvento(evento, nombres);
       if (texto) lineas.push({ id: ++contadorLineas, texto, inicioTurno: evento.tipo === 'inicioTurno' });
     }
-    const seguimiento = seguirEventos(get().seguimiento, visibles.eventos, nuevasConocidas, HUMANO);
+    const vistaNueva = vistaJugador(resultado.estado, HUMANO);
+    const seguimiento = seguirEventos(get().seguimiento, visibles.eventos, nuevasConocidas, HUMANO, cartasPropias(vistaNueva));
     set({
       ...derivar(resultado.estado),
       seguimiento,
@@ -182,7 +183,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     continuar() {
       const { run, estado, estadosObjetivos } = get();
       if (!run || !estado.resultado) return;
-      run.alTerminar(estado.resultado, contarCumplidos(estadosObjetivos));
+      run.alTerminar(estado.resultado, estadosObjetivos);
     },
 
     enviar(accion) {

@@ -20,7 +20,7 @@
     ]
   },
   "recluta": {
-    "nombre": "Recluta del Team Rocket",
+    "nombre": "Recluta Toni",
     "tiposEnergia": ["Planta"],
     "mazo": [
       ["base5-56", 2],
@@ -38,7 +38,7 @@
     ]
   },
   "comandante": {
-    "nombre": "Comandante del Team Rocket",
+    "nombre": "Comandante César",
     "tiposEnergia": ["Psíquico"],
     "mazo": [
       ["base1-43", 2],

@@ -1,13 +1,26 @@
 // Pantallas de la run: selección, escenas (narración, diálogo, decisión), previa del duelo,
 // botín, editor del mazo y final. Los textos de la historia vienen del JSON de la run.
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { TipoEnergia } from '../../cards/catalogo';
 import { MAX_COPIAS, TAMANO_MAZO } from '../../engine/mazo';
-import { REINTENTOS, objetivosCumplidos, validarMazoRun, type DefinicionRun, type Escena, type EstadoRun, type Personaje } from '../../run';
+import {
+  MAX_NOMBRE,
+  REINTENTOS,
+  conNombre,
+  lineasVisibles,
+  parrafos,
+  resumenObjetivos,
+  validarMazoRun,
+  validarNombre,
+  type DefinicionRun,
+  type Escena,
+  type EstadoRun,
+  type Personaje,
+} from '../../run';
 import { RUNS } from '../../story/runs';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
-import { ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
+import { CartaVisible, ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
 import { DetalleCarta, ListaObjetivos } from '../duelo/Paneles';
 import { useRun } from './almacen';
 import './run.css';
@@ -19,21 +32,6 @@ export const BLOQUEO_BOTIN_MS = 450;
 
 /** Abre el detalle de una carta (id de catálogo). */
 type VerDetalle = (id: string) => void;
-
-/**
- * Carta que solo sirve para mirarla: el toque, el doble toque, la pulsación larga, la tecla «i»
- * y el clic derecho abren su detalle.
- */
-function CartaVisible({ id, clase, verDetalle, children }: { id: string; clase: string; verDetalle: VerDetalle; children?: ReactNode }) {
-  const abrir = () => verDetalle(id);
-  const pulsacion = usePulsacion(abrir, abrir);
-  return (
-    <button type="button" className={clase} aria-label={`Ver ${textoDe(id).nombre}`} {...pulsacion}>
-      <ImagenCarta id={id} />
-      {children}
-    </button>
-  );
-}
 
 /** Carta de botín: un toque la elige; doble toque, pulsación larga, «i» o clic derecho abren su detalle. */
 function CartaBotin({ id, bloqueado, alElegir, verDetalle }: { id: string; bloqueado: boolean; alElegir: () => void; verDetalle: VerDetalle }) {
@@ -77,24 +75,35 @@ function OpcionesBotin({ opciones, verDetalle }: { opciones: string[]; verDetall
   );
 }
 
+/** Personaje con {nombre} ya sustituido (el protagonista se llama como el jugador). */
+function personajeDe(def: DefinicionRun, run: EstadoRun, quien: string): Personaje {
+  const p = def.personajes[quien] ?? { nombre: quien, color: '#444' };
+  return { ...p, nombre: conNombre(p.nombre, run.nombre) };
+}
+
 /** Retrato provisional: iniciales en un círculo del color del personaje. */
 export function Retrato({ personaje }: { personaje: Personaje }) {
-  const iniciales = personaje.nombre
-    .split(/\s+/)
-    .filter((p) => /^\p{Lu}/u.test(p))
+  const palabras = personaje.nombre.split(/\s+/).filter((p) => p.length > 0);
+  const mayusculas = palabras.filter((p) => /^\p{Lu}/u.test(p));
+  const iniciales = (mayusculas.length > 0 ? mayusculas : palabras)
     .slice(0, 2)
-    .map((p) => p[0])
-    .join('');
+    .map((p) => [...p][0] ?? '')
+    .join('')
+    .toLocaleUpperCase('es');
   return (
     <span className="retrato" style={{ background: personaje.color }} aria-hidden="true">
-      {iniciales || personaje.nombre[0]}
+      {iniciales}
     </span>
   );
 }
 
-/** Elige la run. `alSalir` se llama al volver y al empezar (al terminar la run se vuelve al inicio). */
+/**
+ * Elige la run y después el nombre del protagonista. `alSalir` se llama al volver y al
+ * empezar (al terminar la run se vuelve al inicio).
+ */
 export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
-  const empezar = useRun((s) => s.empezar);
+  const [elegida, setElegida] = useState<DefinicionRun | null>(null);
+  if (elegida) return <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />;
   return (
     <main className="run">
       <h1>Elige un golpe</h1>
@@ -103,10 +112,7 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
           <li key={definicion.id} className="tarjeta-run">
             <h2>{definicion.nombre}</h2>
             <p>{descripcion}</p>
-            <button type="button" className="boton-run" onClick={() => {
-                empezar(definicion);
-                alSalir();
-              }}>
+            <button type="button" className="boton-run" onClick={() => setElegida(definicion)}>
               Infiltrarse
             </button>
           </li>
@@ -119,11 +125,59 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   );
 }
 
+/** Pantalla para escribir el nombre del protagonista (1 a 16 caracteres, sin vacíos). */
+function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolver: () => void; alEmpezar: () => void }) {
+  const empezar = useRun((s) => s.empezar);
+  const [nombre, setNombre] = useState('');
+  const [tocado, setTocado] = useState(false);
+  const valido = validarNombre(nombre);
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    setTocado(true);
+    if (!valido) return;
+    empezar(def, valido);
+    alEmpezar();
+  };
+  return (
+    <main className="run escena-nombre">
+      <h1>¿Cómo te llamas?</h1>
+      <p className="nota">Así te llamarán en el {def.nombre}. Puedes usar entre 1 y {MAX_NOMBRE} caracteres.</p>
+      <form className="formulario-nombre" onSubmit={enviar} noValidate>
+        <label htmlFor="nombre-protagonista">Nombre</label>
+        <input
+          id="nombre-protagonista"
+          className="campo-nombre"
+          value={nombre}
+          maxLength={MAX_NOMBRE}
+          autoComplete="off"
+          autoFocus
+          aria-invalid={tocado && !valido}
+          aria-describedby="error-nombre"
+          onChange={(e) => setNombre(e.target.value)}
+        />
+        <p id="error-nombre" className="error-nombre" role="alert">
+          {tocado && !valido ? 'Escribe un nombre de 1 a 16 caracteres.' : ''}
+        </p>
+        <button type="submit" className="boton-run" disabled={!valido}>
+          Empezar
+        </button>
+      </form>
+      <button type="button" className="boton-run-secundario" onClick={alVolver}>
+        Volver
+      </button>
+    </main>
+  );
+}
+
 function Narracion({ texto }: { texto: string }) {
   const continuar = useRun((s) => s.continuar);
   return (
     <main className="run escena-narracion">
-      <p className="texto-narracion">{texto}</p>
+      {parrafos(texto).map((p, i) => (
+        <p key={i} className="texto-narracion">
+          {p}
+        </p>
+      ))}
       <button type="button" className="boton-run" autoFocus onClick={continuar}>
         Continuar
       </button>
@@ -131,20 +185,24 @@ function Narracion({ texto }: { texto: string }) {
   );
 }
 
-function Dialogo({ escena, def }: { escena: Extract<Escena, { tipo: 'dialogo' }>; def: DefinicionRun }) {
+function Dialogo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'dialogo' }>; def: DefinicionRun; run: EstadoRun }) {
   const linea = useRun((s) => s.linea);
   const continuar = useRun((s) => s.continuar);
-  const actual = escena.lineas[linea];
+  const lineas = lineasVisibles(escena.lineas, run.decision);
+  const actual = lineas[linea];
   if (!actual) return null;
-  const personaje = def.personajes[actual.quien] ?? { nombre: actual.quien, color: '#444' };
-  const ultima = linea === escena.lineas.length - 1;
+  const personaje = personajeDe(def, run, actual.quien);
+  const ultima = linea === lineas.length - 1;
   return (
     <main className="run escena-dialogo">
       <div className="linea-dialogo" aria-live="polite">
         <Retrato personaje={personaje} />
         <div>
-          <p className="quien">{personaje.nombre}</p>
-          <p className="texto-dialogo">{actual.texto}</p>
+          <p className="quien">
+            {personaje.nombre}
+            {actual.acotacion && <span className="acotacion"> ({conNombre(actual.acotacion, run.nombre)})</span>}
+          </p>
+          <p className="texto-dialogo">{conNombre(actual.texto, run.nombre)}</p>
         </div>
       </div>
       <button type="button" className="boton-run" autoFocus onClick={continuar}>
@@ -154,16 +212,17 @@ function Dialogo({ escena, def }: { escena: Extract<Escena, { tipo: 'dialogo' }>
   );
 }
 
-function Decision({ escena }: { escena: Extract<Escena, { tipo: 'decision' }> }) {
+function Decision({ escena, run }: { escena: Extract<Escena, { tipo: 'decision' }>; run: EstadoRun }) {
   const decidir = useRun((s) => s.decidir);
   return (
     <main className="run escena-decision">
-      <h1>{escena.texto}</h1>
+      <h1>{conNombre(escena.texto, run.nombre)}</h1>
       <ul className="opciones-decision">
         {escena.opciones.map((o) => (
           <li key={o.efecto}>
             <button type="button" className="opcion-decision" onClick={() => decidir(o.efecto)}>
               <span className="opcion-titulo">{o.texto}</span>
+              <span className="opcion-descripcion">{conNombre(o.descripcion, run.nombre)}</span>
               <span className="opcion-coste">{o.coste}</span>
             </button>
           </li>
@@ -186,17 +245,17 @@ function opcionElegida(def: DefinicionRun, run: EstadoRun) {
 
 function PrevioDuelo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'duelo' }>; def: DefinicionRun; run: EstadoRun }) {
   const empezarDuelo = useRun((s) => s.empezarDuelo);
-  const rival = def.personajes[escena.quien];
+  const rival = personajeDe(def, run, escena.quien);
   const decision = opcionElegida(def, run);
   return (
     <main className="run escena-previo">
       <div className="cabecera-rival">
-        {rival && <Retrato personaje={rival} />}
-        <h1>Duelo contra {rival?.nombre ?? escena.rival}</h1>
+        <Retrato personaje={rival} />
+        <h1>Duelo contra {rival.nombre}</h1>
       </div>
       <section aria-label="Objetivos de atraco">
         <h2>Objetivos de atraco</h2>
-        <p className="nota">Cada objetivo cumplido al ganar te da una carta más de botín.</p>
+        <p className="nota">Cada objetivo cumplido al ganar te da una carta más de botín. Los secretos (???) se revelan al cumplirlos.</p>
         <ListaObjetivos objetivos={escena.objetivos} estados={escena.objetivos.map(() => 'pendiente' as const)} />
       </section>
       {decision && (
@@ -221,7 +280,7 @@ function Botin({ escena, run, verDetalle }: { escena: Extract<Escena, { tipo: 'b
   return (
     <main className="run escena-botin">
       <h1>Botín</h1>
-      <p>{escena.texto}</p>
+      <p>{conNombre(escena.texto, run.nombre)}</p>
       {botin.pendientes > 0 ? (
         <>
           <p className="nota" aria-live="polite">
@@ -348,20 +407,37 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
   );
 }
 
+/** «Título. Resto» → [título sin el punto, resto]; si no hay punto, título genérico y texto entero. */
+function separarTitulo(texto: string): [string, string] {
+  const fin = texto.indexOf('. ');
+  return fin < 0 ? ['Golpe completado', texto] : [texto.slice(0, fin), texto.slice(fin + 2)];
+}
+
 function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; verDetalle: VerDetalle }) {
   const salir = useRun((s) => s.salir);
   const exito = run.resultado === 'exito';
+  const resumen = resumenObjetivos(run, def);
+  // El texto de éxito empieza por su título («Golpe completado. …»): la primera frase va de título.
+  const [titulo, texto] = exito ? separarTitulo(conNombre(def.fin.exito, run.nombre)) : ['Golpe fallido', conNombre(def.fin.fracaso, run.nombre)];
   return (
     <main className={`run fin-run ${exito ? 'fin-exito' : 'fin-fracaso'}`}>
-      <h1>{exito ? 'Golpe completado' : 'Golpe fallido'}</h1>
-      <p>{exito ? def.fin.exito : def.fin.fracaso}</p>
+      <h1>{titulo}</h1>
+      {parrafos(texto).map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+      <ul className="resumen-objetivos">
+        <li>
+          {resumen.normales} de {resumen.totalNormales} objetivos completados
+        </li>
+        <li>
+          {resumen.secretos} de {resumen.totalSecretos} objetivos secretos completados
+        </li>
+      </ul>
       <dl className="resumen-run">
         <dt>Duelos ganados</dt>
         <dd>
           {run.duelos.length} de {def.escenas.filter((e) => e.tipo === 'duelo').length}
         </dd>
-        <dt>Objetivos cumplidos</dt>
-        <dd>{objetivosCumplidos(run)}</dd>
         <dt>Reintentos usados</dt>
         <dd>
           {REINTENTOS - run.reintentos} de {REINTENTOS}
@@ -409,11 +485,11 @@ function Escenario({ verDetalle }: { verDetalle: VerDetalle }) {
   if (!escena) return null;
   switch (escena.tipo) {
     case 'narracion':
-      return <Narracion key={run.escena} texto={escena.texto} />;
+      return <Narracion key={run.escena} texto={conNombre(escena.texto, run.nombre)} />;
     case 'dialogo':
-      return <Dialogo key={run.escena} escena={escena} def={def} />;
+      return <Dialogo key={run.escena} escena={escena} def={def} run={run} />;
     case 'decision':
-      return <Decision escena={escena} />;
+      return <Decision escena={escena} run={run} />;
     case 'duelo':
       return <PrevioDuelo escena={escena} def={def} run={run} />;
     case 'botin':

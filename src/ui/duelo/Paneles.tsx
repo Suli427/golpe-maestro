@@ -6,7 +6,7 @@ import type { Accion, PokemonEnJuego, VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { useDuelo } from './almacen';
 import { ImagenCarta, PuntoEnergia } from './Cartas';
-import type { EstadoObjetivo, Objetivo } from '../../run';
+import { objetivoVisible, type EstadoObjetivo, type Objetivo } from '../../run';
 import { HUMANO, textoResultado } from './textos';
 
 /** Hoja inferior con título y botones. */
@@ -207,16 +207,39 @@ export function AvisoRivalEligiendo({ motivo }: { motivo: string }) {
 
 const MARCA_OBJETIVO: Record<EstadoObjetivo, string> = { pendiente: '○', cumplido: '✓', fallido: '✗' };
 
-/** Lista de objetivos de atraco con su estado. */
-export function ListaObjetivos({ objetivos, estados }: { objetivos: readonly Objetivo[]; estados: readonly EstadoObjetivo[] }) {
+/** Texto con que se muestra un objetivo secreto mientras no se cumple. */
+export const TEXTO_SECRETO = '???';
+
+/**
+ * Estado que se enseña de un objetivo. Un secreto fallido se enseña como pendiente durante el
+ * duelo (no da pistas); solo el panel final (`final`) lo marca como fallido.
+ */
+export function estadoMostrado(objetivo: Objetivo, estado: EstadoObjetivo, final: boolean): EstadoObjetivo {
+  return objetivo.secreto && estado === 'fallido' && !final ? 'pendiente' : estado;
+}
+
+/** Lista de objetivos de atraco con su estado; los secretos, como «???» hasta que se cumplen. */
+export function ListaObjetivos({
+  objetivos,
+  estados,
+  final = false,
+}: {
+  objetivos: readonly Objetivo[];
+  estados: readonly EstadoObjetivo[];
+  final?: boolean;
+}) {
   return (
     <ul className="lista-objetivos" aria-label="Objetivos de atraco">
       {objetivos.map((o, i) => {
-        const estado = estados[i] ?? 'pendiente';
+        const estado = estadoMostrado(o, estados[i] ?? 'pendiente', final);
+        const texto = objetivoVisible(o, estado) ? o.texto : TEXTO_SECRETO;
         return (
-          <li key={i} className={`objetivo objetivo-${estado}`}>
-            <span aria-hidden="true">{MARCA_OBJETIVO[estado]}</span> {o.texto}
-            <span className="solo-lectores">: {estado}</span>
+          <li key={i} className={`objetivo objetivo-${estado}${o.secreto ? ' objetivo-secreto' : ''}`}>
+            <span aria-hidden="true">{MARCA_OBJETIVO[estado]}</span> {texto}
+            <span className="solo-lectores">
+              : {o.secreto ? 'secreto, ' : ''}
+              {estado}
+            </span>
           </li>
         );
       })}
@@ -231,6 +254,7 @@ export function IndicadorObjetivos() {
   const [abierto, setAbierto] = useState(false);
   if (objetivos.length === 0) return null;
   const cumplidos = estados.filter((e) => e === 'cumplido').length;
+  const mostrados = objetivos.map((o, i) => estadoMostrado(o, estados[i] ?? 'pendiente', false));
   return (
     <div className="indicador-objetivos">
       <button
@@ -241,7 +265,7 @@ export function IndicadorObjetivos() {
         aria-label={`Objetivos de atraco: ${cumplidos} de ${objetivos.length} cumplidos`}
       >
         <span className="marcas-objetivo" aria-hidden="true">
-          {estados.map((e, i) => (
+          {mostrados.map((e, i) => (
             <span key={i} className={`marca-objetivo objetivo-${e}`}>
               {MARCA_OBJETIVO[e]}
             </span>
@@ -274,7 +298,7 @@ export function PanelFin({ vista }: { vista: VistaJugador }) {
         <p className="marcador">
           Tú {vista.jugadores[HUMANO].puntos} · Rival {vista.jugadores[1].puntos}
         </p>
-        {objetivos.length > 0 && <ListaObjetivos objetivos={objetivos} estados={estados} />}
+        {objetivos.length > 0 && <ListaObjetivos objetivos={objetivos} estados={estados} final />}
         {enRun ? (
           <button type="button" className="boton-principal" autoFocus onClick={continuar}>
             Continuar
