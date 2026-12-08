@@ -11,13 +11,13 @@
     "nombre": "Blastoise",
     "poderes": [
       {
-        "nombre": "Danza Lluvia",
-        "texto": "Una vez durante tu turno (antes de atacar), puedes unir 1 Energía Agua a 1 de tus Pokémon de tipo Agua. Esta Energía no sale de tu Zona de Energía. Solo puedes usar Danza Lluvia una vez por turno, aunque tengas varios Blastoise en juego. Este Poder no funciona si Blastoise está Dormido, Confundido o Paralizado."
+        "nombre": "Danza de la Lluvia",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes unir 1 Energía Agua a 1 de tus Pokémon de tipo Agua. Esta Energía no sale de tu Zona de Energía. Solo puedes usar Danza de la Lluvia una vez por turno, aunque tengas varios Blastoise en juego. Este Poder no funciona si Blastoise está Dormido, Confundido o Paralizado."
       }
     ],
     "ataques": [
       {
-        "nombre": "Hidrobomba",
+        "nombre": "Hidro Bomba",
         "texto": "Hace 40 de daño más 10 por cada Energía Agua unida a Blastoise que no se haya usado para pagar el coste de este ataque. No cuentan las Energías Agua extra a partir de la segunda."
       }
     ],
@@ -57,11 +57,11 @@
     "poderes": [],
     "ataques": [
       {
-        "nombre": "Directo",
+        "nombre": "Puñetazo",
         "texto": null
       },
       {
-        "nombre": "Puñetazo Especial",
+        "nombre": "Golpe Especial",
         "texto": null
       }
     ],
@@ -72,7 +72,7 @@
     "nombre": "Machamp",
     "poderes": [
       {
-        "nombre": "Contraataque",
+        "nombre": "Devuelve el golpe",
         "texto": "Cada vez que un ataque de tu rival haga daño a Machamp (aunque Machamp quede Fuera de Combate), este Poder hace 10 de daño al Pokémon atacante. (No se aplica la Debilidad.) Este Poder no funciona si Machamp está Dormido, Confundido o Paralizado cuando tu rival ataca."
       }
     ],
@@ -310,7 +310,7 @@
     "poderes": [],
     "ataques": [
       {
-        "nombre": "Golpe Kárate",
+        "nombre": "Golpe kárate",
         "texto": "Hace 50 de daño menos 10 por cada contador de daño que tenga Machoke."
       },
       {
@@ -377,7 +377,7 @@
     "poderes": [],
     "ataques": [
       {
-        "nombre": "Golpe Cabeza",
+        "nombre": "Golpe cabeza",
         "texto": null
       }
     ],
@@ -442,7 +442,7 @@
         "texto": null
       },
       {
-        "nombre": "Bofetón Lodo",
+        "nombre": "Bofetada Barro",
         "texto": null
       }
     ],
@@ -500,7 +500,7 @@
     "poderes": [],
     "ataques": [
       {
-        "nombre": "Patada Baja",
+        "nombre": "Patada baja",
         "texto": null
       }
     ],
@@ -607,7 +607,7 @@
         "texto": "Descarta 1 Energía Agua unida a Starmie para poder usar este ataque. Quita todos los contadores de daño de Starmie."
       },
       {
-        "nombre": "Congelación Estelar",
+        "nombre": "Congelamiento Estelar",
         "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
       }
     ],
@@ -2140,7 +2140,7 @@
     ],
     "ataques": [
       {
-        "nombre": "Polvo Venenoso",
+        "nombre": "Polvo venenoso",
         "texto": "El Pokémon Defensor pasa a estar Envenenado."
       }
     ],
@@ -2400,7 +2400,7 @@
         "texto": "El Pokémon Defensor pasa a estar Dormido."
       },
       {
-        "nombre": "Polvo Venenoso",
+        "nombre": "Polvo venenoso",
         "texto": "El Pokémon Defensor pasa a estar Envenenado."
       }
     ],
@@ -2442,7 +2442,7 @@
         "texto": "Une 1 Energía Psíquica a Slowpoke. Esta Energía no sale de tu Zona de Energía."
       },
       {
-        "nombre": "Golpe Cabeza",
+        "nombre": "Golpe cabeza",
         "texto": null
       }
     ],

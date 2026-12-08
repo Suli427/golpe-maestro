@@ -37,8 +37,8 @@ describe('Pantalla de duelo', () => {
     expect(screen.getByRole('button', { name: /^Dragonair, 80 de 80 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Hitmonchan, 70 de 70 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Zona de Energía: ahora Lucha, siguiente Lucha/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^Atacar con Directo/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /^Atacar con Puñetazo Especial/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Atacar con Puñetazo/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Atacar con Golpe Especial/ })).toBeDisabled();
     const mano = screen.getByLabelText('Tu mano');
     expect(within(mano).getAllByRole('button')).toHaveLength(2);
     expect(screen.getByText('Partidario disponible', { exact: false })).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('Pantalla de duelo', () => {
 
   it('un ataque desde su botón cambia el estado', () => {
     montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: NEUTRO });
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Puñetazo/ }));
     expect(useDuelo.getState().estado.jugadores[1].activo?.dano).toBe(20);
     expect(screen.getByRole('button', { name: /^Dragonair, 60 de 80 PS/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Último evento/ })).toHaveTextContent(/Turno 4|Dragonair recibe 20/);
@@ -123,10 +123,10 @@ describe('Pantalla de duelo', () => {
     fireEvent.click(within(bill).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Puñetazo/ }));
     fireEvent.click(screen.getByRole('button', { name: /Abrir el historial/ }));
     const historial = screen.getByRole('dialog', { name: 'Historial de la partida' });
-    expect(within(historial).getByText('Hitmonchan usa Directo')).toBeInTheDocument();
+    expect(within(historial).getByText('Hitmonchan usa Puñetazo')).toBeInTheDocument();
     expect(within(historial).getByText('Dragonair recibe 20 de daño')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -135,7 +135,7 @@ describe('Pantalla de duelo', () => {
   it('al terminar la partida muestra el resultado y permite jugar otra vez', () => {
     // Jab con Debilidad deja KO al último Pokémon del rival.
     montar({ activo: { id: ID.hitmonchan, energias: ['Lucha'] } }, { activo: ID.rattata });
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Directo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Puñetazo/ }));
     const fin = screen.getByRole('dialog', { name: 'Victoria' });
     fireEvent.click(within(fin).getByRole('button', { name: 'Jugar otra vez' }));
     expect(useDuelo.getState().estado.fase).toBe('preparacion');
