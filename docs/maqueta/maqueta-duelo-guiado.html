@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Duelo guiado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#0E1320}
+a{color:#F2B544}a:hover{color:#FFD27A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:10px 14px 8px;background:#0E1320;color:#E9EDF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:6px;position:relative">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px">
+    <div style="display:flex;flex-direction:column;gap:1px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px">Comandante César</span>
+      <span style="font-size:11px;color:#9AA6BD">Mano 4 · Mazo 11</span>
+    </div>
+    <button style="min-height:34px;display:flex;align-items:center;gap:6px;border-radius:17px;border:1px solid #2A3650;background:#172033;color:#E9EDF5;font-size:11px;padding:0 10px" aria-label="Objetivos: 1 cumplido, 1 pendiente, 1 secreto">
+      <span style="color:#4CAF50;font-weight:700">✓</span><span style="color:#9AA6BD">○</span><span style="color:#F2B544;font-weight:700">???</span><span>Objetivos</span>
+    </button>
+    <div style="display:flex;gap:4px" aria-label="Puntos del rival: 1 de 3">
+      <span style="width:12px;height:12px;border-radius:50%;background:#E8643C"></span>
+      <span style="width:12px;height:12px;border-radius:50%;border:2px solid #E8643C;box-sizing:border-box"></span>
+      <span style="width:12px;height:12px;border-radius:50%;border:2px solid #E8643C;box-sizing:border-box"></span>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:8px">
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #9A5BD6;padding:4px;font-size:9px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Drowzee</span><span style="color:#9AA6BD">50 PS</span></div>
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #9A5BD6;padding:4px;font-size:9px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Slowpoke</span><span style="color:#9AA6BD">50 PS</span></div>
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;border:1.5px dashed #2A3650"></div>
+  </div>
+
+  <div style="display:flex;justify-content:center;position:relative">
+    <div style="width:92px;height:120px;box-sizing:border-box;border-radius:8px;background:#172033;border:2px solid #9A5BD6;padding:6px;display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:10px;font-weight:600">Dark Kadabra</span></div>
+      <div style="flex:1;border-radius:4px;background:#222D44;display:flex;align-items:center;justify-content:center;font-size:9px;color:#9AA6BD">imagen</div>
+      <div style="height:5px;border-radius:3px;background:#2A3650"><div style="width:40%;height:5px;border-radius:3px;background:#E5484D"></div></div>
+      <span style="font-size:9px;color:#9AA6BD">30 / 70 PS</span>
+    </div>
+    <span style="position:absolute;left:calc(50% + 40px);top:6px;font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#FF6B6B">−30</span>
+    <span style="position:absolute;left:calc(50% - 132px);top:46px;background:#172033;border:1px solid #2A3650;border-radius:10px;padding:4px 8px;font-size:10px;color:#C7D0E0">Moneda: <b style="color:#F2B544">cara</b></span>
+  </div>
+
+  <div style="border-radius:12px;background:#2A2416;border:1px solid #F2B544;padding:8px 12px;display:flex;flex-direction:column;gap:6px" role="status">
+    <span style="font-size:13px;font-weight:600">Tu turno · <span style="color:#F2B544">Une una Energía a un Pokémon</span></span>
+    <span style="display:flex;gap:6px;font-size:10px">
+      <span style="padding:3px 8px;border-radius:10px;background:#F2B544;color:#1A1405;font-weight:700">1 Energía</span>
+      <span style="padding:3px 8px;border-radius:10px;border:1px solid #5A4A22;color:#C7D0E0">2 Cartas</span>
+      <span style="padding:3px 8px;border-radius:10px;border:1px solid #5A4A22;color:#C7D0E0">3 Atacar</span>
+    </span>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <div style="width:92px;height:120px;flex:none;box-sizing:border-box;border-radius:8px;background:#172033;border:2px solid #F2B544;box-shadow:0 0 0 4px rgba(242,181,68,.3);padding:6px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:10px;font-weight:600">Machoke</span>
+      <div style="flex:1;border-radius:4px;background:#222D44;display:flex;align-items:center;justify-content:center;font-size:9px;color:#9AA6BD">imagen</div>
+      <div style="height:5px;border-radius:3px;background:#2A3650"><div style="width:75%;height:5px;border-radius:3px;background:#4CAF50"></div></div>
+      <div style="display:flex;gap:3px"><span style="width:11px;height:11px;border-radius:50%;background:#B5713C"></span><span style="width:11px;height:11px;border-radius:50%;border:1.5px dashed #B5713C;box-sizing:border-box"></span></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+      <button disabled style="height:42px;border-radius:8px;border:1px solid #2A3650;background:#131A28;color:#7C879E;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left">
+        <span style="display:flex;gap:2px"><span style="width:10px;height:10px;border-radius:50%;background:#B5713C"></span><span style="width:10px;height:10px;border-radius:50%;background:#B5713C"></span></span>
+        <span style="flex:1;font-size:12px;font-weight:600">Golpe kárate</span><span style="font-family:'Space Grotesk',sans-serif;font-weight:700">50</span>
+      </button>
+      <span style="font-size:10px;color:#9AA6BD;line-height:1.35">Falta 1 Energía Lucha. Si la unes a Machoke, podrás usar Golpe kárate este turno.</span>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:8px">
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #F2B544;box-shadow:0 0 0 3px rgba(242,181,68,.3);padding:4px;font-size:9px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Machop</span><span style="color:#9AA6BD">50 PS</span></div>
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #F2B544;box-shadow:0 0 0 3px rgba(242,181,68,.3);padding:4px;font-size:9px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Onix</span><span style="color:#9AA6BD">90 PS</span></div>
+    <div style="width:50px;height:68px;box-sizing:border-box;border-radius:6px;border:1.5px dashed #2A3650"></div>
+  </div>
+
+  <div style="position:relative;border-radius:12px;background:#F2B544;color:#1A1405;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Primer duelo · Consejo 2 de 4</span>
+    <span style="font-size:12px;line-height:1.4">Has elegido la Energía de la Zona. Ahora toca un Pokémon con borde dorado para unírsela.</span>
+    <span style="display:flex;justify-content:flex-end;gap:8px"><button style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #1A1405;background:transparent;color:#1A1405;font-size:12px;font-weight:600">Saltar tutorial</button><button style="min-height:32px;padding:0 12px;border-radius:8px;border:none;background:#1A1405;color:#F2B544;font-size:12px;font-weight:700">Entendido</button></span>
+    <span style="position:absolute;top:-7px;left:34px;width:14px;height:14px;background:#F2B544;transform:rotate(45deg)" aria-hidden="true"></span>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;height:40px">
+    <div style="display:flex;align-items:center;gap:8px;background:#172033;border:2px solid #F2B544;border-radius:20px;padding:3px 10px 3px 3px">
+      <span style="width:28px;height:28px;border-radius:50%;background:#B5713C;box-shadow:0 0 0 3px rgba(242,181,68,.45)"></span>
+      <span style="display:flex;flex-direction:column;font-size:9px;line-height:1.2"><span style="font-weight:600">Seleccionada</span><span style="color:#9AA6BD">Siguiente: Lucha</span></span>
+    </div>
+    <div style="display:flex;gap:4px" aria-label="Tus puntos: 1 de 3">
+      <span style="width:12px;height:12px;border-radius:50%;background:#F2B544"></span>
+      <span style="width:12px;height:12px;border-radius:50%;border:2px solid #F2B544;box-sizing:border-box"></span>
+      <span style="width:12px;height:12px;border-radius:50%;border:2px solid #F2B544;box-sizing:border-box"></span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:6px;justify-content:center">
+    <div style="width:58px;height:72px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #B5713C;padding:5px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between;opacity:.5"><span style="font-weight:600">Machamp</span><span style="font-size:9px;color:#9AA6BD">Fase 2</span></div>
+    <div style="width:58px;height:72px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #F2B544;padding:5px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Bill</span><span style="font-size:9px;color:#9AA6BD">Partidario</span></div>
+    <div style="width:58px;height:72px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #5F6F8C;padding:5px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Poción</span><span style="font-size:9px;color:#9AA6BD">Objeto</span></div>
+    <div style="width:58px;height:72px;box-sizing:border-box;border-radius:6px;background:#172033;border:2px solid #5F6F8C;padding:5px;font-size:10px;display:flex;flex-direction:column;justify-content:space-between"><span style="font-weight:600">Cambio</span><span style="font-size:9px;color:#9AA6BD">Objeto</span></div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:auto">
+    <button style="flex:1;height:44px;border-radius:10px;border:1px solid #2A3650;background:#172033;color:#E9EDF5;font-size:13px;font-weight:600">Retirar</button>
+    <button style="flex:1.4;height:44px;border-radius:10px;border:1px solid #F2B544;background:transparent;color:#F2B544;font-size:13px;font-weight:700">Terminar turno</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

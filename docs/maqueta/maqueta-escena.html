@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escena de diálogo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#0E1320}
+a{color:#F2B544}a:hover{color:#FFD27A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#0B1019;color:#E9EDF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden">
+
+  <div style="height:420px;flex:none;position:relative;background:#101827;border-bottom:1px solid #2A3650">
+    <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:#0D1522"></div>
+    <div style="position:absolute;left:24px;top:96px;display:flex;gap:10px" aria-hidden="true">
+      <div style="width:54px;height:150px;border-radius:6px;border:1.5px solid #2E4A6A;background:#13233A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><span style="display:flex;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#E5484D"></span><span style="width:6px;height:6px;border-radius:50%;background:#E5484D"></span></span></div>
+      <div style="width:54px;height:150px;border-radius:6px;border:1.5px solid #2E4A6A;background:#13233A;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="display:flex;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#E5484D"></span><span style="width:6px;height:6px;border-radius:50%;background:#E5484D"></span></span></div>
+      <div style="width:54px;height:150px;border-radius:6px;border:1.5px solid #2E4A6A;background:#13233A"></div>
+    </div>
+    <div style="position:absolute;right:18px;top:74px;width:140px;height:140px;border-radius:50%;background:#2E2640;border:3px solid #9A5BD6;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:56px;font-weight:700;color:#D9C6F5" aria-label="Retrato del comandante César">C</div>
+    <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center">
+      <span style="display:flex;align-items:center;gap:6px;background:rgba(14,19,32,.85);border:1px solid #2A3650;border-radius:14px;padding:5px 10px;font-size:11px;color:#C7D0E0">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C7D0E0" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Planta B2 · Laboratorio
+      </span>
+      <button style="min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #2A3650;background:rgba(14,19,32,.85);color:#C7D0E0;font-size:12px;font-weight:600">Saltar escena</button>
+    </div>
+    <div style="position:absolute;left:18px;bottom:18px;display:flex;gap:6px" aria-label="Progreso de la escena: línea 3 de 5">
+      <span style="width:18px;height:4px;border-radius:2px;background:#F2B544"></span><span style="width:18px;height:4px;border-radius:2px;background:#F2B544"></span><span style="width:18px;height:4px;border-radius:2px;background:#F2B544"></span><span style="width:18px;height:4px;border-radius:2px;background:#2A3650"></span><span style="width:18px;height:4px;border-radius:2px;background:#2A3650"></span>
+    </div>
+  </div>
+
+  <div style="flex:1;padding:18px 18px 12px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:40px;height:40px;border-radius:50%;background:#2E2640;border:2px solid #9A5BD6;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;color:#D9C6F5" aria-hidden="true">C</span>
+      <div style="display:flex;flex-direction:column">
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700">Comandante César</span>
+        <span style="font-size:11px;color:#9AA6BD">Jefe del proyecto Oscuro</span>
+      </div>
+    </div>
+    <button style="flex:1;border-radius:14px;border:1px solid #2A3650;background:#172033;color:#E9EDF5;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+      <span style="font-size:17px;line-height:1.5">Mis Pokémon leen la mente, ¿sabes? La tuya está contando vitrinas.</span>
+      <span style="align-self:flex-end;display:flex;align-items:center;gap:6px;font-size:12px;color:#F2B544;font-weight:600">Toca para continuar
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F2B544" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </span>
+    </button>
+    <p style="margin:0;font-size:10px;line-height:1.4;color:#7C879E;text-align:center">Proyecto de fans no oficial, sin relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

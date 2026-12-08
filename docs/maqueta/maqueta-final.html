@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Final de la run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#0E1320}
+a{color:#F2B544}a:hover{color:#FFD27A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:22px 18px 10px;background:#0E1320;color:#E9EDF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:16px">
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+    <span style="font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9AA6BD">Team Rocket · Ciudad Azulona</span>
+    <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;color:#F2B544;border:3px solid #F2B544;border-radius:10px;padding:4px 14px;transform:rotate(-3deg)">Golpe completado</h1>
+    <p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#C7D0E0;max-width:320px">El Team Rocket tardará semanas en hacer inventario de todo lo que falta, y meses en admitir que fue una sola persona.</p>
+  </div>
+
+  <div style="display:flex;gap:14px;align-items:center;border-radius:14px;background:#172033;border:1px solid #2A3650;padding:12px">
+    <div style="width:84px;height:116px;flex:none;box-sizing:border-box;border-radius:8px;background:#3A2A2A;border:2px solid #F2B544;box-shadow:0 0 0 4px rgba(242,181,68,.2);padding:5px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:9px;font-weight:700">Dark Charizard</span>
+      <span style="flex:1;border-radius:4px;background:#4A3030"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F2B544">Trofeo conseguido</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700">Dark Charizard</span>
+      <span style="font-size:12px;color:#9AA6BD;line-height:1.4">Expuesto en la vitrina de tu guarida.</span>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div style="border-radius:12px;background:#172033;border:1px solid #2A3650;padding:12px;display:flex;flex-direction:column;gap:2px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700">5 <span style="font-size:14px;color:#9AA6BD">de 6</span></span>
+      <span style="font-size:12px;color:#C7D0E0">objetivos completados</span>
+    </div>
+    <div style="border-radius:12px;background:#172033;border:1px solid #2A3650;padding:12px;display:flex;flex-direction:column;gap:2px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700">2 <span style="font-size:14px;color:#9AA6BD">de 3</span></span>
+      <span style="font-size:12px;color:#C7D0E0">objetivos secretos completados</span>
+    </div>
+  </div>
+
+  <div style="border-radius:12px;background:#2A2416;border:1px solid #F2B544;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:13px;font-weight:600">Reputación ganada</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#F2B544">+95</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px;font-size:11px;color:#C7D0E0">
+      <span style="display:flex;justify-content:space-between"><span>3 duelos ganados</span><span>+30</span></span>
+      <span style="display:flex;justify-content:space-between"><span>5 objetivos</span><span>+25</span></span>
+      <span style="display:flex;justify-content:space-between"><span>2 objetivos secretos</span><span>+20</span></span>
+      <span style="display:flex;justify-content:space-between"><span>Run completada</span><span>+20</span></span>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:18px" aria-label="Medallas de la run">
+    <span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#C7D0E0"><span style="width:38px;height:38px;border-radius:50%;background:#F2B544;color:#1A1405;display:flex;align-items:center;justify-content:center;font-weight:700">✓</span>Completada</span>
+    <span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#7C879E"><span style="width:38px;height:38px;border-radius:50%;border:2px dashed #2A3650;box-sizing:border-box"></span>Todos los objetivos</span>
+    <span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#7C879E"><span style="width:38px;height:38px;border-radius:50%;border:2px dashed #2A3650;box-sizing:border-box"></span>Todos los secretos</span>
+  </div>
+
+  <button style="height:50px;border-radius:12px;border:none;background:#F2B544;color:#1A1405;font-size:15px;font-weight:700;margin-top:auto">Volver a la guarida</button>
+  <p style="margin:0;font-size:10px;line-height:1.4;color:#7C879E;text-align:center">Proyecto de fans no oficial, sin relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

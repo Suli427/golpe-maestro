@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Botín</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{margin:0;background:#0E1320}
+a{color:#F2B544}a:hover{color:#FFD27A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:16px 18px 10px;background:#0E1320;color:#E9EDF5;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:14px">
+
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#F2B544">Botín del comandante César</span>
+    <h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700">Elige qué te llevas</h1>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px">
+      <span style="padding:4px 8px;border-radius:10px;background:#172033;border:1px solid #2A3650;color:#C7D0E0">Elección 1 de 2</span>
+      <span style="padding:4px 8px;border-radius:10px;background:#16281C;border:1px solid #2F6B3E;color:#9BE0AE">+1 por objetivo cumplido</span>
+    </span>
+  </div>
+
+  <div style="display:flex;justify-content:center;align-items:flex-end;gap:10px;height:200px">
+    <button style="width:100px;height:140px;box-sizing:border-box;border-radius:10px;background:#172033;border:2px solid #2A3650;padding:7px;color:#E9EDF5;display:flex;flex-direction:column;gap:5px;text-align:left">
+      <span style="font-size:11px;font-weight:600">Slowpoke</span>
+      <span style="flex:1;width:100%;border-radius:5px;background:#222D44"></span>
+      <span style="font-size:9px;color:#9AA6BD">Básico · Común</span>
+    </button>
+    <button aria-pressed="true" style="width:120px;height:168px;box-sizing:border-box;border-radius:12px;background:#1E1A2C;border:2px solid #F2B544;box-shadow:0 0 0 5px rgba(242,181,68,.22),0 10px 24px rgba(0,0,0,.5);padding:8px;color:#E9EDF5;display:flex;flex-direction:column;gap:5px;text-align:left;position:relative">
+      <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#F2B544;color:#1A1405;font-size:9px;font-weight:700;padding:3px 7px;border-radius:8px">Nueva en tu colección</span>
+      <span style="font-size:12px;font-weight:700">Dark Hypno</span>
+      <span style="flex:1;width:100%;border-radius:6px;background:#2E2640"></span>
+      <span style="font-size:9px;color:#D9C6F5">Fase 1 · Rara</span>
+    </button>
+    <button style="width:100px;height:140px;box-sizing:border-box;border-radius:10px;background:#172033;border:2px solid #2A3650;padding:7px;color:#E9EDF5;display:flex;flex-direction:column;gap:5px;text-align:left;position:relative">
+      <span style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#16281C;border:1px solid #2F6B3E;color:#9BE0AE;font-size:9px;font-weight:600;padding:2px 6px;border-radius:8px">Te sirve</span>
+      <span style="font-size:11px;font-weight:600">Bill</span>
+      <span style="flex:1;width:100%;border-radius:5px;background:#222D44"></span>
+      <span style="font-size:9px;color:#9AA6BD">Partidario · Común</span>
+    </button>
+  </div>
+
+  <div style="border-radius:12px;background:#172033;border:1px solid #2A3650;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700">Dark Hypno</span>
+      <span style="font-size:11px;color:#9AA6BD">Psíquico · Evoluciona de Drowzee</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.4;color:#C7D0E0">
+      <span><b style="color:#E9EDF5">[Ataque 1]</b> · [texto traducido de la carta]</span>
+      <span><b style="color:#E9EDF5">Bench Manipulation</b> · [texto traducido de la carta]</span>
+    </div>
+    <span style="font-size:11px;color:#F2B544">Encaja con tu Zona de Energía (Psíquico).</span>
+  </div>
+
+  <span style="font-size:11px;color:#9AA6BD;text-align:center">Toca una carta para elegirla · mantén pulsada para leerla entera</span>
+
+  <button style="height:50px;border-radius:12px;border:none;background:#F2B544;color:#1A1405;font-size:15px;font-weight:700">Robar Dark Hypno</button>
+
+  <p style="margin:auto 0 0;font-size:10px;line-height:1.4;color:#7C879E;text-align:center">Proyecto de fans no oficial, sin relación con Nintendo, Creatures, GAME FREAK ni The Pokémon Company.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
