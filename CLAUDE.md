@@ -12,7 +12,7 @@ El diseño completo está en `docs/diseno.md`.
 - Datos de cartas volcados a `data/` con un script, un archivo por época:
   - Base en inglés (nombres, textos, números, rareza, imágenes) desde PokemonTCG/pokemon-tcg-data, fijado a un commit.
   - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español (`tcgdex`); si TCGdex solo trae el nombre, se guarda el nombre (`tcgdex-nombre`); si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
-  - Traducciones `manual` de la era original: consultar primero los nombres oficiales en español en WikiDex (https://www.wikidex.net), tanto de la carta como de sus ataques y Poderes (p. ej. Golpe de viento, Super Poción, PoderPlus, Doble Energía Incolora). Solo si WikiDex no lo tiene, traducción natural con la terminología oficial del TCG.
+  - Traducciones `manual` de la era original: consultar primero los nombres oficiales en español en WikiDex (https://www.wikidex.net), tanto de la carta como de sus ataques y Poderes (p. ej. Golpe de viento, Super Poción, PoderPlus, Energía Incolora Doble). Solo si WikiDex no lo tiene, traducción natural con la terminología oficial del TCG.
   - Cartas sin edición en español (WikiDex lo indica; p. ej. toda la expansión Team Rocket salvo Energía Arcoíris): el nombre de la carta se deja en inglés, como en WikiDex, y se traducen los textos y los nombres de ataques y Poderes.
   - La interfaz muestra el español si existe y si no el inglés (`textoVisible` en `src/cards/catalogo.ts`).
 - Despliegue estático en Vercel; sin backend; guardado en localStorage con número de versión
@@ -75,7 +75,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 ## Reglamento de conversión (cartas clásicas → reglas de Pocket)
 
 - Energía básica: no va en el mazo; la genera la Zona de Energía. Los costes de ataque impresos se respetan.
-- Energía especial: carta del mazo que se une desde la mano como efecto. No gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Doble Energía Incolora = 2 Incoloras). Cuenta como una sola carta de Energía (al descartar o al pagar la retirada) y va al descarte de su dueño. Cada Energía de la Zona unida cuenta como una carta de Energía.
+- Energía especial: carta del mazo que se une desde la mano como efecto. No gasta la Energía de la Zona, máximo 1 por turno, aporta la Energía que indique y aplica su texto (p. ej. Energía Incolora Doble = 2 Incoloras). Cuenta como una sola carta de Energía (al descartar o al pagar la retirada) y va al descarte de su dueño. Cada Energía de la Zona unida cuenta como una carta de Energía.
 - Premios → puntos: cada Pokémon da tantos puntos como Premios daba (normal 1; EX, GX, V y ex 2; VMAX 3).
 - «Busca Energía en tu mazo o pila de descartes» → se toma de la Zona de Energía.
 - Banca de 5 → banca de 3.

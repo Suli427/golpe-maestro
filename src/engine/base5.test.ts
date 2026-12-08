@@ -124,7 +124,7 @@ describe('Ataques de base5', () => {
   });
 
   it('Magnetic Lines: mueve 1 Energía básica del defensor a su Banca; la especial no', () => {
-    // Rival: j1-01 Dragonair (Agua de la Zona + j1-02 Doble Energía Incolora), j1-03 Machop
+    // Rival: j1-01 Dragonair (Agua de la Zona + j1-02 Energía Incolora Doble), j1-03 Machop
     const e = duelo(
       { activo: { id: T.darkMagneton, energias: ['Rayo', 'Rayo'] } },
       { activo: { id: NEUTRO, energias: ['Agua'], especiales: [DCE] }, banca: [ID.machop] },
