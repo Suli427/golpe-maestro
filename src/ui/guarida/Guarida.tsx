@@ -7,6 +7,7 @@ import { MEJORAS, SIN_MEDALLAS, tieneMejora } from '../../progreso';
 import { cartasEstrella } from '../../run';
 import datosGuarida from '../../story/guarida.json';
 import { RUNS } from '../../story/runs';
+import { BotonVolver } from '../BotonVolver';
 import { CartaVisible } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { ChipReputacion } from '../inicio/ChipReputacion';
@@ -23,11 +24,7 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
   return (
     <main className="pantalla guarida transicion">
       <div className="barra-superior">
-        <button type="button" className="boton-redondo" aria-label="Volver al inicio" onClick={alSalir}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
-        </button>
+        <BotonVolver etiqueta="Volver al inicio" alPulsar={alSalir} />
         <ChipReputacion reputacion={progreso.reputacion} />
       </div>
 

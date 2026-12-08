@@ -52,6 +52,40 @@
   outline-offset: 2px;
 }
 
+/* Filas y columnas de uso general. */
+.barra-superior,
+.fila-separada {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.columna-apretada {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.texto-medio {
+  font-size: 13px;
+  color: var(--texto-medio);
+}
+
+.texto-pequeno {
+  font-size: 11px;
+  color: var(--texto-medio);
+}
+
+.texto-claro {
+  color: var(--texto);
+}
+
+.nota {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
 .antetitulo {
   font-size: 11px;
   font-weight: 600;

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resultado } from '../../engine';
 import { App } from '../App';
+import { textoDe } from '../catalogo';
 import { useProgreso } from '../progreso/almacen';
 import { useDuelo } from '../duelo/almacen';
 import { useRun } from './almacen';
@@ -188,23 +189,51 @@ describe('Run en la interfaz', () => {
 
     // Narración del pase y editor.
     continuarHasta(hay('Tu mazo'));
+    const enMazo = () => screen.getByRole('region', { name: 'En tu mazo' });
+    const enColeccion = () => screen.getByRole('region', { name: 'En tu colección' });
+    // Contador grande: el mazo inicial está completo y las cartas robadas esperan en la colección.
+    expect(screen.getByRole('status', { name: '20 de 20 cartas' })).toHaveTextContent('Mazo completo');
+    for (const id of useRun.getState().run!.botin) {
+      expect(within(enColeccion()).getAllByRole('button', { name: `Ver ${textoDe(id).nombre}` }).length).toBeGreaterThan(0);
+    }
     // Detalle de carta en el editor: con «i» y con clic derecho.
-    fireEvent.keyDown(boton('Ver Abra'), { key: 'i' });
+    fireEvent.keyDown(within(enMazo()).getByRole('button', { name: 'Ver Abra' }), { key: 'i' });
     expect(screen.getByRole('dialog', { name: 'Abra' })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    fireEvent.contextMenu(boton('Ver Kadabra'));
+    fireEvent.contextMenu(within(enMazo()).getByRole('button', { name: 'Ver Kadabra' }));
     expect(screen.getByRole('dialog', { name: 'Kadabra' })).toHaveTextContent(/PS/);
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
-    fireEvent.click(boton('Quitar Abra'));
-    expect(screen.getByText('19 / 20 cartas')).toBeInTheDocument();
+    // Quitar una copia: falta una carta y la copia pasa a la colección.
+    fireEvent.click(within(enMazo()).getByRole('button', { name: 'Quitar Abra' }));
+    expect(screen.getByRole('status', { name: '19 de 20 cartas' })).toBeInTheDocument();
     expect(boton('Guardar y seguir')).toBeDisabled();
-    expect(screen.getByRole('alert')).toHaveTextContent(/20/);
-    fireEvent.click(boton('Añadir Abra'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Falta 1 carta.');
+    fireEvent.click(within(enColeccion()).getByRole('button', { name: 'Añadir Abra' }));
+    expect(within(enColeccion()).queryByRole('button', { name: 'Ver Abra' })).not.toBeInTheDocument();
+    // Una de más: sobra una carta.
+    const anadir = within(enColeccion())
+      .getAllByRole('button', { name: /^Añadir / })
+      .find((b) => !(b as HTMLButtonElement).disabled)!;
+    const robada = anadir.getAttribute('aria-label')!.slice('Añadir '.length);
+    fireEvent.click(anadir);
+    expect(screen.getByRole('status', { name: '21 de 20 cartas' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Sobra 1 carta.');
+    fireEvent.click(within(enMazo()).getByRole('button', { name: `Quitar ${robada}` }));
+    // Filtros por tipo: con «Entrenadores y Energías» no se ven los Pokémon.
+    const filtros = screen.getByRole('group', { name: 'Filtrar por tipo' });
+    fireEvent.click(within(filtros).getByRole('button', { name: 'Entrenadores y Energías' }));
+    expect(within(enMazo()).queryByRole('button', { name: 'Ver Abra' })).not.toBeInTheDocument();
+    expect(within(enMazo()).getByRole('button', { name: 'Ver Bill' })).toBeInTheDocument();
+    fireEvent.click(within(filtros).getByRole('button', { name: 'Psíquico' }));
+    expect(within(enMazo()).getByRole('button', { name: 'Ver Abra' })).toBeInTheDocument();
+    expect(within(enMazo()).queryByRole('button', { name: 'Ver Bill' })).not.toBeInTheDocument();
+    fireEvent.click(within(filtros).getByRole('button', { name: 'Todas' }));
+    const zona = within(screen.getByRole('region', { name: /Zona de Energía/ }));
     // Dos tipos como máximo: con Psíquico y Agua marcados, Fuego no se añade.
-    fireEvent.click(boton(/Agua/));
-    fireEvent.click(boton(/Fuego/));
-    expect(boton(/Fuego/)).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(zona.getByRole('button', { name: /Agua/ }));
+    fireEvent.click(zona.getByRole('button', { name: /Fuego/ }));
+    expect(zona.getByRole('button', { name: /Fuego/ })).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(boton('Guardar y seguir'));
     expect(useRun.getState().run?.tiposEnergia).toEqual(['Psíquico', 'Agua']);
     expect(screen.getByText('Planta B2 · Laboratorio')).toBeInTheDocument();

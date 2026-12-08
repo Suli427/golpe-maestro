@@ -1,13 +1,5 @@
 /* Pantalla de inicio (maqueta-inicio). */
 
-.barra-superior,
-.fila-separada {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
 .cartel {
   position: relative;
   overflow: hidden;
@@ -81,30 +73,10 @@
   gap: 10px;
 }
 
-.columna-apretada {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .titulo-en-curso {
   font-family: var(--fuente-titulos);
   font-size: 18px;
   font-weight: 700;
-}
-
-.texto-medio {
-  font-size: 13px;
-  color: var(--texto-medio);
-}
-
-.texto-pequeno {
-  font-size: 11px;
-  color: var(--texto-medio);
-}
-
-.texto-claro {
-  color: var(--texto);
 }
 
 .accesos {

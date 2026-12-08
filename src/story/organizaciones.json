@@ -1,0 +1,14 @@
+{
+  "subtitulo": "Cada organización es un golpe distinto, con las cartas de su época del TCG.",
+  "proximamente": "Próximamente",
+  "organizaciones": [
+    { "run": "run-a", "nombre": "Team Rocket", "epoca": "Era original" },
+    { "nombre": "Team Aqua y Team Magma", "epoca": "Serie EX" },
+    { "nombre": "Equipo Galaxia", "epoca": "Diamante y Perla · Platino" },
+    { "nombre": "Team Plasma", "epoca": "Blanco y Negro" },
+    { "nombre": "Team Flare", "epoca": "XY" },
+    { "nombre": "Team Skull y Fundación Æther", "epoca": "Sol y Luna" },
+    { "nombre": "Team Yell y Macrocosmos", "epoca": "Espada y Escudo" },
+    { "nombre": "Golpe final", "epoca": "Escarlata y Púrpura" }
+  ]
+}

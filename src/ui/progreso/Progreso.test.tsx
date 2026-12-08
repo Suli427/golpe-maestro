@@ -191,12 +191,27 @@ describe('Selección de run', () => {
     expect(screen.getByText('Completada')).toBeInTheDocument();
     expect(screen.getByText('Las demás organizaciones llegarán más adelante.')).toBeInTheDocument();
     expect(boton('Volver a infiltrarse')).toBeInTheDocument();
+    const tarjeta = screen.getByRole('heading', { name: 'Team Rocket' }).closest('li')!;
+    expect(within(tarjeta).getByText('Era original')).toBeInTheDocument();
+    expect(within(tarjeta).getByRole('list', { name: 'Medallas' })).toBeInTheDocument();
+  });
+
+  it('el resto de organizaciones salen como «Próximamente», sin botón', () => {
+    render(<App />);
+    fireEvent.click(boton(/^Nueva run/));
+    const proximas = screen.getAllByText('Próximamente').map((e) => e.closest('li')!);
+    expect(proximas).toHaveLength(7);
+    expect(proximas.map((li) => within(li).getByRole('heading').textContent)).toContain('Team Plasma');
+    for (const li of proximas) expect(within(li).queryByRole('button')).not.toBeInTheDocument();
+    fireEvent.click(boton('Volver al inicio'));
+    expect(screen.getByRole('heading', { level: 1, name: 'Golpe Maestro' })).toBeInTheDocument();
   });
 
   it('sin completar no hay sello ni aviso', () => {
     render(<App />);
     fireEvent.click(boton(/^Nueva run/));
     expect(screen.queryByText('Completada')).not.toBeInTheDocument();
+    expect(screen.getByText('Nueva')).toBeInTheDocument();
     expect(boton('Infiltrarse')).toBeInTheDocument();
   });
 
@@ -210,6 +225,8 @@ describe('Selección de run', () => {
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ladrona' } });
     fireEvent.click(boton('Empezar'));
     expect(screen.getByRole('heading', { name: 'Preparativos' })).toBeInTheDocument();
+    // Cada mazo dice qué lleva.
+    expect(screen.getByLabelText(/Mazo inicial de Lucha/).closest('label')).toHaveTextContent(/\d+ Pokémon · \d+ Entrenadores/);
     fireEvent.click(screen.getByLabelText(/Mazo inicial de Lucha/));
     // La carta estrella de Giovanni no se ofrece.
     expect(screen.queryByRole('button', { name: 'Elegir Dark Charizard' })).not.toBeInTheDocument();

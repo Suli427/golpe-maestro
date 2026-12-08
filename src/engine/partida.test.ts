@@ -162,7 +162,8 @@ describe('Partida completa', () => {
         expect(final.fase).toBe('terminado');
       }
     }
-  });
+    // 80 partidas completas: con toda la batería en paralelo pasan de los 5 s por defecto.
+  }, 20_000);
 });
 
 describe('Partida completa con evoluciones y efectos', () => {
