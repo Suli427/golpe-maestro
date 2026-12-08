@@ -528,10 +528,19 @@
     "texto": null
   },
   "base1-56": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Onix",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Lanzarrocas",
+        "texto": null
+      },
+      {
+        "nombre": "Fortaleza",
+        "texto": "Durante el próximo turno de tu rival, siempre que se le hagan 30 puntos de daño o menos a Onix (después de aplicar la Debilidad y la Resistencia), evita ese daño. (Los demás efectos de los ataques se siguen aplicando.)"
+      }
+    ],
     "texto": null
   },
   "base1-57": {

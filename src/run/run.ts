@@ -18,6 +18,7 @@ import {
   type EstadoRun,
   type LineaDialogo,
   type Objetivo,
+  type OpcionesRun,
 } from './tipos';
 
 /** Reintentos de cada run. */
@@ -96,21 +97,42 @@ function seguir(run: EstadoRun, def: DefinicionRun, destino?: string): EstadoRun
   return irA(run, def, id ? indiceDe(def, id) : run.escena + 1);
 }
 
-export function crearRun(def: DefinicionRun, semilla: number, nombre: string): EstadoRun {
+/** ¿Puede entrar la carta en una run de esta definición? (sus series son las de la época). */
+export function cartaDeLaEpoca(def: DefinicionRun, id: string): boolean {
+  try {
+    return def.series.includes(cartaPorId(id).serie);
+  } catch {
+    return false;
+  }
+}
+
+export function crearRun(def: DefinicionRun, semilla: number, nombre: string, opciones: OpcionesRun = {}): EstadoRun {
   const valido = validarNombre(nombre);
   if (!valido) throw new Error(`Nombre no válido: «${nombre}».`);
-  const inicial = mazoDe(def, def.mazoInicial);
+  const clave = opciones.mazoInicial ?? def.mazosIniciales[0];
+  if (!clave || !def.mazosIniciales.includes(clave)) throw new Error(`La run ${def.id} no tiene el mazo inicial «${String(clave)}».`);
+  const bolsillo = opciones.bolsillo ?? null;
+  if (bolsillo !== null && !cartaDeLaEpoca(def, bolsillo)) throw new Error(`La carta ${bolsillo} no es de la época de la run.`);
+  const opcionesBotin = opciones.opcionesBotin ?? OPCIONES_BOTIN;
+  const reintentos = opciones.reintentos ?? REINTENTOS;
+  if (!Number.isInteger(opcionesBotin) || opcionesBotin < 1) throw new Error('Número de cartas de botín no válido.');
+  if (!Number.isInteger(reintentos) || reintentos < 0) throw new Error('Número de reintentos no válido.');
+  const inicial = mazoDe(def, clave);
   const ids = idsDe(inicial);
   const run: EstadoRun = {
     run: def.id,
+    mazoInicial: clave,
+    opcionesBotin,
+    bolsillo,
     nombre: valido,
     escena: 0,
     rng: crearRng(semilla),
     decision: null,
-    coleccion: ids,
+    coleccion: bolsillo === null ? ids : [...ids, bolsillo],
     mazo: ids,
     tiposEnergia: [...inicial.tiposEnergia],
-    reintentos: REINTENTOS,
+    reintentos,
+    reintentosIniciales: reintentos,
     duelos: [],
     derrotasDueloActual: 0,
     botin: [],
@@ -202,20 +224,21 @@ export function cartaUtil(carta: Carta, tipos: readonly TipoEnergia[]): boolean 
 }
 
 /**
- * Saca hasta 3 cartas distintas de las que quedan en el mazo rival. Si ninguna te sirve
+ * Saca hasta `cuantas` cartas distintas de las que quedan en el mazo rival. Si ninguna te sirve
  * (cartaUtil) y en el mazo queda alguna que sí, cambia la última por una de esas.
  */
 export function sacarOpciones(
   rng: EstadoRng,
   restantes: readonly string[],
   tipos: readonly TipoEnergia[],
+  cuantas: number = OPCIONES_BOTIN,
 ): { opciones: string[]; rng: EstadoRng } {
   const distintas = [...new Set(restantes)].sort();
   const tirada = barajar(rng, distintas);
-  const opciones = tirada.valor.slice(0, OPCIONES_BOTIN);
+  const opciones = tirada.valor.slice(0, cuantas);
   const util = (id: string) => cartaUtil(cartaPorId(id), tipos);
   if (opciones.length === 0 || opciones.some(util)) return { opciones, rng: tirada.rng };
-  const candidatas = tirada.valor.slice(OPCIONES_BOTIN).filter(util);
+  const candidatas = tirada.valor.slice(cuantas).filter(util);
   if (candidatas.length === 0) return { opciones, rng: tirada.rng };
   const otra = siguiente(tirada.rng);
   opciones[opciones.length - 1] = candidatas[Math.floor(otra.valor * candidatas.length)] as string;
@@ -234,14 +257,14 @@ function empezarBotin(run: EstadoRun, def: DefinicionRun, escena: Extract<Escena
   };
   let rng = run.rng;
   if (botin.pendientes > 0) {
-    const sacadas = sacarOpciones(rng, botin.restantes, run.tiposEnergia);
+    const sacadas = sacarOpciones(rng, botin.restantes, run.tiposEnergia, run.opcionesBotin);
     botin = { ...botin, opciones: sacadas.opciones, pendientes: sacadas.opciones.length > 0 ? botin.pendientes : 0 };
     rng = sacadas.rng;
   }
   return { ...run, rng, coleccion: [...run.coleccion, ...estrella], botin: [...run.botin, ...estrella], botinEnCurso: botin };
 }
 
-/** Se queda una de las cartas ofrecidas; si quedan elecciones, saca otras 3. */
+/** Se queda una de las cartas ofrecidas; si quedan elecciones, saca otras. */
 export function elegirBotin(run: EstadoRun, def: DefinicionRun, id: string): EstadoRun {
   escenaDeTipo(run, def, 'botin');
   const actual = run.botinEnCurso;
@@ -252,7 +275,7 @@ export function elegirBotin(run: EstadoRun, def: DefinicionRun, id: string): Est
   let rng = run.rng;
   let opciones: string[] = [];
   if (pendientes > 0) {
-    const sacadas = sacarOpciones(rng, restantes, run.tiposEnergia);
+    const sacadas = sacarOpciones(rng, restantes, run.tiposEnergia, run.opcionesBotin);
     opciones = sacadas.opciones;
     rng = sacadas.rng;
   }
@@ -320,4 +343,9 @@ export function cartasRobables(def: DefinicionRun): string[] {
     if (escena.tipo === 'botin' && escena.estrella) ids.add(escena.estrella);
   }
   return [...ids];
+}
+
+/** Cartas estrella de la run (las de las escenas de botín de los jefes). */
+export function cartasEstrella(def: DefinicionRun): string[] {
+  return def.escenas.flatMap((e) => (e.tipo === 'botin' && e.estrella ? [e.estrella] : []));
 }

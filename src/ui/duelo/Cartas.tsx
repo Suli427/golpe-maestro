@@ -84,11 +84,28 @@ export function usePulsacion(alTocar: (() => void) | undefined, alDetalle: () =>
  * Carta que solo sirve para mirarla: el toque, el doble toque, la pulsación larga, la tecla «i»
  * y el clic derecho abren su detalle (fuera del duelo: botín, editor, final y colección).
  */
-export function CartaVisible({ id, clase, verDetalle, children }: { id: string; clase: string; verDetalle: (id: string) => void; children?: ReactNode }) {
+export function CartaVisible({
+  id,
+  clase,
+  verDetalle,
+  alPulsar,
+  pulsada,
+  children,
+}: {
+  id: string;
+  clase: string;
+  verDetalle: (id: string) => void;
+  /** Acción del toque; si falta, el toque también abre el detalle. */
+  alPulsar?: () => void;
+  /** Si está, la carta es un botón de elección (aria-pressed). */
+  pulsada?: boolean;
+  children?: ReactNode;
+}) {
   const abrir = () => verDetalle(id);
-  const pulsacion = usePulsacion(abrir, abrir);
+  const pulsacion = usePulsacion(alPulsar ?? abrir, abrir);
+  const nombre = textoDe(id).nombre;
   return (
-    <button type="button" className={clase} aria-label={`Ver ${textoDe(id).nombre}`} {...pulsacion}>
+    <button type="button" className={clase} aria-label={alPulsar ? `Elegir ${nombre}` : `Ver ${nombre}`} aria-pressed={pulsada} {...pulsacion}>
       <ImagenCarta id={id} />
       {children}
     </button>

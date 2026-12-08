@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { CartaVisible } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
-import { CARTAS_ROBABLES, useColeccion } from './almacen';
+import { CARTAS_ROBABLES, useProgreso } from '../progreso/almacen';
 import './coleccion.css';
 
 const GRUPO = { Pokémon: 0, Entrenador: 1, Energía: 2 } as const;
@@ -22,7 +22,7 @@ const ORDENADAS = [...CARTAS_ROBABLES].sort((a, b) => {
 });
 
 export function Coleccion() {
-  const robadas = useColeccion((s) => s.robadas);
+  const robadas = useProgreso((s) => s.progreso.coleccion);
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   const conjunto = new Set(robadas);

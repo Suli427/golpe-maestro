@@ -57,6 +57,16 @@ export interface DueloDeRun {
   alTerminar(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
 }
 
+/** Lo que hace falta para seguir un duelo guardado (ver src/ui/run/guardado.ts). */
+export interface DueloRestaurable {
+  estado: EstadoDuelo;
+  conocidas: Record<string, string>;
+  historial: { texto: string; inicioTurno: boolean }[];
+  ultima: string[];
+  seguimiento: SeguimientoObjetivos;
+  estadosObjetivos: EstadoObjetivo[];
+}
+
 export interface AlmacenDuelo {
   /** Estado completo del motor: solo lo usa el almacén. */
   estado: EstadoDuelo;
@@ -83,6 +93,11 @@ export interface AlmacenDuelo {
 
   /** Empieza un duelo nuevo con los mazos fijos (o con el estado dado, en los tests). */
   iniciar(opciones?: { semilla?: number; estado?: EstadoDuelo; ia?: Participante; run?: DueloDeRun }): void;
+  /**
+   * Sigue un duelo de run guardado: estado del motor y lo que el humano había visto. La IA
+   * empieza con la memoria vacía. Lanza si el estado guardado no se puede usar.
+   */
+  restaurar(guardado: DueloRestaurable, run: DueloDeRun): void;
   /** Panel final de un duelo de run: avisa a la run del resultado. */
   continuar(): void;
   /** Aplica una acción del humano. Ignora las que no son legales. */
@@ -177,6 +192,27 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         detalle: null,
         historialAbierto: false,
         ia: opciones.ia ?? crearIA(),
+      });
+    },
+
+    restaurar(guardado, run) {
+      const derivado = derivar(guardado.estado);
+      if (guardado.estadosObjetivos.length !== run.objetivos.length) throw new Error('Los objetivos guardados no son los del duelo.');
+      set({
+        run,
+        nombres: run.nombres,
+        textosResultado: run.textosResultado,
+        objetivos: run.objetivos,
+        seguimiento: { ...SEGUIMIENTO_INICIAL, ...guardado.seguimiento },
+        estadosObjetivos: guardado.estadosObjetivos,
+        ...derivado,
+        conocidas: { ...guardado.conocidas, ...derivado.vista.cartas },
+        historial: guardado.historial.map((l) => ({ id: ++contadorLineas, texto: l.texto, inicioTurno: l.inicioTurno })),
+        ultima: guardado.ultima,
+        seleccion: null,
+        detalle: null,
+        historialAbierto: false,
+        ia: crearIA(),
       });
     },
 

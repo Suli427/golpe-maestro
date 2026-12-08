@@ -63,6 +63,11 @@ describe.skipIf(!entorno.EQUILIBRIO)('Equilibrio de la run A', () => {
     ['inicial contra comandante', MAZOS_RUN_A.inicial, MAZOS_RUN_A.comandante],
     ['inicial contra Giovanni', MAZOS_RUN_A.inicial, MAZOS_RUN_A.giovanni],
     ['inicial con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicial), MAZOS_RUN_A.giovanni],
+    // Mazo alternativo (mejora Contactos): debe quedar a unos 5 puntos del inicial en cada caso.
+    ['Lucha contra recluta', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.recluta],
+    ['Lucha contra comandante', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.comandante],
+    ['Lucha contra Giovanni', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.giovanni],
+    ['Lucha con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicialLucha), MAZOS_RUN_A.giovanni],
   ];
   it.each(casos)('%s', (titulo, a, b) => {
     const r = medir(a, b, PARTIDAS);

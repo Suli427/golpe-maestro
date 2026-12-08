@@ -19,6 +19,27 @@
       ["base1-80", 1]
     ]
   },
+  "inicialLucha": {
+    "nombre": "Mazo inicial de Lucha",
+    "tiposEnergia": ["Lucha"],
+    "mazo": [
+      ["base1-52", 2],
+      ["base1-34", 2],
+      ["base1-56", 1],
+      ["base1-47", 1],
+      ["base1-61", 2],
+      ["base1-40", 1],
+      ["base1-94", 2],
+      ["base1-91", 2],
+      ["base1-95", 1],
+      ["base1-84", 1],
+      ["base1-80", 1],
+      ["base1-96", 1],
+      ["base5-79", 1],
+      ["base5-77", 1],
+      ["base1-90", 1]
+    ]
+  },
   "recluta": {
     "nombre": "Recluta Toni",
     "tiposEnergia": ["Planta"],

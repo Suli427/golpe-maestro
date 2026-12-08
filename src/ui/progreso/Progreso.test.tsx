@@ -1,0 +1,213 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PROGRESO_VACIO, type Progreso } from '../../progreso';
+import { App } from '../App';
+import { CLAVE_RUN } from '../run/guardado';
+import { CARTAS_ROBABLES, CLAVE_COLECCION_ANTIGUA, CLAVE_PROGRESO, VERSION_PROGRESO, escribirProgreso, leerProgreso, useProgreso } from './almacen';
+
+const guardar = (datos: unknown) => localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(datos));
+const guardado = () => JSON.parse(localStorage.getItem(CLAVE_PROGRESO)!) as Progreso & { version: number };
+const boton = (nombre: string | RegExp) => screen.getByRole('button', { name: nombre });
+
+function conProgreso(parcial: Partial<Progreso>) {
+  guardar({ version: VERSION_PROGRESO, ...PROGRESO_VACIO, ...parcial });
+  useProgreso.getState().recargar();
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  useProgreso.getState().recargar();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
+
+describe('Progreso: guardado', () => {
+  it('incluye en la colección las cartas de los mazos rivales y la carta estrella', () => {
+    expect(CARTAS_ROBABLES).toContain('base5-4'); // Dark Charizard
+    expect(CARTAS_ROBABLES).toContain('base5-36'); // Dark Gloom
+    expect(new Set(CARTAS_ROBABLES).size).toBe(CARTAS_ROBABLES.length);
+  });
+
+  it('guarda todo en una sola clave con número de versión y lo vuelve a leer', () => {
+    useProgreso.getState().marcarRobadas(['base5-4', 'base5-36', 'base5-4']);
+    expect(guardado()).toEqual({ version: VERSION_PROGRESO, ...PROGRESO_VACIO, coleccion: ['base5-4', 'base5-36'] });
+    expect(leerProgreso().coleccion).toEqual(['base5-4', 'base5-36']);
+  });
+
+  it('ignora en la colección las cartas que no se pueden robar', () => {
+    // Rattata (base1-61) solo está en los mazos iniciales: no se roba.
+    expect(CARTAS_ROBABLES).not.toContain('base1-61');
+    useProgreso.getState().marcarRobadas(['base1-61', 'base5-36', 'no-existe']);
+    expect(useProgreso.getState().progreso.coleccion).toEqual(['base5-36']);
+  });
+
+  it('descarta datos rotos o de otra versión', () => {
+    localStorage.setItem(CLAVE_PROGRESO, '{no es json');
+    expect(leerProgreso()).toEqual(PROGRESO_VACIO);
+    guardar({ version: VERSION_PROGRESO + 1, ...PROGRESO_VACIO, reputacion: 300 });
+    expect(leerProgreso()).toEqual(PROGRESO_VACIO);
+    guardar({ ...PROGRESO_VACIO, reputacion: 300 });
+    expect(leerProgreso()).toEqual(PROGRESO_VACIO);
+    guardar(null);
+    expect(leerProgreso()).toEqual(PROGRESO_VACIO);
+    guardar({ version: VERSION_PROGRESO, reputacion: 30, mejoras: 'plan-b', coleccion: ['base5-4', 'inventada', 7] });
+    expect(leerProgreso()).toEqual({ ...PROGRESO_VACIO, reputacion: 30, coleccion: ['base5-4'] });
+  });
+
+  it('migra la colección de la fase 5c y borra su clave', () => {
+    localStorage.setItem(CLAVE_COLECCION_ANTIGUA, JSON.stringify({ version: 1, robadas: ['base5-4', 'inventada'] }));
+    conProgreso({ reputacion: 10, coleccion: ['base5-36'] });
+    expect(useProgreso.getState().progreso).toEqual({ ...PROGRESO_VACIO, reputacion: 10, coleccion: ['base5-36', 'base5-4'] });
+    expect(localStorage.getItem(CLAVE_COLECCION_ANTIGUA)).toBeNull();
+    expect(guardado().coleccion).toEqual(['base5-36', 'base5-4']);
+  });
+
+  it('si localStorage falla al leer o al escribir, sigue funcionando en memoria', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('bloqueado');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('cuota llena');
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('bloqueado');
+    });
+    expect(leerProgreso()).toEqual(PROGRESO_VACIO);
+    expect(escribirProgreso(PROGRESO_VACIO)).toBe(false);
+    expect(() => useProgreso.getState().marcarRobadas(['base5-4'])).not.toThrow();
+    expect(useProgreso.getState().progreso.coleccion).toEqual(['base5-4']);
+    expect(() => useProgreso.getState().borrarTodo()).not.toThrow();
+  });
+});
+
+describe('Pantalla de inicio', () => {
+  it('cuenta las robadas, muestra siluetas «???» y abre el detalle de las robadas', () => {
+    useProgreso.getState().marcarRobadas(['base5-4']);
+    render(<App />);
+    const coleccion = screen.getByRole('region', { name: 'Colección' });
+    expect(within(coleccion).getByText(`1 de ${CARTAS_ROBABLES.length} robadas`)).toBeInTheDocument();
+    expect(within(coleccion).getAllByRole('img', { name: 'Carta sin robar' })).toHaveLength(CARTAS_ROBABLES.length - 1);
+    expect(within(coleccion).queryByText('Dark Gloom')).not.toBeInTheDocument();
+    fireEvent.click(within(coleccion).getByRole('button', { name: 'Ver Dark Charizard' }));
+    expect(screen.getByRole('dialog', { name: 'Dark Charizard' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('empieza vacía y con 0 de reputación sin datos guardados', () => {
+    render(<App />);
+    expect(screen.getByText(`0 de ${CARTAS_ROBABLES.length} robadas`)).toBeInTheDocument();
+    expect(screen.getByText('0')).toHaveClass('cifra-reputacion-inicio');
+  });
+
+  it('muestra la reputación', () => {
+    conProgreso({ reputacion: 135 });
+    render(<App />);
+    expect(screen.getByText('135')).toHaveClass('cifra-reputacion-inicio');
+  });
+
+  it('el duelo de prueba solo aparece en desarrollo', () => {
+    vi.stubEnv('DEV', true);
+    const { unmount } = render(<App />);
+    expect(boton('Duelo de prueba')).toBeInTheDocument();
+    unmount();
+    vi.stubEnv('DEV', false);
+    render(<App />);
+    expect(screen.queryByRole('button', { name: 'Duelo de prueba' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Guarida', () => {
+  function abrirGuarida() {
+    render(<App />);
+    fireEvent.click(boton('Guarida'));
+  }
+
+  it('compra una mejora con reputación y la marca como comprada', () => {
+    conProgreso({ reputacion: 70 });
+    abrirGuarida();
+    expect(boton('Comprar Plan B por 80 de reputación')).toBeDisabled();
+    expect(boton('Comprar Plan B por 80 de reputación')).toHaveTextContent('Te faltan 10');
+    fireEvent.click(boton('Comprar Ojo de experto por 60 de reputación'));
+    expect(useProgreso.getState().progreso).toMatchObject({ reputacion: 10, mejoras: ['ojo-experto'] });
+    expect(guardado()).toMatchObject({ reputacion: 10, mejoras: ['ojo-experto'] });
+    const mejora = screen.getByRole('heading', { name: 'Ojo de experto' }).closest('li')!;
+    expect(within(mejora).getByText('Comprada')).toBeInTheDocument();
+    expect(within(mejora).queryByRole('button')).not.toBeInTheDocument();
+    expect(boton('Comprar Contactos por 50 de reputación')).toBeDisabled();
+  });
+
+  it('vitrina: carta estrella y medallas conseguidas; las demás, silueta y apagadas', () => {
+    conProgreso({ estrellas: ['base5-4'], medallas: { 'run-a': { completada: true, objetivos: false, secretos: true } } });
+    abrirGuarida();
+    const vitrina = screen.getByRole('region', { name: 'Vitrina de trofeos' });
+    expect(within(vitrina).getByRole('button', { name: 'Ver Dark Charizard' })).toBeInTheDocument();
+    const medallas = within(vitrina).getAllByRole('listitem').filter((li) => li.classList.contains('medalla'));
+    expect(medallas.map((m) => m.classList.contains('medalla-conseguida'))).toEqual([true, false, true]);
+  });
+
+  it('sin trofeos, la carta estrella es una silueta', () => {
+    abrirGuarida();
+    const vitrina = screen.getByRole('region', { name: 'Vitrina de trofeos' });
+    expect(within(vitrina).getByRole('img', { name: 'Carta estrella sin conseguir' })).toBeInTheDocument();
+  });
+
+  it('borrar el progreso pide confirmación y borra también la run guardada', () => {
+    conProgreso({ reputacion: 200, mejoras: ['plan-b'], coleccion: ['base5-4'] });
+    localStorage.setItem(CLAVE_RUN, '{}');
+    abrirGuarida();
+    fireEvent.click(boton('Borrar progreso'));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/No se puede deshacer/);
+    fireEvent.click(boton('Cancelar'));
+    expect(useProgreso.getState().progreso.reputacion).toBe(200);
+    fireEvent.click(boton('Borrar progreso'));
+    fireEvent.click(boton('Sí, borrar todo'));
+    expect(useProgreso.getState().progreso).toEqual(PROGRESO_VACIO);
+    expect(localStorage.getItem(CLAVE_PROGRESO)).toBeNull();
+    expect(localStorage.getItem(CLAVE_RUN)).toBeNull();
+    expect(screen.getByText('Progreso borrado.')).toBeInTheDocument();
+    fireEvent.click(boton('Volver'));
+    expect(screen.getByText(`0 de ${CARTAS_ROBABLES.length} robadas`)).toBeInTheDocument();
+  });
+});
+
+describe('Selección de run', () => {
+  it('marca la run A como completada y avisa de que llegarán más organizaciones', () => {
+    conProgreso({ runsCompletadas: ['run-a'] });
+    render(<App />);
+    fireEvent.click(boton('Empezar una run'));
+    expect(screen.getByText('Completada')).toBeInTheDocument();
+    expect(screen.getByText('Las demás organizaciones llegarán más adelante.')).toBeInTheDocument();
+    expect(boton('Volver a infiltrarse')).toBeInTheDocument();
+  });
+
+  it('sin completar no hay sello ni aviso', () => {
+    render(<App />);
+    fireEvent.click(boton('Empezar una run'));
+    expect(screen.queryByText('Completada')).not.toBeInTheDocument();
+    expect(boton('Infiltrarse')).toBeInTheDocument();
+  });
+
+  it('con Contactos y Bolsillo secreto se eligen el mazo y la carta antes de empezar', async () => {
+    const { useRun } = await import('../run/almacen');
+    useRun.getState().salir();
+    conProgreso({ mejoras: ['contactos', 'bolsillo-secreto'], coleccion: ['base5-36'] });
+    render(<App />);
+    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton('Infiltrarse'));
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ladrona' } });
+    fireEvent.click(boton('Empezar'));
+    expect(screen.getByRole('heading', { name: 'Preparativos' })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Mazo inicial de Lucha/));
+    fireEvent.click(boton('Elegir Dark Gloom'));
+    expect(boton('Elegir Dark Gloom')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(boton('Empezar'));
+    const run = useRun.getState().run!;
+    expect(run.mazoInicial).toBe('inicialLucha');
+    expect(run.bolsillo).toBe('base5-36');
+    expect(run.coleccion).toContain('base5-36');
+    useRun.getState().salir();
+  });
+});

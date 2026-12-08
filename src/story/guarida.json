@@ -1,0 +1,34 @@
+{
+  "mejoras": [
+    {
+      "id": "contactos",
+      "nombre": "Contactos",
+      "coste": 50,
+      "descripcion": "Un viejo conocido te consigue otra baraja. Al empezar la run eliges entre el mazo inicial de siempre y uno alternativo de otro tipo."
+    },
+    {
+      "id": "ojo-experto",
+      "nombre": "Ojo de experto",
+      "coste": 60,
+      "descripcion": "Sabes dónde mirar. Cada elección de botín ofrece 4 cartas en vez de 3."
+    },
+    {
+      "id": "plan-b",
+      "nombre": "Plan B",
+      "coste": 80,
+      "descripcion": "Siempre hay una salida. Tienes un reintento más en cada run."
+    },
+    {
+      "id": "bolsillo-secreto",
+      "nombre": "Bolsillo secreto",
+      "coste": 120,
+      "descripcion": "Llevas algo escondido. Al empezar la run eliges 1 carta de tu colección de la misma época y entra en tu colección de la run."
+    }
+  ],
+  "medallas": {
+    "completada": "Golpe completado",
+    "objetivos": "Todos los objetivos",
+    "secretos": "Todos los secretos"
+  },
+  "avisoRuns": "Las demás organizaciones llegarán más adelante."
+}

@@ -105,8 +105,11 @@ export interface DefinicionRun {
   nombre: string;
   /** Series del TCG permitidas en la run. */
   series: string[];
-  /** Clave del mazo inicial del jugador en `mazos`. */
-  mazoInicial: string;
+  /**
+   * Claves de los mazos iniciales del jugador en `mazos`: el primero es el de siempre y los
+   * demás son alternativos (mejora Contactos).
+   */
+  mazosIniciales: string[];
   personajes: Record<string, Personaje>;
   mazos: Record<string, MazoDefinido>;
   escenas: Escena[];
@@ -138,8 +141,26 @@ export interface RegistroDuelo {
   derrotas: number;
 }
 
+/** Opciones de una run nueva, según las mejoras de la guarida y lo que elige el jugador. */
+export interface OpcionesRun {
+  /** Clave del mazo inicial (uno de `mazosIniciales`); si falta, el primero. */
+  mazoInicial?: string;
+  /** Cartas entre las que se elige cada botín (3, o 4 con Ojo de experto). */
+  opcionesBotin?: number;
+  /** Reintentos de la run (2, o 3 con Plan B). */
+  reintentos?: number;
+  /** Carta de tu colección que entra en la colección de la run (Bolsillo secreto). */
+  bolsillo?: string | null;
+}
+
 export interface EstadoRun {
   run: string;
+  /** Clave del mazo inicial elegido. */
+  mazoInicial: string;
+  /** Cartas entre las que se elige cada botín. */
+  opcionesBotin: number;
+  /** Carta del Bolsillo secreto (ya incluida en `coleccion`), o null. */
+  bolsillo: string | null;
   /** Nombre del protagonista, elegido al empezar. */
   nombre: string;
   /** Índice de la escena actual. */
@@ -152,6 +173,8 @@ export interface EstadoRun {
   mazo: string[];
   tiposEnergia: TipoEnergia[];
   reintentos: number;
+  /** Reintentos con los que empezó la run. */
+  reintentosIniciales: number;
   /** Duelos ganados, en orden. */
   duelos: RegistroDuelo[];
   /** Derrotas en el duelo actual. */

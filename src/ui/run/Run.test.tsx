@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resultado } from '../../engine';
 import { App } from '../App';
-import { useColeccion } from '../coleccion/almacen';
+import { useProgreso } from '../progreso/almacen';
 import { useDuelo } from '../duelo/almacen';
 import { useRun } from './almacen';
 
@@ -56,7 +56,7 @@ describe('Run en la interfaz', () => {
   beforeEach(() => {
     useRun.getState().salir();
     localStorage.clear();
-    useColeccion.getState().recargar();
+    useProgreso.getState().recargar();
   });
 
   it('pide el nombre del protagonista (1 a 16 caracteres) y lo usa en los textos', () => {
@@ -138,7 +138,7 @@ describe('Run en la interfaz', () => {
     fireEvent.click(opciones[0]!);
     expect(screen.getByText(/última elección/)).toBeInTheDocument();
     // Lo elegido entra en la colección en el acto.
-    expect(useColeccion.getState().robadas).toEqual(useRun.getState().run?.botin);
+    expect(useProgreso.getState().progreso.coleccion).toEqual(useRun.getState().run?.botin);
     // Un segundo toque justo después no elige otra carta: las nuevas están bloqueadas.
     const nuevas = screen.getAllByRole('button', { name: /^Llevarte/ });
     fireEvent.click(nuevas[0]!);

@@ -6,7 +6,6 @@ import type { TipoEnergia } from '../../cards/catalogo';
 import { MAX_COPIAS, TAMANO_MAZO } from '../../engine/mazo';
 import {
   MAX_NOMBRE,
-  REINTENTOS,
   conNombre,
   lineasVisibles,
   parrafos,
@@ -18,16 +17,19 @@ import {
   type EstadoRun,
   type Personaje,
 } from '../../run';
+import { cartasParaBolsillo, mazosDisponibles, opcionesDeRun, type EleccionInicio } from '../../progreso';
+import datosGuarida from '../../story/guarida.json';
 import { RUNS } from '../../story/runs';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { CartaVisible, ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
 import { DetalleCarta, ListaObjetivos } from '../duelo/Paneles';
+import { useProgreso } from '../progreso/almacen';
 import { useRun } from './almacen';
 import './run.css';
 
 const TIPOS_ZONA: TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
 
-/** Tras mostrar 3 cartas de botín nuevas, no se pueden elegir durante este tiempo (evita el doble toque). */
+/** Tras mostrar las cartas de botín nuevas, no se pueden elegir durante este tiempo (evita el doble toque). */
 export const BLOQUEO_BOTIN_MS = 450;
 
 /** Abre el detalle de una carta (id de catálogo). */
@@ -46,7 +48,7 @@ function CartaBotin({ id, bloqueado, alElegir, verDetalle }: { id: string; bloqu
 }
 
 /**
- * Las 3 cartas de una elección. Se monta de nuevo en cada elección (con `key`): entra con una
+ * Las cartas de una elección. Se monta de nuevo en cada elección (con `key`): entra con una
  * animación y queda bloqueada un momento, y tras elegir no admite otra elección.
  */
 function OpcionesBotin({ opciones, verDetalle }: { opciones: string[]; verDetalle: VerDetalle }) {
@@ -103,21 +105,29 @@ export function Retrato({ personaje }: { personaje: Personaje }) {
  */
 export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   const [elegida, setElegida] = useState<DefinicionRun | null>(null);
+  const completadas = useProgreso((s) => s.progreso.runsCompletadas);
   if (elegida) return <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />;
   return (
     <main className="run">
       <h1>Elige un golpe</h1>
       <ul className="lista-runs">
-        {RUNS.map(({ definicion, descripcion }) => (
-          <li key={definicion.id} className="tarjeta-run">
-            <h2>{definicion.nombre}</h2>
-            <p>{descripcion}</p>
-            <button type="button" className="boton-run" onClick={() => setElegida(definicion)}>
-              Infiltrarse
-            </button>
-          </li>
-        ))}
+        {RUNS.map(({ definicion, descripcion }) => {
+          const completada = completadas.includes(definicion.id);
+          return (
+            <li key={definicion.id} className={`tarjeta-run${completada ? ' run-completada' : ''}`}>
+              <h2>
+                {definicion.nombre}
+                {completada && <span className="sello-completada">Completada</span>}
+              </h2>
+              <p>{descripcion}</p>
+              <button type="button" className="boton-run" onClick={() => setElegida(definicion)}>
+                {completada ? 'Volver a infiltrarse' : 'Infiltrarse'}
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      {completadas.length > 0 && <p className="nota aviso-runs">{datosGuarida.avisoRuns}</p>}
       <button type="button" className="boton-run-secundario" onClick={alSalir}>
         Volver
       </button>
@@ -125,19 +135,32 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   );
 }
 
-/** Pantalla para escribir el nombre del protagonista (1 a 16 caracteres, sin vacíos). */
+/**
+ * Pantalla para escribir el nombre del protagonista (1 a 16 caracteres, sin vacíos). Con las
+ * mejoras Contactos o Bolsillo secreto, después se eligen el mazo y la carta del bolsillo.
+ */
 function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolver: () => void; alEmpezar: () => void }) {
   const empezar = useRun((s) => s.empezar);
+  const progreso = useProgreso((s) => s.progreso);
   const [nombre, setNombre] = useState('');
   const [tocado, setTocado] = useState(false);
+  const [preparando, setPreparando] = useState<string | null>(null);
   const valido = validarNombre(nombre);
+  const hayPreparativos = mazosDisponibles(progreso, def).length > 1 || cartasParaBolsillo(progreso, def).length > 0;
+  const lanzar = (n: string, eleccion: EleccionInicio) => {
+    empezar(def, n, opcionesDeRun(progreso, def, eleccion));
+    alEmpezar();
+  };
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     setTocado(true);
     if (!valido) return;
-    empezar(def, valido);
-    alEmpezar();
+    if (hayPreparativos) setPreparando(valido);
+    else lanzar(valido, {});
   };
+  if (preparando) {
+    return <Preparativos def={def} alVolver={() => setPreparando(null)} alEmpezar={(eleccion) => lanzar(preparando, eleccion)} />;
+  }
   return (
     <main className="run escena-nombre">
       <h1>¿Cómo te llamas?</h1>
@@ -165,6 +188,70 @@ function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; 
       <button type="button" className="boton-run-secundario" onClick={alVolver}>
         Volver
       </button>
+    </main>
+  );
+}
+
+/** Elección del mazo inicial (Contactos) y de la carta del Bolsillo secreto antes de empezar. */
+function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolver: () => void; alEmpezar: (eleccion: EleccionInicio) => void }) {
+  const progreso = useProgreso((s) => s.progreso);
+  const mazos = mazosDisponibles(progreso, def);
+  const candidatas = cartasParaBolsillo(progreso, def);
+  const [mazo, setMazo] = useState(mazos[0] ?? '');
+  const [bolsillo, setBolsillo] = useState<string | null>(null);
+  const [detalle, setDetalle] = useState<string | null>(null);
+  const cerrar = useCallback(() => setDetalle(null), []);
+  return (
+    <main className="run preparativos">
+      <h1>Preparativos</h1>
+      {mazos.length > 1 && (
+        <fieldset className="elegir-mazo">
+          <legend>Mazo inicial</legend>
+          {mazos.map((clave) => {
+            const m = def.mazos[clave];
+            if (!m) return null;
+            return (
+              <label key={clave} className={`opcion-mazo${mazo === clave ? ' elegida' : ''}`}>
+                <input type="radio" name="mazo-inicial" value={clave} checked={mazo === clave} onChange={() => setMazo(clave)} />
+                <span className="nombre-mazo">{m.nombre}</span>
+                <span className="tipos-mazo">
+                  {m.tiposEnergia.map((t) => (
+                    <PuntoEnergia key={t} tipo={t} />
+                  ))}
+                  {m.tiposEnergia.join(', ')}
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
+      {candidatas.length > 0 && (
+        <fieldset className="elegir-bolsillo">
+          <legend>Bolsillo secreto</legend>
+          <p className="nota">Elige 1 carta de tu colección: entra en tu colección de la run y podrás ponerla en el mazo con el editor.</p>
+          <ul className="cartas-bolsillo">
+            <li>
+              <button type="button" className={`sin-bolsillo${bolsillo === null ? ' elegida' : ''}`} aria-pressed={bolsillo === null} onClick={() => setBolsillo(null)}>
+                Ninguna
+              </button>
+            </li>
+            {candidatas.map((id) => (
+              <li key={id}>
+                <CartaVisible id={id} clase={`carta-bolsillo${bolsillo === id ? ' elegida' : ''}`} verDetalle={setDetalle} alPulsar={() => setBolsillo(id)} pulsada={bolsillo === id}>
+                  <span>{textoDe(id).nombre}</span>
+                </CartaVisible>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
+      <button type="button" className="boton-run" onClick={() => alEmpezar({ mazoInicial: mazo, bolsillo })}>
+        Empezar
+      </button>
+      <button type="button" className="boton-run-secundario" onClick={alVolver}>
+        Volver
+      </button>
+      {detalle && <DetalleCarta id={detalle} alCerrar={cerrar} />}
     </main>
   );
 }
@@ -264,7 +351,7 @@ function PrevioDuelo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'du
         </p>
       )}
       <p className="nota">
-        Reintentos: {run.reintentos} de {REINTENTOS}
+        Reintentos: {run.reintentos} de {run.reintentosIniciales}
       </p>
       <button type="button" className="boton-run" autoFocus onClick={empezarDuelo}>
         Empezar duelo
@@ -415,6 +502,7 @@ function separarTitulo(texto: string): [string, string] {
 
 function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; verDetalle: VerDetalle }) {
   const salir = useRun((s) => s.salir);
+  const recompensa = useRun((s) => s.recompensa);
   const exito = run.resultado === 'exito';
   const resumen = resumenObjetivos(run, def);
   // El texto de éxito empieza por su título («Golpe completado. …»): la primera frase va de título.
@@ -433,6 +521,7 @@ function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; 
           {resumen.secretos} de {resumen.totalSecretos} objetivos secretos completados
         </li>
       </ul>
+      {recompensa && <p className="recompensa">+{recompensa.total} de reputación</p>}
       <dl className="resumen-run">
         <dt>Duelos ganados</dt>
         <dd>
@@ -440,7 +529,7 @@ function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; 
         </dd>
         <dt>Reintentos usados</dt>
         <dd>
-          {REINTENTOS - run.reintentos} de {REINTENTOS}
+          {run.reintentosIniciales - run.reintentos} de {run.reintentosIniciales}
         </dd>
       </dl>
       <h2>Botín</h2>

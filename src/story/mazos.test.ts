@@ -7,6 +7,7 @@ import { jugarPartida } from '../engine/controlador';
 import { crearDuelo } from '../engine/duelo';
 import { validarMazo } from '../engine/mazo';
 import { MAZOS_RUN_A, cartasDe } from './mazos';
+import { RUN_A } from './runs';
 
 // Series de la era original (run A).
 const SERIES_RUN_A = ['base1', 'base2', 'base3', 'base5'];
@@ -23,10 +24,18 @@ describe('Mazos de la run A', () => {
     });
   }
 
-  it('el mazo inicial solo lleva comunes e infrecuentes, sin Fase 2', () => {
-    const cartas = cartasDe(MAZOS_RUN_A.inicial.lista);
-    expect(cartas.filter((c) => c.rareza !== 'Common' && c.rareza !== 'Uncommon').map((c) => c.nombre)).toEqual([]);
-    expect(cartas.filter((c) => c.categoria === 'Pokémon' && c.fase === 'Fase 2').map((c) => c.nombre)).toEqual([]);
+  it('los mazos iniciales solo llevan comunes e infrecuentes, sin Fase 2', () => {
+    for (const clave of RUN_A.mazosIniciales) {
+      const cartas = cartasDe(MAZOS_RUN_A[clave as keyof typeof MAZOS_RUN_A].lista);
+      expect(cartas.filter((c) => c.rareza !== 'Common' && c.rareza !== 'Uncommon').map((c) => c.nombre), clave).toEqual([]);
+      expect(cartas.filter((c) => c.categoria === 'Pokémon' && c.fase === 'Fase 2').map((c) => c.nombre), clave).toEqual([]);
+    }
+  });
+
+  it('el mazo alternativo de Lucha es de otro tipo que el inicial', () => {
+    expect(RUN_A.mazosIniciales).toEqual(['inicial', 'inicialLucha']);
+    expect(MAZOS_RUN_A.inicialLucha.tiposEnergia).toEqual(['Lucha']);
+    expect(MAZOS_RUN_A.inicial.tiposEnergia).not.toContain('Lucha');
   });
 
   it('todas sus cartas están traducidas al español', () => {
@@ -39,12 +48,13 @@ describe('Mazos de la run A', () => {
     expect([...new Set(sinTraducir)]).toEqual([]);
   });
 
-  it('la IA juega partidas completas del mazo inicial contra cada rival', () => {
+  it('la IA juega partidas completas de los mazos iniciales contra cada rival', () => {
+    for (const propio of [MAZOS_RUN_A.inicial, MAZOS_RUN_A.inicialLucha])
     for (const rival of [MAZOS_RUN_A.recluta, MAZOS_RUN_A.comandante, MAZOS_RUN_A.giovanni]) {
       for (const semilla of [1, 2, 3]) {
         const inicial = crearDuelo({
-          mazos: [cartasDe(MAZOS_RUN_A.inicial.lista), cartasDe(rival.lista)],
-          tiposEnergia: [MAZOS_RUN_A.inicial.tiposEnergia, rival.tiposEnergia],
+          mazos: [cartasDe(propio.lista), cartasDe(rival.lista)],
+          tiposEnergia: [propio.tiposEnergia, rival.tiposEnergia],
           semilla,
         });
         // jugarPartida rechaza cualquier acción ilegal.

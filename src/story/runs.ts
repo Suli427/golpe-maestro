@@ -8,7 +8,7 @@ export const RUN_A: DefinicionRun = {
   id: datosRunA.id,
   nombre: datosRunA.nombre,
   series: datosRunA.series,
-  mazoInicial: datosRunA.mazoInicial,
+  mazosIniciales: datosRunA.mazosIniciales,
   personajes: datosRunA.personajes,
   mazos: MAZOS_RUN_A,
   escenas: datosRunA.escenas as Escena[],

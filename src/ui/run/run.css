@@ -431,3 +431,118 @@
   gap: 4px;
   font-weight: 700;
 }
+
+/* --- Fase 6: run completada, preparativos y recompensa --- */
+
+.sello-completada {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--dorado);
+  color: #1a1405;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.run-completada {
+  border-color: var(--dorado) !important;
+}
+
+.aviso-runs {
+  color: var(--texto-suave);
+}
+
+.preparativos fieldset {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preparativos legend {
+  padding: 0 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+
+.opcion-mazo {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.opcion-mazo.elegida {
+  border-color: var(--dorado);
+}
+
+.opcion-mazo input {
+  width: 20px;
+  height: 20px;
+  grid-row: span 2;
+  accent-color: var(--dorado);
+}
+
+.nombre-mazo {
+  font-weight: 700;
+}
+
+.tipos-mazo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.cartas-bolsillo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.sin-bolsillo,
+.carta-bolsillo {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 4px;
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+.carta-bolsillo img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.sin-bolsillo.elegida,
+.carta-bolsillo.elegida {
+  border-color: var(--dorado);
+}
+
+.recompensa {
+  color: var(--dorado);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}

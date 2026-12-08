@@ -1,10 +1,12 @@
 // Estado de la run en curso para la interfaz (Zustand). Envuelve las funciones puras de
-// src/run y arranca los duelos en el almacén del duelo. La run vive en memoria: el guardado
-// entre sesiones llega en la fase 6.
+// src/run, arranca los duelos en el almacén del duelo y guarda la run en localStorage tras
+// cada cambio (también durante el duelo), para poder seguirla después. Al terminar la run,
+// suma lo conseguido al progreso y borra la run guardada.
 
 import { create } from 'zustand';
 import type { TipoEnergia } from '../../cards/catalogo';
 import type { Resultado } from '../../engine';
+import type { Reputacion } from '../../progreso';
 import {
   avanzar,
   crearRun,
@@ -18,13 +20,16 @@ import {
   PROTAGONISTA,
   terminarDuelo,
   type DefinicionRun,
+  type DueloPreparado,
   type EfectoDecision,
   type Escena,
   type EstadoObjetivo,
   type EstadoRun,
+  type OpcionesRun,
 } from '../../run';
-import { useColeccion } from '../coleccion/almacen';
-import { useDuelo } from '../duelo/almacen';
+import { useDuelo, type DueloDeRun } from '../duelo/almacen';
+import { useProgreso } from '../progreso/almacen';
+import { borrarRunGuardada, guardarRun, leerRunGuardada } from './guardado';
 
 export interface AlmacenRun {
   def: DefinicionRun | null;
@@ -35,9 +40,13 @@ export interface AlmacenRun {
   enDuelo: boolean;
   /** Errores del último intento de guardar el mazo. */
   errores: string[];
+  /** Reputación ganada al terminar la run (para la pantalla final). */
+  recompensa: Reputacion | null;
 
   /** Empieza la run con el nombre del protagonista (ya validado con `validarNombre`). */
-  empezar(def: DefinicionRun, nombre: string, semilla?: number): void;
+  empezar(def: DefinicionRun, nombre: string, opciones?: OpcionesRun, semilla?: number): void;
+  /** Sigue la run guardada en localStorage. Devuelve false si no hay ninguna válida. */
+  reanudar(): boolean;
   /** Siguiente línea de diálogo o, al final, siguiente escena. */
   continuar(): void;
   decidir(efecto: EfectoDecision): void;
@@ -45,7 +54,29 @@ export interface AlmacenRun {
   terminarDuelo(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
   elegirBotin(id: string): void;
   guardarMazo(mazo: readonly string[], tipos: readonly TipoEnergia[]): void;
+  /** Sale a la pantalla de inicio (una run a medias sigue guardada). */
   salir(): void;
+}
+
+const VACIO = { def: null, run: null, linea: 0, enDuelo: false, errores: [], recompensa: null };
+
+/** Datos del duelo preparado para el almacén del duelo. */
+function dueloDeRun(
+  run: EstadoRun,
+  def: DefinicionRun,
+  preparado: DueloPreparado,
+  alTerminar: DueloDeRun['alTerminar'],
+): DueloDeRun {
+  return {
+    config: preparado.config,
+    nombres: {
+      jugador: conNombre(def.personajes[PROTAGONISTA]?.nombre ?? run.nombre, run.nombre),
+      rival: def.personajes[preparado.quien]?.nombre ?? preparado.rival.nombre,
+    },
+    objetivos: preparado.objetivos,
+    textosResultado: def.resultadoDuelo,
+    alTerminar,
+  };
 }
 
 export const useRun = create<AlmacenRun>()((set, get) => {
@@ -55,19 +86,41 @@ export const useRun = create<AlmacenRun>()((set, get) => {
     if (!run || !def) return;
     const nuevo = f(run, def);
     // Lo que entra en el botín pasa a la colección en el acto, aunque la run fracase después.
-    if (nuevo.botin.length > run.botin.length) useColeccion.getState().marcar(nuevo.botin.slice(run.botin.length));
-    set({ run: nuevo, linea: 0, errores: [] });
+    if (nuevo.botin.length > run.botin.length) useProgreso.getState().marcarRobadas(nuevo.botin.slice(run.botin.length));
+    // Al terminar la run se suma lo conseguido (una sola vez) y deja de estar guardada.
+    let recompensa = get().recompensa;
+    if (nuevo.resultado && !run.resultado) {
+      recompensa = useProgreso.getState().terminarRun(nuevo, def);
+      borrarRunGuardada();
+    }
+    set({ run: nuevo, linea: 0, errores: [], recompensa });
   };
 
-  return {
-    def: null,
-    run: null,
-    linea: 0,
-    enDuelo: false,
-    errores: [],
+  const alTerminar: DueloDeRun['alTerminar'] = (resultado, estados) => get().terminarDuelo(resultado, estados);
 
-    empezar(def, nombre, semilla = Math.floor(Math.random() * 2 ** 31)) {
-      set({ def, run: crearRun(def, semilla, nombre), linea: 0, enDuelo: false, errores: [] });
+  return {
+    ...VACIO,
+
+    empezar(def, nombre, opciones = {}, semilla = Math.floor(Math.random() * 2 ** 31)) {
+      const run = crearRun(def, semilla, nombre, opciones);
+      set({ ...VACIO, def, run });
+    },
+
+    reanudar() {
+      const guardada = leerRunGuardada();
+      if (!guardada) return false;
+      const { def, run, linea, duelo } = guardada;
+      try {
+        // La configuración solo sirve para crear un duelo nuevo; al restaurar no se usa.
+        if (duelo) useDuelo.getState().restaurar(duelo, dueloDeRun(run, def, prepararDuelo(run, def), alTerminar));
+        set({ ...VACIO, def, run, linea, enDuelo: duelo !== null });
+        return true;
+      } catch {
+        // El duelo guardado no se puede seguir: se descarta la run.
+        borrarRunGuardada();
+        set({ ...VACIO });
+        return false;
+      }
     },
 
     continuar() {
@@ -89,24 +142,14 @@ export const useRun = create<AlmacenRun>()((set, get) => {
       const { run, def } = get();
       if (!run || !def) return;
       const preparado = prepararDuelo(run, def);
+      // Primero el duelo y después la run: así el guardado nunca junta la run con el duelo anterior.
+      useDuelo.getState().iniciar({ run: dueloDeRun(run, def, preparado, alTerminar) });
       set({ run: preparado.run, enDuelo: true });
-      useDuelo.getState().iniciar({
-        run: {
-          config: preparado.config,
-          nombres: {
-            jugador: conNombre(def.personajes[PROTAGONISTA]?.nombre ?? run.nombre, run.nombre),
-            rival: def.personajes[preparado.quien]?.nombre ?? preparado.rival.nombre,
-          },
-          objetivos: preparado.objetivos,
-          textosResultado: def.resultadoDuelo,
-          alTerminar: (resultado, estados) => get().terminarDuelo(resultado, estados),
-        },
-      });
     },
 
     terminarDuelo(resultado, estados) {
-      cambiar((run, def) => terminarDuelo(run, def, resultado, estados));
       set({ enDuelo: false });
+      cambiar((run, def) => terminarDuelo(run, def, resultado, estados));
     },
 
     elegirBotin(id) {
@@ -121,9 +164,39 @@ export const useRun = create<AlmacenRun>()((set, get) => {
     },
 
     salir() {
-      set({ def: null, run: null, linea: 0, enDuelo: false, errores: [] });
+      set({ ...VACIO });
     },
   };
+});
+
+/** Guarda la run en curso (y su duelo, si se está jugando). Una run terminada no se guarda. */
+export function persistirRun(): void {
+  const { run, linea, enDuelo } = useRun.getState();
+  if (!run || run.resultado) return;
+  const d = useDuelo.getState();
+  guardarRun({
+    run,
+    linea,
+    duelo:
+      enDuelo && d.run
+        ? {
+            estado: d.estado,
+            conocidas: d.conocidas,
+            historial: d.historial.map((l) => ({ texto: l.texto, inicioTurno: l.inicioTurno })),
+            ultima: d.ultima,
+            seguimiento: d.seguimiento,
+            estadosObjetivos: d.estadosObjetivos,
+          }
+        : null,
+  });
+}
+
+// Se guarda tras cada cambio de la run y tras cada acción del duelo de la run.
+useRun.subscribe((s, antes) => {
+  if (s.run !== antes.run || s.linea !== antes.linea || s.enDuelo !== antes.enDuelo) persistirRun();
+});
+useDuelo.subscribe((s, antes) => {
+  if (s.run && s.estado !== antes.estado && useRun.getState().enDuelo) persistirRun();
 });
 
 /** Escena actual de la run (null si no hay run o ha terminado). */

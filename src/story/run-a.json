@@ -3,7 +3,7 @@
   "nombre": "Team Rocket",
   "descripcion": "Infíltrate en el escondite del Team Rocket, bajo el Casino de Ciudad Azulona, y roba el proyecto Oscuro. Cartas de la era original.",
   "series": ["base1", "base2", "base3", "base5"],
-  "mazoInicial": "inicial",
+  "mazosIniciales": ["inicial", "inicialLucha"],
   "personajes": {
     "protagonista": { "nombre": "{nombre}", "color": "#2F3A56" },
     "toni": { "nombre": "Recluta Toni", "color": "#6B8E23" },

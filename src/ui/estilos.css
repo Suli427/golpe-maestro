@@ -144,3 +144,30 @@ body {
 .pagina-aviso-fijo .fondo-modal {
   bottom: var(--alto-aviso);
 }
+
+.reputacion-inicio {
+  margin: 0.75rem 0 0;
+  color: #b9b3a5;
+}
+
+.cifra-reputacion-inicio {
+  color: #f2b544;
+  font-weight: 700;
+}
+
+.confirmar-abandono {
+  max-width: 360px;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.confirmar-abandono p {
+  margin: 0;
+}
+
+.confirmar-abandono .boton-inicio {
+  margin-top: 0.75rem;
+}
