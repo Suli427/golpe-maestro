@@ -72,11 +72,13 @@ describe('Catálogo de la era original', () => {
   });
 
   it('las traducciones completas tienen tantos ataques y Poderes como la carta', () => {
+    const distintas: string[] = [];
     for (const carta of catalogo.cartas) {
       const tr = traducciones[carta.id];
       if (!tr || tr.origen === 'pendiente' || carta.categoria !== 'Pokémon') continue;
-      if (tr.ataques) expect(tr.ataques, carta.id).toHaveLength(carta.ataques.length);
-      if (tr.poderes) expect(tr.poderes, carta.id).toHaveLength(carta.poderes.length);
+      if (tr.ataques && tr.ataques.length !== carta.ataques.length) distintas.push(`${carta.id}: ataques`);
+      if (tr.poderes && tr.poderes.length !== carta.poderes.length) distintas.push(`${carta.id}: Poderes`);
     }
+    expect(distintas).toEqual([]);
   });
 });

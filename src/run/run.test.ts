@@ -197,7 +197,7 @@ describe('Botín', () => {
     expect(escenaActual(enBotin, def)?.tipo).toBe('botin');
     expect(enBotin.botinEnCurso).toMatchObject({ pendientes: 0, opciones: [], obtenidas: ['base5-4'] });
     expect(enBotin.coleccion).toContain('base5-4');
-    expect(() => elegirBotin(enBotin, def, 'base5-5')).toThrow();
+    expect(() => elegirBotin(enBotin, def, 'base5-5')).toThrow(/como botín/);
   });
 
   it('cada elección saca 3 cartas nuevas y quita la elegida de las restantes', () => {
@@ -211,7 +211,7 @@ describe('Botín', () => {
     expect(run.botinEnCurso?.pendientes).toBe(3);
     expect(run.botinEnCurso?.restantes).toHaveLength(restantes - 1);
     expect(run.botin).toEqual([elegida]);
-    expect(() => avanzar(run, def)).toThrow();
+    expect(() => avanzar(run, def)).toThrow(/quedan cartas de botín/);
   });
 });
 

@@ -48,7 +48,7 @@ describe('crearDuelo', () => {
   it('rechaza una mano inicial fuera de rango', () => {
     expect(() =>
       crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Lucha'], ['Agua']], semilla: 3, modificadores: [{ manoInicial: 0 }, {}] }),
-    ).toThrow();
+    ).toThrow(/mano inicial no válida/);
   });
 
   it('reparte 5 cartas a cada jugador y deja 15 en el mazo', () => {
@@ -95,8 +95,8 @@ describe('crearDuelo', () => {
         semilla: 1,
       }),
     ).toThrow(/no implementada/);
-    expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Incoloro'], ['Agua']], semilla: 1 })).toThrow();
-    expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [[], ['Agua']], semilla: 1 })).toThrow();
+    expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [['Incoloro'], ['Agua']], semilla: 1 })).toThrow(/Incolora/);
+    expect(() => crearDuelo({ mazos: [mazoSimple(), mazoSimple()], tiposEnergia: [[], ['Agua']], semilla: 1 })).toThrow(/de 1 a 3 tipos/);
   });
 });
 

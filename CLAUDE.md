@@ -9,7 +9,7 @@ El diseño completo está en `docs/diseno.md`.
 - Vite + React + TypeScript (modo estricto, `noUncheckedIndexedAccess`)
 - Zustand para el estado de la interfaz (a partir de la fase 4)
 - Vitest + jsdom + Testing Library
-- Sin linter: typescript-eslint no admite TypeScript 7 (no tiene API de JavaScript); la comprobación estática es `tsc -b` (en `npm run build`).
+- Linter: oxlint (`.oxlintrc.json`: categoría `correctness` y plugins typescript, unicorn, oxc, react y vitest; `npm run lint` falla también con avisos). No ESLint: typescript-eslint no admite TypeScript 7 (no tiene API de JavaScript). Reglas cambiadas a propósito: `vitest/valid-expect` admite 2 argumentos (`expect(valor, mensaje)` es válido en Vitest) y `vitest/no-conditional-expect` está desactivada (los tests que recorren el catálogo o una partida comprueban según cada caso). Los tipos los comprueba `tsc -b` (en `npm run build`).
 - Datos de cartas volcados a `data/` con un script, un archivo por época:
   - Base en inglés (nombres, textos, números, rareza, imágenes) desde PokemonTCG/pokemon-tcg-data, fijado a un commit.
   - Capa de español aparte en `data/traducciones-es.json`: de TCGdex (https://tcgdex.dev) solo si la carta está completa en español (`tcgdex`); si TCGdex solo trae el nombre, se guarda el nombre (`tcgdex-nombre`); si no, queda `pendiente` y se traduce a mano (`manual`) solo cuando la carta entra en un mazo.
@@ -143,12 +143,13 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 
 - `npm run dev`: servidor local
 - `npm test`: tests
+- `npm run lint`: oxlint
 - `npm run build`: comprobación de tipos y build de producción
 - `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
 ## Forma de trabajar
 
 - Una fase por sesión. Antes de escribir código, proponer un plan corto y esperar confirmación.
-- Ejecutar tests y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
+- Ejecutar tests, lint y build antes de dar algo por terminado, y hacer commit con un mensaje descriptivo.
 - Primera run en desarrollo: A, Team Rocket de la era original (sus cartas son las más sencillas).
 - Fases: 1 base (hecha) → 2 catálogo de la primera época (hecha) → 3 motor (hecha: núcleo, evolución, estados, efectos de ataque, decisiones, Entrenadores, Energía especial y Poderes Pokémon; los 69 Pokémon de base1 son jugables) → 4 duelo jugable (hecha: 4a vista por jugador, eventos fuera del estado, decisiones tipadas e IA; 4b pantalla de duelo contra la IA) → 5 primera run completa (5a hecha: registro de base5, mazos de la run A y su equilibrio; 5b hecha: estructura de la run con textos provisionales; 5c: guion) → 6 guarida y guardado → 7 resto de runs.

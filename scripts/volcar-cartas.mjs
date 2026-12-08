@@ -137,7 +137,7 @@ async function pedirJson(url) {
 
 /** Ejecuta tarea(elemento) para cada elemento con un máximo de `limite` a la vez. */
 async function enParalelo(elementos, limite, tarea) {
-  const resultados = new Array(elementos.length);
+  const resultados = Array.from({ length: elementos.length });
   let siguiente = 0;
   async function trabajador() {
     while (siguiente < elementos.length) {

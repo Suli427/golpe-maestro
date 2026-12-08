@@ -64,11 +64,9 @@ describe.skipIf(!entorno.EQUILIBRIO)('Equilibrio de la run A', () => {
     ['inicial contra Giovanni', MAZOS_RUN_A.inicial, MAZOS_RUN_A.giovanni],
     ['inicial con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicial), MAZOS_RUN_A.giovanni],
   ];
-  for (const [titulo, a, b] of casos) {
-    it(titulo, () => {
-      const r = medir(a, b, PARTIDAS);
-      console.log(`${titulo}: ${r.victorias} victorias, ${r.empates} empates, ${r.derrotas} derrotas (${((100 * r.victorias) / PARTIDAS).toFixed(1)} %)`);
-      expect(r.victorias + r.empates + r.derrotas).toBe(PARTIDAS);
-    }, 600_000);
-  }
+  it.each(casos)('%s', (titulo, a, b) => {
+    const r = medir(a, b, PARTIDAS);
+    console.log(`${titulo}: ${r.victorias} victorias, ${r.empates} empates, ${r.derrotas} derrotas (${((100 * r.victorias) / PARTIDAS).toFixed(1)} %)`);
+    expect(r.victorias + r.empates + r.derrotas).toBe(PARTIDAS);
+  }, 600_000);
 });
