@@ -1,0 +1,134 @@
+/* Pantalla final de la run (maqueta-final). */
+
+.cabecera-fin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding-top: 6px;
+}
+
+.texto-fin {
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto-medio);
+}
+
+.trofeo {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.carta-trofeo {
+  flex: none;
+  width: 84px;
+  padding: 0;
+  border: 2px solid var(--dorado);
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: 0 0 0 4px rgba(242, 181, 68, 0.2);
+}
+
+.carta-trofeo img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.nombre-trofeo {
+  font-family: var(--fuente-titulos);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cifras-fin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cifras-fin .ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cifra {
+  font-family: var(--fuente-titulos);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.de-total {
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+.texto-cifra {
+  font-size: 12px;
+  color: var(--texto-medio);
+}
+
+.reputacion-fin {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.titulo-reputacion {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.total-reputacion {
+  font-family: var(--fuente-titulos);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dorado);
+}
+
+.desglose {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--texto-medio);
+}
+
+.desglose li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.desglose .nota-desglose {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
+.fin-run .resumen-run {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.fin-run .resumen-run dd {
+  margin: 0;
+  text-align: right;
+  color: var(--texto-medio);
+}
+
+.fin-run section h2 {
+  margin-bottom: 8px;
+}

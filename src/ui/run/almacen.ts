@@ -49,6 +49,8 @@ export interface AlmacenRun {
   reanudar(): boolean;
   /** Siguiente línea de diálogo o, al final, siguiente escena. */
   continuar(): void;
+  /** «Saltar escena»: termina la narración o el diálogo actual y pasa a la siguiente escena. */
+  saltar(): void;
   decidir(efecto: EfectoDecision): void;
   empezarDuelo(): void;
   terminarDuelo(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
@@ -132,6 +134,14 @@ export const useRun = create<AlmacenRun>()((set, get) => {
         return;
       }
       cambiar(avanzar);
+    },
+
+    saltar() {
+      const { run, def } = get();
+      if (!run || !def) return;
+      const tipo = escenaActual(run, def)?.tipo;
+      // Solo narraciones y diálogos: nunca se salta una decisión, un duelo o un botín.
+      if (tipo === 'narracion' || tipo === 'dialogo') cambiar(avanzar);
     },
 
     decidir(efecto) {

@@ -1,0 +1,161 @@
+/* Pantalla de inicio (maqueta-inicio). */
+
+.barra-superior,
+.fila-separada {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartel {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bombillas {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bombilla {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dorado);
+  animation: parpadeo 1.6s ease-in-out infinite;
+}
+
+.bombilla-alterna {
+  opacity: 0.4;
+  animation-delay: 0.8s;
+}
+
+@keyframes parpadeo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bombilla {
+    animation: none;
+  }
+}
+
+.cartel h1 {
+  margin-top: 6px !important;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dorado {
+  color: var(--dorado);
+}
+
+.cartel .lema {
+  font-size: 14px;
+  color: var(--texto-medio);
+}
+
+.tarjeta-en-curso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.columna-apretada {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo-en-curso {
+  font-family: var(--fuente-titulos);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.texto-medio {
+  font-size: 13px;
+  color: var(--texto-medio);
+}
+
+.texto-pequeno {
+  font-size: 11px;
+  color: var(--texto-medio);
+}
+
+.texto-claro {
+  color: var(--texto);
+}
+
+.accesos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acceso {
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  text-align: left;
+}
+
+.acceso:hover,
+.acceso-coleccion:hover {
+  border-color: var(--dorado-apagado);
+}
+
+.acceso-titulo {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acceso-detalle {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+
+.confirmar-abandono {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ultima-run {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+.enlace-prueba {
+  align-self: center;
+  color: var(--texto-suave) !important;
+  text-decoration: underline;
+}

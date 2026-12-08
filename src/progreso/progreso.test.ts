@@ -102,6 +102,7 @@ describe('Fin de run en el progreso', () => {
     expect(progreso.estrellas).toEqual(['base5-4']);
     expect(progreso.coleccion).toEqual(['base5-36', 'base5-4']);
     expect(progreso.runsCompletadas).toEqual([def.id]);
+    expect(progreso.ultimaRun).toEqual({ run: def.id, resultado: 'exito', objetivos: 0, totalObjetivos: 6, secretos: 0, totalSecretos: 3 });
   });
 
   it('una run fracasada no se marca como completada ni da estrella', () => {
@@ -111,6 +112,7 @@ describe('Fin de run en el progreso', () => {
     expect(progreso.runsCompletadas).toEqual([]);
     expect(progreso.estrellas).toEqual([]);
     expect(progreso.coleccion).toEqual(['base5-36']);
+    expect(progreso.ultimaRun).toMatchObject({ resultado: 'fracaso', objetivos: 1, secretos: 1 });
   });
 
   it('rechaza una run sin terminar', () => {
@@ -250,7 +252,18 @@ describe('Datos guardados', () => {
       estrellas: ['base5-4'],
       medallas: { [def.id]: { completada: true, objetivos: false, secretos: false } },
       runsCompletadas: [def.id],
+      ultimaRun: null,
     });
+  });
+
+  it('la última run: se conserva si es válida y se descarta si no', () => {
+    const ultima = { run: def.id, resultado: 'exito', objetivos: 5, totalObjetivos: 6, secretos: 2, totalSecretos: 3 };
+    expect(sanear({ ultimaRun: ultima }).ultimaRun).toEqual(ultima);
+    expect(sanear({ ultimaRun: { ...ultima, run: 'otra' } }).ultimaRun).toBeNull();
+    expect(sanear({ ultimaRun: { ...ultima, resultado: 'empate' } }).ultimaRun).toBeNull();
+    expect(sanear({ ultimaRun: { ...ultima, objetivos: 7 } }).ultimaRun).toBeNull();
+    expect(sanear({ ultimaRun: { ...ultima, secretos: -1 } }).ultimaRun).toBeNull();
+    expect(sanear({ ultimaRun: 'exito' }).ultimaRun).toBeNull();
   });
 
   it('con datos que no son un objeto, o con números raros, empieza de cero', () => {

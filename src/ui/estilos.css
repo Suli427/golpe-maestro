@@ -42,37 +42,8 @@ body {
   flex-direction: column;
 }
 
-.inicio {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.portada {
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  text-align: center;
-}
-
-.inicio h1,
 .modal-fin h2 {
   font-family: 'Space Grotesk', sans-serif;
-}
-
-.inicio h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 8vw, 5rem);
-  letter-spacing: 0.02em;
-}
-
-.lema {
-  margin: 0.5rem 0 0;
-  color: #b9b3a5;
 }
 
 .aviso-fans {
@@ -81,32 +52,6 @@ body {
   color: #b9b3a5;
   text-align: center;
   border-top: 1px solid #2e2a38;
-}
-
-.boton-inicio {
-  margin-top: 2rem;
-  min-height: 48px;
-  padding: 0 1.5rem;
-  border: none;
-  border-radius: 10px;
-  background: #f2b544;
-  color: #1a1405;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.boton-inicio-secundario {
-  margin-top: 0.75rem;
-  background: transparent;
-  color: #e9edf5;
-  border: 1px solid #2a3650;
-}
-
-.boton-inicio:focus-visible {
-  outline: 3px solid #f2b544;
-  outline-offset: 3px;
 }
 
 /* En todas las pantallas el aviso queda fijo abajo y siempre visible, también sobre los paneles. */
@@ -143,31 +88,4 @@ body {
 .pagina-duelo .fondo-modal,
 .pagina-aviso-fijo .fondo-modal {
   bottom: var(--alto-aviso);
-}
-
-.reputacion-inicio {
-  margin: 0.75rem 0 0;
-  color: #b9b3a5;
-}
-
-.cifra-reputacion-inicio {
-  color: #f2b544;
-  font-weight: 700;
-}
-
-.confirmar-abandono {
-  max-width: 360px;
-  margin-top: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  text-align: center;
-}
-
-.confirmar-abandono p {
-  margin: 0;
-}
-
-.confirmar-abandono .boton-inicio {
-  margin-top: 0.75rem;
 }

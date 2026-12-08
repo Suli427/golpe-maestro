@@ -1,0 +1,298 @@
+/* Escenas con ambiente (maqueta-escena): media pantalla de lugar arriba y texto debajo. */
+
+.escena {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #0b1019;
+  color: var(--texto);
+}
+
+.escena h1,
+.escena h2 {
+  font-family: var(--fuente-titulos);
+  margin: 0;
+}
+
+.escena h1 {
+  font-size: 1.4rem;
+}
+
+.escena h2 {
+  font-size: 1rem;
+}
+
+.escena p {
+  margin: 0;
+}
+
+.escena button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.escena button:focus-visible {
+  outline: 3px solid var(--dorado);
+  outline-offset: 2px;
+}
+
+.escenario {
+  position: relative;
+  flex: none;
+  height: min(44vh, 420px);
+  min-height: 240px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--borde);
+  background: #101827;
+}
+
+/* Las decisiones y la previa del duelo dejan más sitio al contenido. */
+.escena-decision .escenario,
+.escena-previo .escenario {
+  height: min(30vh, 260px);
+  min-height: 180px;
+}
+
+.fondo-lugar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* En los escenarios bajos se ve la parte de abajo del dibujo: sin rótulos cortados bajo las etiquetas. */
+.escena-decision .fondo-lugar,
+.escena-previo .fondo-lugar {
+  top: auto;
+  height: auto;
+  min-height: 100%;
+  aspect-ratio: 390 / 420;
+}
+
+.luz-ambiente {
+  animation: parpadeo 1.6s ease-in-out infinite;
+}
+
+.burbuja {
+  animation: subir-burbuja 2.4s ease-in infinite;
+}
+
+@keyframes subir-burbuja {
+  from {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+
+@keyframes parpadeo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luz-ambiente,
+  .burbuja {
+    animation: none;
+  }
+}
+
+.escenario-arriba {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-lugar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--borde);
+  background: rgba(14, 19, 32, 0.85);
+  color: var(--texto-medio);
+  font-size: 11px;
+}
+
+.boton-saltar {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid var(--borde);
+  background: rgba(14, 19, 32, 0.85);
+  color: var(--texto-medio) !important;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.retrato-escena {
+  position: absolute;
+  right: 18px;
+  bottom: 40px;
+}
+
+.progreso-escena {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  gap: 6px;
+}
+
+.punto-escena {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--borde);
+}
+
+.punto-escena.hecho {
+  background: var(--dorado);
+}
+
+/* Retrato: iniciales en un círculo del color del personaje. */
+.retrato {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--color-personaje, #444);
+  background: color-mix(in srgb, var(--color-personaje, #444) 35%, #0e1320);
+  color: #f0eaff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+}
+
+.retrato-grande {
+  width: 140px;
+  height: 140px;
+  border-width: 3px;
+  font-size: 56px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.escena-abajo {
+  flex: 1;
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quien-habla {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quien-datos {
+  display: flex;
+  flex-direction: column;
+}
+
+.quien {
+  font-family: var(--fuente-titulos);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cargo {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+
+.linea-dialogo {
+  flex: 1;
+  display: flex;
+}
+
+.panel-tocable {
+  flex: 1;
+  width: 100%;
+  min-height: 140px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.texto-panel {
+  font-size: 17px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.escena-narracion .texto-panel {
+  font-size: 15px;
+}
+
+.toca-continuar {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dorado);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.acotacion {
+  font-style: italic;
+  color: var(--texto-suave);
+}
+
+.pregunta {
+  font-size: 1.3rem;
+}
+
+.escena .nota {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.etiquetas-previo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.etiquetas-previo .etiqueta {
+  white-space: normal;
+}
+
+.escena-previo .ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -1,103 +1,32 @@
-// Pantallas de la run: selección, escenas (narración, diálogo, decisión), previa del duelo,
-// botín, editor del mazo y final. Los textos de la historia vienen del JSON de la run.
+// Pantallas de la run: selección, nombre, preparativos, editor del mazo y el reparto de la
+// escena actual (las escenas con ambiente están en Escenas.tsx, el botín en Botin.tsx y el
+// final en FinRun.tsx). Los textos de la historia vienen del JSON de la run.
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import type { TipoEnergia } from '../../cards/catalogo';
 import { MAX_COPIAS, TAMANO_MAZO } from '../../engine/mazo';
 import {
   MAX_NOMBRE,
-  conNombre,
-  lineasVisibles,
-  parrafos,
-  resumenObjetivos,
   validarMazoRun,
   validarNombre,
   type DefinicionRun,
   type Escena,
   type EstadoRun,
-  type Personaje,
 } from '../../run';
 import { cartasParaBolsillo, mazosDisponibles, opcionesDeRun, type EleccionInicio } from '../../progreso';
 import datosGuarida from '../../story/guarida.json';
 import { RUNS } from '../../story/runs';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
-import { CartaVisible, ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
-import { DetalleCarta, ListaObjetivos } from '../duelo/Paneles';
+import { CartaVisible, PuntoEnergia } from '../duelo/Cartas';
+import { DetalleCarta } from '../duelo/Paneles';
 import { useProgreso } from '../progreso/almacen';
 import { useRun } from './almacen';
+import { Botin } from './Botin';
+import { Decision, Dialogo, Narracion, PrevioDuelo } from './Escenas';
+import { FinRun } from './FinRun';
 import './run.css';
 
 const TIPOS_ZONA: TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
-
-/** Tras mostrar las cartas de botín nuevas, no se pueden elegir durante este tiempo (evita el doble toque). */
-export const BLOQUEO_BOTIN_MS = 450;
-
-/** Abre el detalle de una carta (id de catálogo). */
-type VerDetalle = (id: string) => void;
-
-/** Carta de botín: un toque la elige; doble toque, pulsación larga, «i» o clic derecho abren su detalle. */
-function CartaBotin({ id, bloqueado, alElegir, verDetalle }: { id: string; bloqueado: boolean; alElegir: () => void; verDetalle: VerDetalle }) {
-  const pulsacion = usePulsacion(alElegir, () => verDetalle(id));
-  const nombre = textoDe(id).nombre;
-  return (
-    <button type="button" className="carta-botin" disabled={bloqueado} aria-label={`Llevarte ${nombre}`} {...pulsacion}>
-      <ImagenCarta id={id} />
-      <span>{nombre}</span>
-    </button>
-  );
-}
-
-/**
- * Las cartas de una elección. Se monta de nuevo en cada elección (con `key`): entra con una
- * animación y queda bloqueada un momento, y tras elegir no admite otra elección.
- */
-function OpcionesBotin({ opciones, verDetalle }: { opciones: string[]; verDetalle: VerDetalle }) {
-  const elegir = useRun((s) => s.elegirBotin);
-  const [bloqueado, setBloqueado] = useState(true);
-  useEffect(() => {
-    const t = setTimeout(() => setBloqueado(false), BLOQUEO_BOTIN_MS);
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <ul className="opciones-botin" aria-busy={bloqueado}>
-      {opciones.map((id) => (
-        <li key={id}>
-          <CartaBotin
-            id={id}
-            bloqueado={bloqueado}
-            verDetalle={verDetalle}
-            alElegir={() => {
-              setBloqueado(true);
-              elegir(id);
-            }}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Personaje con {nombre} ya sustituido (el protagonista se llama como el jugador). */
-function personajeDe(def: DefinicionRun, run: EstadoRun, quien: string): Personaje {
-  const p = def.personajes[quien] ?? { nombre: quien, color: '#444' };
-  return { ...p, nombre: conNombre(p.nombre, run.nombre) };
-}
-
-/** Retrato provisional: iniciales en un círculo del color del personaje. */
-export function Retrato({ personaje }: { personaje: Personaje }) {
-  const palabras = personaje.nombre.split(/\s+/).filter((p) => p.length > 0);
-  const mayusculas = palabras.filter((p) => /^\p{Lu}/u.test(p));
-  const iniciales = (mayusculas.length > 0 ? mayusculas : palabras)
-    .slice(0, 2)
-    .map((p) => [...p][0] ?? '')
-    .join('')
-    .toLocaleUpperCase('es');
-  return (
-    <span className="retrato" style={{ background: personaje.color }} aria-hidden="true">
-      {iniciales}
-    </span>
-  );
-}
 
 /**
  * Elige la run y después el nombre del protagonista. `alSalir` se llama al volver y al
@@ -108,7 +37,7 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   const completadas = useProgreso((s) => s.progreso.runsCompletadas);
   if (elegida) return <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />;
   return (
-    <main className="run">
+    <main className="run transicion">
       <h1>Elige un golpe</h1>
       <ul className="lista-runs">
         {RUNS.map(({ definicion, descripcion }) => {
@@ -162,7 +91,7 @@ function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; 
     return <Preparativos def={def} alVolver={() => setPreparando(null)} alEmpezar={(eleccion) => lanzar(preparando, eleccion)} />;
   }
   return (
-    <main className="run escena-nombre">
+    <main className="run escena-nombre transicion">
       <h1>¿Cómo te llamas?</h1>
       <p className="nota">Así te llamarán en el {def.nombre}. Puedes usar entre 1 y {MAX_NOMBRE} caracteres.</p>
       <form className="formulario-nombre" onSubmit={enviar} noValidate>
@@ -202,7 +131,7 @@ function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolv
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   return (
-    <main className="run preparativos">
+    <main className="run preparativos transicion">
       <h1>Preparativos</h1>
       {mazos.length > 1 && (
         <fieldset className="elegir-mazo">
@@ -256,153 +185,6 @@ function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolv
   );
 }
 
-function Narracion({ texto }: { texto: string }) {
-  const continuar = useRun((s) => s.continuar);
-  return (
-    <main className="run escena-narracion">
-      {parrafos(texto).map((p, i) => (
-        <p key={i} className="texto-narracion">
-          {p}
-        </p>
-      ))}
-      <button type="button" className="boton-run" autoFocus onClick={continuar}>
-        Continuar
-      </button>
-    </main>
-  );
-}
-
-function Dialogo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'dialogo' }>; def: DefinicionRun; run: EstadoRun }) {
-  const linea = useRun((s) => s.linea);
-  const continuar = useRun((s) => s.continuar);
-  const lineas = lineasVisibles(escena.lineas, run.decision);
-  const actual = lineas[linea];
-  if (!actual) return null;
-  const personaje = personajeDe(def, run, actual.quien);
-  const ultima = linea === lineas.length - 1;
-  return (
-    <main className="run escena-dialogo">
-      <div className="linea-dialogo" aria-live="polite">
-        <Retrato personaje={personaje} />
-        <div>
-          <p className="quien">
-            {personaje.nombre}
-            {actual.acotacion && <span className="acotacion"> ({conNombre(actual.acotacion, run.nombre)})</span>}
-          </p>
-          <p className="texto-dialogo">{conNombre(actual.texto, run.nombre)}</p>
-        </div>
-      </div>
-      <button type="button" className="boton-run" autoFocus onClick={continuar}>
-        {ultima ? 'Continuar' : 'Siguiente'}
-      </button>
-    </main>
-  );
-}
-
-function Decision({ escena, run }: { escena: Extract<Escena, { tipo: 'decision' }>; run: EstadoRun }) {
-  const decidir = useRun((s) => s.decidir);
-  return (
-    <main className="run escena-decision">
-      <h1>{conNombre(escena.texto, run.nombre)}</h1>
-      <ul className="opciones-decision">
-        {escena.opciones.map((o) => (
-          <li key={o.efecto}>
-            <button type="button" className="opcion-decision" onClick={() => decidir(o.efecto)}>
-              <span className="opcion-titulo">{o.texto}</span>
-              <span className="opcion-descripcion">{conNombre(o.descripcion, run.nombre)}</span>
-              <span className="opcion-coste">{o.coste}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </main>
-  );
-}
-
-/** Opción elegida en la decisión de reclutamiento, para recordarla antes de cada duelo. */
-function opcionElegida(def: DefinicionRun, run: EstadoRun) {
-  for (const escena of def.escenas) {
-    if (escena.tipo === 'decision') {
-      const opcion = escena.opciones.find((o) => o.efecto === run.decision);
-      if (opcion) return opcion;
-    }
-  }
-  return null;
-}
-
-function PrevioDuelo({ escena, def, run }: { escena: Extract<Escena, { tipo: 'duelo' }>; def: DefinicionRun; run: EstadoRun }) {
-  const empezarDuelo = useRun((s) => s.empezarDuelo);
-  const rival = personajeDe(def, run, escena.quien);
-  const decision = opcionElegida(def, run);
-  return (
-    <main className="run escena-previo">
-      <div className="cabecera-rival">
-        <Retrato personaje={rival} />
-        <h1>Duelo contra {rival.nombre}</h1>
-      </div>
-      <section aria-label="Objetivos de atraco">
-        <h2>Objetivos de atraco</h2>
-        <p className="nota">Cada objetivo cumplido al ganar te da una carta más de botín. Los secretos (???) se revelan al cumplirlos.</p>
-        <ListaObjetivos objetivos={escena.objetivos} estados={escena.objetivos.map(() => 'pendiente' as const)} />
-      </section>
-      {decision && (
-        <p className="nota">
-          <strong>{decision.texto}:</strong> {decision.coste}
-        </p>
-      )}
-      <p className="nota">
-        Reintentos: {run.reintentos} de {run.reintentosIniciales}
-      </p>
-      <button type="button" className="boton-run" autoFocus onClick={empezarDuelo}>
-        Empezar duelo
-      </button>
-    </main>
-  );
-}
-
-function Botin({ escena, run, verDetalle }: { escena: Extract<Escena, { tipo: 'botin' }>; run: EstadoRun; verDetalle: VerDetalle }) {
-  const continuar = useRun((s) => s.continuar);
-  const botin = run.botinEnCurso;
-  if (!botin) return null;
-  return (
-    <main className="run escena-botin">
-      <h1>Botín</h1>
-      <p>{conNombre(escena.texto, run.nombre)}</p>
-      {botin.pendientes > 0 ? (
-        <>
-          <p className="nota" aria-live="polite">
-            Elige 1 carta. {botin.pendientes === 1 ? 'Es tu última elección.' : `Te quedan ${botin.pendientes} elecciones.`}
-          </p>
-          <OpcionesBotin key={botin.pendientes} opciones={botin.opciones} verDetalle={verDetalle} />
-          <p className="nota">Doble toque, pulsación larga o clic derecho: ver la carta.</p>
-        </>
-      ) : (
-        <>
-          {botin.obtenidas.length === 0 ? (
-            <p className="nota">Esta vez no te llevas nada.</p>
-          ) : (
-            <>
-              <h2>Te llevas</h2>
-              <ul className="obtenidas">
-                {botin.obtenidas.map((id, i) => (
-                  <li key={`${id}-${i}`}>
-                    <CartaVisible id={id} clase="carta-obtenida" verDetalle={verDetalle}>
-                      <span>{textoDe(id).nombre}</span>
-                    </CartaVisible>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <button type="button" className="boton-run" autoFocus onClick={continuar}>
-            Continuar
-          </button>
-        </>
-      )}
-    </main>
-  );
-}
-
 /** Orden del editor: Pokémon por tipo y nombre, después Entrenadores y Energías. */
 function ordenEditor(a: string, b: string): number {
   const ca = cartaDeCatalogo(a);
@@ -435,7 +217,7 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
     setTipos((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : ts.length < 2 ? [...ts, t] : ts));
 
   return (
-    <main className="run escena-mazo">
+    <main className="run escena-mazo transicion">
       <h1>Tu mazo</h1>
       <p>{escena.texto}</p>
       <section aria-label="Zona de Energía">
@@ -494,95 +276,39 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
   );
 }
 
-/** «Título. Resto» → [título sin el punto, resto]; si no hay punto, título genérico y texto entero. */
-function separarTitulo(texto: string): [string, string] {
-  const fin = texto.indexOf('. ');
-  return fin < 0 ? ['Golpe completado', texto] : [texto.slice(0, fin), texto.slice(fin + 2)];
-}
-
-function FinRun({ def, run, verDetalle }: { def: DefinicionRun; run: EstadoRun; verDetalle: VerDetalle }) {
-  const salir = useRun((s) => s.salir);
-  const recompensa = useRun((s) => s.recompensa);
-  const exito = run.resultado === 'exito';
-  const resumen = resumenObjetivos(run, def);
-  // El texto de éxito empieza por su título («Golpe completado. …»): la primera frase va de título.
-  const [titulo, texto] = exito ? separarTitulo(conNombre(def.fin.exito, run.nombre)) : ['Golpe fallido', conNombre(def.fin.fracaso, run.nombre)];
-  return (
-    <main className={`run fin-run ${exito ? 'fin-exito' : 'fin-fracaso'}`}>
-      <h1>{titulo}</h1>
-      {parrafos(texto).map((p, i) => (
-        <p key={i}>{p}</p>
-      ))}
-      <ul className="resumen-objetivos">
-        <li>
-          {resumen.normales} de {resumen.totalNormales} objetivos completados
-        </li>
-        <li>
-          {resumen.secretos} de {resumen.totalSecretos} objetivos secretos completados
-        </li>
-      </ul>
-      {recompensa && <p className="recompensa">+{recompensa.total} de reputación</p>}
-      <dl className="resumen-run">
-        <dt>Duelos ganados</dt>
-        <dd>
-          {run.duelos.length} de {def.escenas.filter((e) => e.tipo === 'duelo').length}
-        </dd>
-        <dt>Reintentos usados</dt>
-        <dd>
-          {run.reintentosIniciales - run.reintentos} de {run.reintentosIniciales}
-        </dd>
-      </dl>
-      <h2>Botín</h2>
-      {run.botin.length === 0 ? (
-        <p className="nota">Te vas con las manos vacías.</p>
-      ) : (
-        <ul className="obtenidas">
-          {run.botin.map((id, i) => (
-            <li key={`${id}-${i}`}>
-              <CartaVisible id={id} clase="carta-obtenida" verDetalle={verDetalle}>
-                <span>{textoDe(id).nombre}</span>
-              </CartaVisible>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" className="boton-run" autoFocus onClick={salir}>
-        Volver al inicio
-      </button>
-    </main>
-  );
-}
+/** Abre el detalle de una carta (id de catálogo). */
+type VerDetalle = (id: string) => void;
 
 /** Pantalla de la escena actual de la run (el duelo se dibuja aparte, en App) y el detalle de carta abierto. */
-export function PantallaRun() {
+export function PantallaRun({ alIrAGuarida }: { alIrAGuarida: () => void }) {
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrarDetalle = useCallback(() => setDetalle(null), []);
   return (
     <>
-      <Escenario verDetalle={setDetalle} />
+      <EscenaActual verDetalle={setDetalle} alIrAGuarida={alIrAGuarida} />
       {detalle && <DetalleCarta id={detalle} alCerrar={cerrarDetalle} />}
     </>
   );
 }
 
-function Escenario({ verDetalle }: { verDetalle: VerDetalle }) {
+function EscenaActual({ verDetalle, alIrAGuarida }: { verDetalle: VerDetalle; alIrAGuarida: () => void }) {
   const def = useRun((s) => s.def);
   const run = useRun((s) => s.run);
   if (!def || !run) return null;
-  if (run.resultado) return <FinRun def={def} run={run} verDetalle={verDetalle} />;
+  if (run.resultado) return <FinRun def={def} run={run} verDetalle={verDetalle} alIrAGuarida={alIrAGuarida} />;
   const escena = def.escenas[run.escena];
   if (!escena) return null;
   switch (escena.tipo) {
     case 'narracion':
-      return <Narracion key={run.escena} texto={conNombre(escena.texto, run.nombre)} />;
+      return <Narracion key={run.escena} escena={escena} def={def} run={run} />;
     case 'dialogo':
       return <Dialogo key={run.escena} escena={escena} def={def} run={run} />;
     case 'decision':
-      return <Decision escena={escena} run={run} />;
+      return <Decision escena={escena} def={def} run={run} />;
     case 'duelo':
       return <PrevioDuelo escena={escena} def={def} run={run} />;
     case 'botin':
-      return <Botin escena={escena} run={run} verDetalle={verDetalle} />;
+      return <Botin key={run.escena} escena={escena} def={def} run={run} verDetalle={verDetalle} />;
     case 'mazo':
       return <EditorMazo key={run.escena} escena={escena} run={run} verDetalle={verDetalle} />;
   }

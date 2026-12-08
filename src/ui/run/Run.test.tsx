@@ -20,10 +20,13 @@ function terminarDuelo(resultado: Resultado) {
   });
 }
 
-/** Pulsa «Siguiente» o «Continuar» hasta que `hecho` se cumpla. */
+/** Toca el panel de la narración o del diálogo para pasar a lo siguiente. */
+const tocar = () => fireEvent.click(boton(/Toca para continuar/));
+
+/** Toca el panel o pulsa «Continuar» hasta que `hecho` se cumpla. */
 function continuarHasta(hecho: () => boolean) {
   for (let i = 0; i < 40 && !hecho(); i++) {
-    const siguiente = screen.queryByRole('button', { name: 'Siguiente' }) ?? screen.queryByRole('button', { name: 'Continuar' });
+    const siguiente = screen.queryByRole('button', { name: /Toca para continuar/ }) ?? screen.queryByRole('button', { name: 'Continuar' });
     if (!siguiente) throw new Error('No hay botón para avanzar.');
     fireEvent.click(siguiente);
   }
@@ -36,7 +39,7 @@ const hayBoton = (nombre: string | RegExp) => () => screen.queryByRole('button',
 /** Desde el inicio hasta escribir el nombre y empezar la run. */
 function empezarRun() {
   render(<App />);
-  fireEvent.click(boton('Empezar una run'));
+  fireEvent.click(boton(/^Nueva run/));
   fireEvent.click(boton('Infiltrarse'));
   fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: NOMBRE } });
   fireEvent.click(boton('Empezar'));
@@ -61,7 +64,7 @@ describe('Run en la interfaz', () => {
 
   it('pide el nombre del protagonista (1 a 16 caracteres) y lo usa en los textos', () => {
     render(<App />);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     fireEvent.click(boton('Infiltrarse'));
     const campo = screen.getByLabelText('Nombre');
     expect(campo).toHaveAttribute('maxLength', '16');
@@ -76,12 +79,31 @@ describe('Run en la interfaz', () => {
     // Narración con {nombre} sustituido, en párrafos.
     expect(screen.getByText(`El Team Rocket busca reclutas. ${NOMBRE} busca una puerta.`)).toBeInTheDocument();
     expect(screen.queryByText(/\{nombre\}/)).not.toBeInTheDocument();
-    // En los diálogos, el nombre es la etiqueta del protagonista.
-    fireEvent.click(boton('Continuar'));
+    // La escena enseña su lugar.
+    expect(screen.getByText('Casino · Ciudad Azulona')).toBeInTheDocument();
+    // En los diálogos, el nombre es la etiqueta del protagonista; quien habla sale con su cargo y su retrato.
+    tocar();
     expect(screen.getByText('Recluta Toni')).toBeInTheDocument();
-    fireEvent.click(boton('Siguiente'));
+    expect(screen.getByText('Recluta del turno de noche')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Retrato de Recluta Toni' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Progreso de la escena: línea 1 de \d+$/ })).toBeInTheDocument();
+    tocar();
     expect(screen.getByText(NOMBRE)).toBeInTheDocument();
     expect(screen.getByText('¿Qué anuncio?')).toBeInTheDocument();
+  });
+
+  it('«Saltar escena» pasa a la escena siguiente desde una narración o un diálogo, no en la decisión', () => {
+    empezarRun();
+    const escena = () => useRun.getState().run!.escena;
+    expect(escena()).toBe(0);
+    fireEvent.click(boton('Saltar escena'));
+    expect(escena()).toBe(1);
+    // A mitad de un diálogo salta todas las líneas que quedan.
+    tocar();
+    fireEvent.click(boton('Saltar escena'));
+    expect(escena()).toBe(2);
+    while (!screen.queryByRole('button', { name: /Credenciales falsas/ })) fireEvent.click(boton('Saltar escena'));
+    expect(screen.queryByRole('button', { name: 'Saltar escena' })).not.toBeInTheDocument();
   });
 
   it('la decisión explica el coste de cada opción y Toni responde según la elegida', () => {
@@ -122,30 +144,46 @@ describe('Run en la interfaz', () => {
     fireEvent.click(boton('Continuar'));
 
     // Diálogo de victoria y botín: Ganarte el puesto da 2 elecciones.
-    continuarHasta(hay('Botín'));
-    expect(screen.getByText(/Te quedan 2 elecciones/)).toBeInTheDocument();
-    const opciones = screen.getAllByRole('button', { name: /^Llevarte/ });
+    continuarHasta(hay('Elige qué te llevas'));
+    expect(screen.getByText('Elección 1 de 2')).toBeInTheDocument();
+    expect(screen.getByText('+1 por ganarte el puesto')).toBeInTheDocument();
+    const abanico = () => within(screen.getByRole('list', { name: 'Cartas que puedes robar' })).getAllByRole('button');
+    const opciones = abanico();
     expect(opciones).toHaveLength(3);
-    // Las cartas entran bloqueadas un momento.
-    expect(opciones[0]).toBeDisabled();
-    await waitFor(() => expect(opciones[0]).toBeEnabled());
+    // Con la colección vacía, todas son nuevas; al menos una sirve para tu mazo.
+    for (const o of opciones) expect(o.getAttribute('aria-label')).toMatch(/, nueva en tu colección/);
+    expect(opciones.some((o) => o.getAttribute('aria-label')!.endsWith(', te sirve'))).toBe(true);
+    expect(screen.getByText('Toca una carta para ver su detalle aquí.')).toBeInTheDocument();
+    expect(boton('Elige una carta')).toBeDisabled();
     // Clic derecho: abre el detalle sin elegir.
     fireEvent.contextMenu(opciones[1]!);
     const detalle = screen.getByRole('dialog');
     fireEvent.click(within(detalle).getByRole('button', { name: 'Cerrar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(useRun.getState().run?.botin).toHaveLength(0);
+    // Un toque la elige y enseña su detalle debajo, pero no la roba.
+    const nombre = (o: HTMLElement) => o.getAttribute('aria-label')!.split(',')[0]!;
+    const primera = nombre(opciones[0]!);
     fireEvent.click(opciones[0]!);
-    expect(screen.getByText(/última elección/)).toBeInTheDocument();
+    expect(opciones[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('region', { name: `Detalle de ${primera}` })).toBeInTheDocument();
+    expect(useRun.getState().run?.botin).toHaveLength(0);
+    // Las cartas entran bloqueadas un momento.
+    expect(boton(`Robar ${primera}`)).toBeDisabled();
+    await waitFor(() => expect(boton(`Robar ${primera}`)).toBeEnabled());
+    fireEvent.click(boton(`Robar ${primera}`));
+    expect(screen.getByText('Elección 2 de 2')).toBeInTheDocument();
     // Lo elegido entra en la colección en el acto.
     expect(useProgreso.getState().progreso.coleccion).toEqual(useRun.getState().run?.botin);
-    // Un segundo toque justo después no elige otra carta: las nuevas están bloqueadas.
-    const nuevas = screen.getAllByRole('button', { name: /^Llevarte/ });
+    // Las nuevas empiezan sin elegir y bloqueadas: un doble toque no roba otra.
+    const nuevas = abanico();
+    expect(nuevas.every((o) => o.getAttribute('aria-pressed') === 'false')).toBe(true);
     fireEvent.click(nuevas[0]!);
+    const segunda = nombre(nuevas[0]!);
+    expect(boton(`Robar ${segunda}`)).toBeDisabled();
     expect(useRun.getState().run?.botin).toHaveLength(1);
-    await waitFor(() => expect(nuevas[0]).toBeEnabled());
-    fireEvent.click(nuevas[0]!);
-    expect(screen.getByRole('heading', { name: 'Te llevas' })).toBeInTheDocument();
+    await waitFor(() => expect(boton(`Robar ${segunda}`)).toBeEnabled());
+    fireEvent.click(boton(`Robar ${segunda}`));
+    expect(screen.getByRole('heading', { level: 1, name: 'Te llevas' })).toBeInTheDocument();
     expect(useRun.getState().run?.botin).toHaveLength(2);
 
     // Narración del pase y editor.
@@ -169,7 +207,7 @@ describe('Run en la interfaz', () => {
     expect(boton(/Fuego/)).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(boton('Guardar y seguir'));
     expect(useRun.getState().run?.tiposEnergia).toEqual(['Psíquico', 'Agua']);
-    expect(screen.getByText(/Planta B2/)).toBeInTheDocument();
+    expect(screen.getByText('Planta B2 · Laboratorio')).toBeInTheDocument();
   });
 
   it('el secreto fallido sigue como «???» durante el duelo y se marca en el panel final; el cumplido se revela', () => {
@@ -213,9 +251,9 @@ describe('Run en la interfaz', () => {
     expect(screen.getByRole('dialog', { name: 'Derrota' })).toBeInTheDocument();
     fireEvent.click(boton('Continuar'));
     expect(screen.getByText('¡Ja! ¡A la calle!')).toBeInTheDocument();
-    fireEvent.click(boton('Siguiente'));
+    tocar();
     expect(screen.getByText(/saliendo/)).toBeInTheDocument();
-    fireEvent.click(boton('Continuar'));
+    tocar();
     expect(screen.getByText(/Reintentos: 1 de 2/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Duelo contra Recluta Toni' })).toBeInTheDocument();
   });
@@ -227,8 +265,7 @@ describe('Run en la interfaz', () => {
     });
     expect(screen.getByRole('heading', { name: 'Golpe fallido' })).toBeInTheDocument();
     expect(screen.getByText(/los guardias ya te esperan/)).toBeInTheDocument();
-    expect(screen.getByText('0 de 6 objetivos completados')).toBeInTheDocument();
-    expect(screen.getByText('0 de 3 objetivos secretos completados')).toBeInTheDocument();
+    expect(screen.getByText('0 de 6 objetivos completados. 0 de 3 objetivos secretos completados.')).toBeInTheDocument();
     expect(screen.getByText('Reintentos usados').nextElementSibling).toHaveTextContent('2 de 2');
     expect(screen.getByText(/manos vacías/)).toBeInTheDocument();
     fireEvent.click(boton('Volver al inicio'));
@@ -252,7 +289,8 @@ describe('Run en la interfaz', () => {
     });
     expect(screen.getByRole('heading', { name: 'Golpe completado' })).toBeInTheDocument();
     expect(screen.getByText(/tardará semanas en hacer inventario/)).toBeInTheDocument();
-    expect(screen.getByText('3 de 6 objetivos completados')).toBeInTheDocument();
-    expect(screen.getByText('2 de 3 objetivos secretos completados')).toBeInTheDocument();
+    expect(screen.getByText('3 de 6 objetivos completados. 2 de 3 objetivos secretos completados.')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Medallas' })).toBeInTheDocument();
+    expect(boton('Volver a la guarida')).toBeInTheDocument();
   });
 });

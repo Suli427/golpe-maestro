@@ -7,6 +7,8 @@ import datosRunA from './run-a.json';
 export const RUN_A: DefinicionRun = {
   id: datosRunA.id,
   nombre: datosRunA.nombre,
+  ciudad: datosRunA.ciudad,
+  lugares: datosRunA.lugares as DefinicionRun['lugares'],
   series: datosRunA.series,
   mazosIniciales: datosRunA.mazosIniciales,
   personajes: datosRunA.personajes,

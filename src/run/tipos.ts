@@ -29,8 +29,15 @@ export type Objetivo = { texto: string; secreto?: boolean } & (
 
 export type EstadoObjetivo = 'pendiente' | 'cumplido' | 'fallido';
 
+/** Lugar de una escena: decide el ambiente que se dibuja detrás. */
+export type Lugar = 'casino' | 'almacén' | 'laboratorio' | 'despacho' | 'calle';
+
+export const LUGARES: readonly Lugar[] = ['casino', 'almacén', 'laboratorio', 'despacho', 'calle'];
+
 export interface Personaje {
   nombre: string;
+  /** Cargo o descripción corta, bajo el nombre en los diálogos. */
+  cargo?: string;
   /** Color del retrato provisional (círculo con iniciales). */
   color: string;
 }
@@ -38,6 +45,8 @@ export interface Personaje {
 interface EscenaBase {
   /** Id para saltar a ella desde otra escena. */
   id?: string;
+  /** Dónde ocurre la escena. */
+  lugar: Lugar;
   /** Escena siguiente; si falta, la siguiente de la lista. */
   siguiente?: string;
 }
@@ -103,6 +112,10 @@ export interface OpcionDecision {
 export interface DefinicionRun {
   id: string;
   nombre: string;
+  /** Ciudad donde ocurre la run (cabeceras: «Team Rocket · Ciudad Azulona»). */
+  ciudad: string;
+  /** Texto de cada lugar para la etiqueta de la escena. */
+  lugares: Record<Lugar, string>;
   /** Series del TCG permitidas en la run. */
   series: string[];
   /**

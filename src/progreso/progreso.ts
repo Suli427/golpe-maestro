@@ -42,6 +42,16 @@ export interface Medallas {
 
 export const SIN_MEDALLAS: Medallas = { completada: false, objetivos: false, secretos: false };
 
+/** Resumen de la última run terminada, para la pantalla de inicio. */
+export interface UltimaRun {
+  run: string;
+  resultado: 'exito' | 'fracaso';
+  objetivos: number;
+  totalObjetivos: number;
+  secretos: number;
+  totalSecretos: number;
+}
+
 export interface Progreso {
   reputacion: number;
   mejoras: IdMejora[];
@@ -53,6 +63,8 @@ export interface Progreso {
   medallas: Record<string, Medallas>;
   /** Ids de las runs completadas con éxito. */
   runsCompletadas: string[];
+  /** Última run terminada (éxito o fracaso), o null. */
+  ultimaRun: UltimaRun | null;
 }
 
 export const PROGRESO_VACIO: Progreso = {
@@ -62,6 +74,7 @@ export const PROGRESO_VACIO: Progreso = {
   estrellas: [],
   medallas: {},
   runsCompletadas: [],
+  ultimaRun: null,
 };
 
 export function tieneMejora(progreso: Progreso, id: IdMejora): boolean {
@@ -148,6 +161,7 @@ export function aplicarFinDeRun(progreso: Progreso, run: EstadoRun, def: Definic
   const previas = progreso.medallas[def.id] ?? SIN_MEDALLAS;
   const estrellas = cartasEstrella(def).filter((id) => run.botin.includes(id));
   const robables = new Set(cartasRobables(def));
+  const resumen = resumenObjetivos(run, def);
   return {
     reputacion,
     progreso: {
@@ -164,6 +178,14 @@ export function aplicarFinDeRun(progreso: Progreso, run: EstadoRun, def: Definic
         },
       },
       runsCompletadas: run.resultado === 'exito' ? unir(progreso.runsCompletadas, [def.id]) : progreso.runsCompletadas,
+      ultimaRun: {
+        run: def.id,
+        resultado: run.resultado,
+        objetivos: resumen.normales,
+        totalObjetivos: resumen.totalNormales,
+        secretos: resumen.secretos,
+        totalSecretos: resumen.totalSecretos,
+      },
     },
   };
 }
@@ -209,5 +231,17 @@ export function sanearProgreso(datos: unknown, robables: ReadonlySet<string>, es
     estrellas: listaDe(d.estrellas, (x) => estrellas.has(x)),
     medallas,
     runsCompletadas: listaDe(d.runsCompletadas, (x) => runs.has(x)),
+    ultimaRun: sanearUltimaRun(d.ultimaRun, runs),
   };
+}
+
+function sanearUltimaRun(valor: unknown, runs: ReadonlySet<string>): UltimaRun | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const u = valor as Record<string, unknown>;
+  const n = (x: unknown) => (Number.isInteger(x) && (x as number) >= 0 ? (x as number) : null);
+  const [objetivos, totalObjetivos, secretos, totalSecretos] = [n(u.objetivos), n(u.totalObjetivos), n(u.secretos), n(u.totalSecretos)];
+  if (typeof u.run !== 'string' || !runs.has(u.run) || (u.resultado !== 'exito' && u.resultado !== 'fracaso')) return null;
+  if (objetivos === null || totalObjetivos === null || secretos === null || totalSecretos === null) return null;
+  if (objetivos > totalObjetivos || secretos > totalSecretos) return null;
+  return { run: u.run, resultado: u.resultado, objetivos, totalObjetivos, secretos, totalSecretos };
 }

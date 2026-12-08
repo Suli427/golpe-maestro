@@ -103,50 +103,6 @@
 
 /* --- Escenas --- */
 
-.escena-narracion,
-.escena-dialogo {
-  justify-content: center;
-}
-
-.texto-narracion {
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--texto-medio);
-}
-
-.linea-dialogo {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--panel);
-}
-
-.retrato {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-}
-
-.quien {
-  font-weight: 700;
-  color: var(--dorado);
-}
-
-.texto-dialogo {
-  font-size: 1.05rem;
-}
-
 .opciones-decision {
   display: flex;
   flex-direction: column;
@@ -174,83 +130,6 @@
 .opcion-coste {
   color: var(--texto-medio);
   font-size: 0.9rem;
-}
-
-.cabecera-rival {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-/* --- Botín --- */
-
-.opciones-botin {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.carta-botin,
-.carta-obtenida {
-  width: 100%;
-  padding: 6px;
-  border-radius: 10px;
-  border: 1px solid var(--borde);
-  background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  font-size: 0.8rem;
-}
-
-.run .carta-botin:disabled {
-  opacity: 1;
-}
-
-/* Las 3 cartas nuevas entran escalonadas; mientras tanto están bloqueadas (BLOQUEO_BOTIN_MS). */
-.opciones-botin li {
-  animation: entrada-botin 320ms ease-out both;
-}
-
-.opciones-botin li:nth-child(2) {
-  animation-delay: 60ms;
-}
-
-.opciones-botin li:nth-child(3) {
-  animation-delay: 120ms;
-}
-
-@keyframes entrada-botin {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .opciones-botin li {
-    animation: none;
-  }
-}
-
-.carta-botin img,
-.obtenidas img {
-  width: 100%;
-  border-radius: 6px;
-}
-
-.obtenidas {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.carta-obtenida {
-  padding: 4px;
-  font-size: 0.75rem;
 }
 
 /* --- Editor del mazo --- */
@@ -342,28 +221,6 @@
   font-size: 0.9rem;
 }
 
-/* --- Final --- */
-
-.resumen-run {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px 12px;
-  margin: 0;
-}
-
-.resumen-run dd {
-  margin: 0;
-  font-weight: 700;
-}
-
-.fin-exito h1 {
-  color: #6fd08c;
-}
-
-.fin-fracaso h1 {
-  color: #e8828a;
-}
-
 /* --- Nombre del protagonista --- */
 
 .formulario-nombre {
@@ -404,12 +261,6 @@
 
 /* --- Textos del guion --- */
 
-.acotacion {
-  font-weight: 400;
-  font-style: italic;
-  color: var(--texto-suave);
-}
-
 .opcion-descripcion {
   font-style: italic;
   color: var(--texto-medio);
@@ -418,18 +269,6 @@
 
 .opcion-coste {
   color: var(--dorado);
-}
-
-.resumen-objetivos {
-  list-style: none;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-weight: 700;
 }
 
 /* --- Fase 6: run completada, preparativos y recompensa --- */
@@ -538,11 +377,4 @@
 .sin-bolsillo.elegida,
 .carta-bolsillo.elegida {
   border-color: var(--dorado);
-}
-
-.recompensa {
-  color: var(--dorado);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 700;
 }

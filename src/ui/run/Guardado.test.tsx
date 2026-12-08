@@ -186,19 +186,44 @@ describe('Guardado de la run en curso', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Golpe fallido' })).toBeInTheDocument();
     expect(screen.getByText('+0 de reputación')).toBeInTheDocument();
+    expect(screen.getByText('Si la run fracasa, solo cuentan los duelos ganados.')).toBeInTheDocument();
     expect(screen.getByText('0 de 0')).toBeInTheDocument(); // reintentos usados
   });
 
-  it('«Empezar una run» con una guardada pide confirmación para abandonarla', () => {
+  it('la tarjeta «Run en curso» enseña la organización, el duelo, el rival y los reintentos', () => {
+    useRun.getState().empezar(def, 'Ladrona', {}, 5);
+    avanzarHasta('duelo');
+    act(() => useRun.getState().empezarDuelo());
+    act(() => useRun.getState().terminarDuelo(VICTORIA, ['cumplido', 'cumplido', 'cumplido']));
+    recargarPagina();
+    render(<App />);
+    const tarjeta = screen.getByRole('region', { name: 'Run en curso' });
+    expect(tarjeta).toHaveTextContent('Team Rocket · Ciudad Azulona');
+    expect(tarjeta).toHaveTextContent('Duelo 2 de 3: Comandante César');
+    expect(tarjeta).toHaveTextContent('2 reintentos');
+    expect(screen.getByRole('img', { name: 'Progreso: 1 de 3 duelos' })).toBeInTheDocument();
+  });
+
+  it('el inicio resume la última run terminada', () => {
+    useRun.getState().empezar(def, 'Ladrona', { reintentos: 0 }, 5);
+    avanzarHasta('duelo');
+    act(() => useRun.getState().empezarDuelo());
+    act(() => useRun.getState().terminarDuelo(DERROTA, ['fallido', 'fallido', 'fallido']));
+    act(() => useRun.getState().salir());
+    const { container } = render(<App />);
+    expect(container.querySelector('.ultima-run')).toHaveTextContent('Última run (Team Rocket): Golpe fallido · 0 de 6 objetivos · 0 de 3 secretos');
+  });
+
+  it('«Nueva run» con una guardada pide confirmación para abandonarla', () => {
     useRun.getState().empezar(def, 'Ladrona', {}, 5);
     act(() => useRun.getState().continuar());
     recargarPagina();
     render(<App />);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(/run a medias/);
     fireEvent.click(boton('Cancelar'));
     expect(hayRunGuardada()).toBe(true);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     fireEvent.click(boton('Abandonarla y empezar otra'));
     expect(hayRunGuardada()).toBe(false);
     expect(screen.getByRole('heading', { name: 'Elige un golpe' })).toBeInTheDocument();

@@ -88,6 +88,12 @@ describe('Pantalla de inicio', () => {
     render(<App />);
     const coleccion = screen.getByRole('region', { name: 'Colección' });
     expect(within(coleccion).getByText(`1 de ${CARTAS_ROBABLES.length} robadas`)).toBeInTheDocument();
+    // Plegada al principio: solo el resumen con miniaturas; al abrirla, la rejilla.
+    const acceso = within(coleccion).getByRole('button', { name: /Ver toda la colección/ });
+    expect(acceso).toHaveAttribute('aria-expanded', 'false');
+    expect(within(coleccion).queryByRole('img', { name: 'Carta sin robar' })).not.toBeInTheDocument();
+    fireEvent.click(acceso);
+    expect(acceso).toHaveAttribute('aria-expanded', 'true');
     expect(within(coleccion).getAllByRole('img', { name: 'Carta sin robar' })).toHaveLength(CARTAS_ROBABLES.length - 1);
     expect(within(coleccion).queryByText('Dark Gloom')).not.toBeInTheDocument();
     fireEvent.click(within(coleccion).getByRole('button', { name: 'Ver Dark Charizard' }));
@@ -122,19 +128,20 @@ describe('Pantalla de inicio', () => {
 describe('Guarida', () => {
   function abrirGuarida() {
     render(<App />);
-    fireEvent.click(boton('Guarida'));
+    fireEvent.click(boton(/^Guarida/));
   }
 
   it('compra una mejora con reputación y la marca como comprada', () => {
     conProgreso({ reputacion: 70 });
     abrirGuarida();
     expect(boton('Comprar Plan B por 80 de reputación')).toBeDisabled();
-    expect(boton('Comprar Plan B por 80 de reputación')).toHaveTextContent('Te faltan 10');
+    expect(boton('Comprar Plan B por 80 de reputación')).toHaveTextContent('80 · faltan 10');
+    expect(boton('Comprar Ojo de experto por 60 de reputación')).toHaveTextContent('Comprar · 60');
     fireEvent.click(boton('Comprar Ojo de experto por 60 de reputación'));
     expect(useProgreso.getState().progreso).toMatchObject({ reputacion: 10, mejoras: ['ojo-experto'] });
     expect(guardado()).toMatchObject({ reputacion: 10, mejoras: ['ojo-experto'] });
     const mejora = screen.getByRole('heading', { name: 'Ojo de experto' }).closest('li')!;
-    expect(within(mejora).getByText('Comprada')).toBeInTheDocument();
+    expect(within(mejora).getByText('✓ Comprada')).toBeInTheDocument();
     expect(within(mejora).queryByRole('button')).not.toBeInTheDocument();
     expect(boton('Comprar Contactos por 50 de reputación')).toBeDisabled();
   });
@@ -144,8 +151,11 @@ describe('Guarida', () => {
     abrirGuarida();
     const vitrina = screen.getByRole('region', { name: 'Vitrina de trofeos' });
     expect(within(vitrina).getByRole('button', { name: 'Ver Dark Charizard' })).toBeInTheDocument();
-    const medallas = within(vitrina).getAllByRole('listitem').filter((li) => li.classList.contains('medalla'));
-    expect(medallas.map((m) => m.classList.contains('medalla-conseguida'))).toEqual([true, false, true]);
+    const medallas = within(vitrina).getAllByRole('listitem').filter((li) => li.classList.contains('medalla-item'));
+    expect(medallas.map((m) => m.classList.contains('conseguida'))).toEqual([true, false, true]);
+    expect(within(vitrina).getByRole('heading', { name: 'Team Rocket · Ciudad Azulona' })).toBeInTheDocument();
+    // Hueco para las organizaciones que llegarán más adelante.
+    expect(within(vitrina).getByText(/Próximas organizaciones/)).toBeInTheDocument();
   });
 
   it('sin trofeos, la carta estrella es una silueta', () => {
@@ -158,17 +168,17 @@ describe('Guarida', () => {
     conProgreso({ reputacion: 200, mejoras: ['plan-b'], coleccion: ['base5-4'] });
     localStorage.setItem(CLAVE_RUN, '{}');
     abrirGuarida();
-    fireEvent.click(boton('Borrar progreso'));
+    fireEvent.click(boton('Borrar todo el progreso'));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(/No se puede deshacer/);
     fireEvent.click(boton('Cancelar'));
     expect(useProgreso.getState().progreso.reputacion).toBe(200);
-    fireEvent.click(boton('Borrar progreso'));
+    fireEvent.click(boton('Borrar todo el progreso'));
     fireEvent.click(boton('Sí, borrar todo'));
     expect(useProgreso.getState().progreso).toEqual(PROGRESO_VACIO);
     expect(localStorage.getItem(CLAVE_PROGRESO)).toBeNull();
     expect(localStorage.getItem(CLAVE_RUN)).toBeNull();
     expect(screen.getByText('Progreso borrado.')).toBeInTheDocument();
-    fireEvent.click(boton('Volver'));
+    fireEvent.click(boton('Volver al inicio'));
     expect(screen.getByText(`0 de ${CARTAS_ROBABLES.length} robadas`)).toBeInTheDocument();
   });
 });
@@ -177,7 +187,7 @@ describe('Selección de run', () => {
   it('marca la run A como completada y avisa de que llegarán más organizaciones', () => {
     conProgreso({ runsCompletadas: ['run-a'] });
     render(<App />);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     expect(screen.getByText('Completada')).toBeInTheDocument();
     expect(screen.getByText('Las demás organizaciones llegarán más adelante.')).toBeInTheDocument();
     expect(boton('Volver a infiltrarse')).toBeInTheDocument();
@@ -185,7 +195,7 @@ describe('Selección de run', () => {
 
   it('sin completar no hay sello ni aviso', () => {
     render(<App />);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     expect(screen.queryByText('Completada')).not.toBeInTheDocument();
     expect(boton('Infiltrarse')).toBeInTheDocument();
   });
@@ -195,7 +205,7 @@ describe('Selección de run', () => {
     useRun.getState().salir();
     conProgreso({ mejoras: ['contactos', 'bolsillo-secreto'], coleccion: ['base5-4', 'base5-36'] });
     render(<App />);
-    fireEvent.click(boton('Empezar una run'));
+    fireEvent.click(boton(/^Nueva run/));
     fireEvent.click(boton('Infiltrarse'));
     fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ladrona' } });
     fireEvent.click(boton('Empezar'));
