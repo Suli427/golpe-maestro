@@ -499,6 +499,8 @@
   :root .carta-vitrina {
     width: 96px;
     height: auto;
+    /* También el hueco «???», que no tiene imagen que le dé alto. */
+    aspect-ratio: 63 / 88;
   }
 
   /* La colección desplegada se sale de la columna del inicio. */
