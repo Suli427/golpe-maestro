@@ -1341,3 +1341,251 @@
   outline: 3px solid #f2b544;
   outline-offset: 2px;
 }
+
+/* --- Tableta (768-1199 px): la misma disposición, más ancha y con cartas más grandes --- */
+
+@media (min-width: 768px) {
+  .duelo {
+    --ancho-activo: 170px;
+    --ancho-banca: 110px;
+    --ancho-mano: 88px;
+    max-width: 760px;
+    gap: 8px;
+  }
+  .fila-banca {
+    gap: 14px;
+  }
+  .pokemon-banca .marcador-vida {
+    font-size: 11px;
+  }
+  .hoja,
+  .modal {
+    width: min(100%, 560px);
+  }
+  /* La flecha del consejo «propio» señala al centro del Activo. */
+  .burbuja-propio .flecha-tutorial {
+    left: 78px;
+  }
+}
+
+/* --- Escritorio (1200 px o más): tres columnas a toda la pantalla --- */
+
+.duelo.duelo-escritorio {
+  /* Crecen con la pantalla hasta unos 200 px el Activo y 130 la Banca (con 1920 px). */
+  --ancho-activo: clamp(150px, 10.5vw, 200px);
+  --ancho-banca: clamp(96px, 6.8vw, 130px);
+  --ancho-mano: clamp(84px, 5.8vw, 110px);
+  --alto-columna: calc(100vh - var(--alto-aviso, 48px) - 32px);
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(320px, 380px);
+  align-items: start;
+  gap: 24px;
+  padding: 16px 24px;
+  box-sizing: border-box;
+}
+
+.columna-info,
+.columna-accion {
+  position: sticky;
+  top: 16px;
+  max-height: var(--alto-columna);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.columna-accion {
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+}
+
+.tarjeta-info {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tarjeta-info .fila-info {
+  align-items: center;
+}
+
+.objetivos-desplegados {
+  margin-left: 0;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.objetivos-desplegados .boton-objetivos:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.objetivos-desplegados .lista-objetivos {
+  position: static;
+  box-shadow: none;
+  width: auto;
+}
+
+.historial-fijo {
+  flex: 1;
+  min-height: 160px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.historial-fijo h2 {
+  margin: 0 0 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.columna-tablero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.duelo-escritorio .fila-activo-propio,
+.duelo-escritorio .fila-zona {
+  justify-content: center;
+}
+
+/* Cada campo en una fila: el Activo hacia el centro y la Banca a su lado (en espejo). */
+.duelo-escritorio .zona-rival,
+.duelo-escritorio .zona-propia {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 28px;
+}
+
+.duelo-escritorio .fila-banca {
+  gap: 18px;
+}
+
+.duelo-escritorio .pokemon-banca .marcador-vida {
+  font-size: 12px;
+}
+
+.duelo-escritorio .marcador-estado,
+.duelo-escritorio .marcador-temporal {
+  font-size: 11px;
+}
+
+.duelo-escritorio .burbuja-tutorial {
+  align-self: center;
+  width: min(100%, 440px);
+  box-sizing: border-box;
+}
+
+.duelo-escritorio .columna-accion .burbuja-tutorial {
+  width: auto;
+  align-self: stretch;
+}
+
+.duelo-escritorio .burbuja-propio .flecha-tutorial,
+.duelo-escritorio .burbuja-zona .flecha-tutorial,
+.duelo-escritorio .burbuja-ataques .flecha-tutorial {
+  left: calc(50% - 7px);
+}
+
+/* Burbuja encima de lo que explica (la mano del abanico): flecha hacia abajo. */
+.burbuja-tutorial.burbuja-arriba {
+  margin: 4px 0 10px;
+}
+
+.burbuja-arriba .flecha-tutorial {
+  top: auto;
+  bottom: -7px;
+  left: calc(50% - 7px);
+}
+
+/* Mano en abanico: las cartas se solapan y giran; la señalada se amplía y sube. */
+.mano.mano-abanico {
+  overflow: visible;
+  justify-content: center;
+  gap: 0;
+  padding: 36px 24px 10px;
+}
+
+.mano-abanico .carta-mano {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 -14px;
+  transform-origin: 50% 120%;
+  transform: rotate(calc(var(--giro, 0) * 3deg)) translateY(calc(var(--giro, 0) * var(--giro, 0) * 3px));
+  transition: transform 150ms ease-out;
+}
+
+.mano-abanico .carta-mano.seleccionada {
+  transform: rotate(calc(var(--giro, 0) * 3deg)) translateY(-20px);
+  z-index: 1;
+}
+
+.mano-abanico .carta-mano:hover,
+.mano-abanico .carta-mano:focus-visible {
+  transform: translateY(-48px) scale(1.55);
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mano-abanico .carta-mano {
+    transition: none;
+  }
+}
+
+/* Panel de detalle de la derecha. */
+.panel-detalle {
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-detalle-titulo {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panel-detalle-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-detalle .detalle-imagen {
+  max-width: 260px;
+}
+
+.duelo-escritorio .columna-accion .ataques {
+  flex: none;
+}
+
+.duelo-escritorio .columna-accion .fila-acciones {
+  margin-top: 0;
+  position: relative;
+}
+
+.pagina-duelo:has(.duelo-escritorio) .hoja,
+.pagina-duelo:has(.duelo-escritorio) .modal {
+  width: min(100%, 600px);
+}

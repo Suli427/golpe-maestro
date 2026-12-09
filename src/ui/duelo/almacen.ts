@@ -85,6 +85,8 @@ export interface AlmacenDuelo {
   seleccion: Seleccion | null;
   /** Carta (id de catálogo) cuyo detalle está abierto. */
   detalle: string | null;
+  /** Carta (id de catálogo) bajo el ratón o con el foco: el panel de detalle de escritorio. */
+  senalada: string | null;
   historialAbierto: boolean;
   /** Jugador cuya pila de descartes está abierta (información pública). */
   descarteAbierto: IdJugador | null;
@@ -117,6 +119,7 @@ export interface AlmacenDuelo {
   pasoIA(): boolean;
   seleccionar(seleccion: Seleccion | null): void;
   verDetalle(carta: string | null): void;
+  senalar(carta: string | null): void;
   abrirHistorial(abierto: boolean): void;
   abrirDescarte(jugador: IdJugador | null): void;
 }
@@ -167,6 +170,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     ultima: ['Coloca tu Activo y tu Banca'],
     seleccion: null,
     detalle: null,
+    senalada: null,
     historialAbierto: false,
     descarteAbierto: null,
     ia: crearIA(),
@@ -203,6 +207,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         ultima: [estado.fase === 'preparacion' ? 'Coloca tu Activo y tu Banca' : `Turno ${estado.turno}`],
         seleccion: null,
         detalle: null,
+        senalada: null,
         historialAbierto: false,
         descarteAbierto: null,
         efectos: [],
@@ -226,6 +231,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         ultima: guardado.ultima,
         seleccion: null,
         detalle: null,
+        senalada: null,
         historialAbierto: false,
         descarteAbierto: null,
         efectos: [],
@@ -265,6 +271,9 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
       set({ seleccion });
     },
 
+    senalar(senalada) {
+      if (get().senalada !== senalada) set({ senalada });
+    },
     verDetalle(detalle) {
       set({ detalle });
     },

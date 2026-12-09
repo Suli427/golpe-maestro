@@ -248,18 +248,20 @@ export function ListaObjetivos({
 }
 
 /** Indicador pequeño de objetivos durante el duelo: cumplidos sobre el total; al tocarlo, la lista. */
-export function IndicadorObjetivos() {
+export function IndicadorObjetivos({ desplegado = false }: { desplegado?: boolean }) {
   const objetivos = useDuelo((s) => s.objetivos);
   const estados = useDuelo((s) => s.estadosObjetivos);
-  const [abierto, setAbierto] = useState(false);
+  const [abiertoPulsado, setAbierto] = useState(false);
+  const abierto = desplegado || abiertoPulsado;
   if (objetivos.length === 0) return null;
   const cumplidos = estados.filter((e) => e === 'cumplido').length;
   const mostrados = objetivos.map((o, i) => estadoMostrado(o, estados[i] ?? 'pendiente', false));
   return (
-    <div className="indicador-objetivos">
+    <div className={`indicador-objetivos${desplegado ? ' objetivos-desplegados' : ''}`}>
       <button
         type="button"
         className="boton-objetivos"
+        disabled={desplegado}
         aria-expanded={abierto}
         onClick={() => setAbierto(!abierto)}
         aria-label={`Objetivos de atraco: ${cumplidos} de ${objetivos.length} cumplidos`}
@@ -313,26 +315,30 @@ export function PanelFin({ vista }: { vista: VistaJugador }) {
   );
 }
 
-export function Historial() {
+/** Líneas del historial, de la más antigua a la más reciente; se desplaza hasta la última. */
+export function ListaHistorial() {
   const historial = useDuelo((s) => s.historial);
-  const abrir = useDuelo((s) => s.abrirHistorial);
   const fin = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    fin.current?.scrollIntoView?.({ block: 'end' });
-  }, []);
+    fin.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [historial.length]);
+  if (historial.length === 0) return <p className="hoja-texto">Todavía no ha pasado nada.</p>;
+  return (
+    <ol className="historial">
+      {historial.map((l, i) => (
+        <li key={l.id} ref={i === historial.length - 1 ? fin : undefined} className={l.inicioTurno ? 'historial-turno' : undefined}>
+          {l.texto}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Historial() {
+  const abrir = useDuelo((s) => s.abrirHistorial);
   return (
     <Modal titulo="Historial de la partida" alCerrar={() => abrir(false)} clase="modal-historial">
-      {historial.length === 0 ? (
-        <p className="hoja-texto">Todavía no ha pasado nada.</p>
-      ) : (
-        <ol className="historial">
-          {historial.map((l, i) => (
-            <li key={l.id} ref={i === historial.length - 1 ? fin : undefined} className={l.inicioTurno ? 'historial-turno' : undefined}>
-              {l.texto}
-            </li>
-          ))}
-        </ol>
-      )}
+      <ListaHistorial />
     </Modal>
   );
 }
@@ -375,10 +381,19 @@ export function PanelDescarte({ vista, jugador }: { vista: VistaJugador; jugador
 export function DetalleCarta({ id, alCerrar }: { id: string; alCerrar?: () => void }) {
   const verDetalle = useDuelo((s) => s.verDetalle);
   const cerrarDuelo = useCallback(() => verDetalle(null), [verDetalle]);
+  return (
+    <Modal titulo={textoDe(id).nombre} alCerrar={alCerrar ?? cerrarDuelo} clase="modal-detalle">
+      <ContenidoDetalle id={id} />
+    </Modal>
+  );
+}
+
+/** Imagen grande y texto (traducido si existe) de una carta: el modal y el panel de escritorio. */
+export function ContenidoDetalle({ id }: { id: string }) {
   const carta = cartaDeCatalogo(id);
   const texto = textoDe(id);
   return (
-    <Modal titulo={texto.nombre} alCerrar={alCerrar ?? cerrarDuelo} clase="modal-detalle">
+    <>
       {!texto.enEspanol && <p className="aviso-ingles">Texto en inglés: esta carta aún no tiene traducción completa.</p>}
       <ImagenCarta id={id} grande clase="detalle-imagen" />
       {carta.categoria === 'Pokémon' && (
@@ -423,7 +438,7 @@ export function DetalleCarta({ id, alCerrar }: { id: string; alCerrar?: () => vo
           </div>
         ))}
       {texto.texto && <p className="detalle-bloque">{texto.texto}</p>}
-    </Modal>
+    </>
   );
 }
 

@@ -9,13 +9,16 @@ import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
 import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
 import type { EfectoVisual } from './efectos';
+import { useDisposicion } from './disposicion';
 import { accionesUtiles, guiaDelTurno, motivoAtaque } from './guia';
 import { PanelDecision } from './PanelDecision';
 import {
   AvisoRivalEligiendo,
+  ContenidoDetalle,
   DetalleCarta,
   Historial,
   IndicadorObjetivos,
+  ListaHistorial,
   PanelFin,
   PanelDescarte,
   PanelNuevoActivo,
@@ -115,27 +118,35 @@ function CapaEfectos() {
   );
 }
 
-function Rival({ vista }: { vista: VistaJugador }) {
+/** Nombre, mano, mazo y descarte del rival, sus puntos y (en móvil) los objetivos. */
+function InfoRival({ vista, conObjetivos = true }: { vista: VistaJugador; conObjetivos?: boolean }) {
+  const nombreRival = useDuelo((s) => s.nombres.rival);
+  const rival = vista.jugadores[IA];
+  return (
+    <div className="fila-info">
+      <div className="info-jugador">
+        <span className="nombre-jugador">{nombreRival}</span>
+        <span className="info-secundaria">
+          Mano {rival.cartasEnMano} · Mazo {rival.cartasEnMazo} ·{' '}
+          <BotonDescarte jugador={IA} cantidad={rival.descarte.length} />
+        </span>
+      </div>
+      {conObjetivos && <IndicadorObjetivos />}
+      <Puntos puntos={rival.puntos} color={COLOR_TIPO.Fuego} etiqueta="Puntos del rival" />
+    </div>
+  );
+}
+
+function Rival({ vista, conInfo = true }: { vista: VistaJugador; conInfo?: boolean }) {
   const verDetalle = useDuelo((s) => s.verDetalle);
   const efectos = useDuelo((s) => s.efectos);
-  const nombreRival = useDuelo((s) => s.nombres.rival);
   const rival = vista.jugadores[IA];
   const activo = rival.activo;
   const cartaActivo = activo ? (cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon) : null;
   const debilidad = activo?.efectos.debilidad ?? cartaActivo?.debilidades[0]?.tipo;
   return (
     <section className="zona-rival" aria-label="Rival">
-      <div className="fila-info">
-        <div className="info-jugador">
-          <span className="nombre-jugador">{nombreRival}</span>
-          <span className="info-secundaria">
-            Mano {rival.cartasEnMano} · Mazo {rival.cartasEnMazo} ·{' '}
-            <BotonDescarte jugador={IA} cantidad={rival.descarte.length} />
-          </span>
-        </div>
-        <IndicadorObjetivos />
-        <Puntos puntos={rival.puntos} color={COLOR_TIPO.Fuego} etiqueta="Puntos del rival" />
-      </div>
+      {conInfo && <InfoRival vista={vista} />}
       <div className="fila-banca" aria-label="Banca del rival">
         {Array.from({ length: MAX_BANCA }, (_, i) => {
           const p = rival.banca[i];
@@ -164,7 +175,6 @@ function Rival({ vista }: { vista: VistaJugador }) {
               extra={efectosSobre(efectos, activo.carta)}
             />
             <div className="datos-activo-rival">
-
               {debilidad && <span>Debilidad {debilidad}</span>}
             </div>
           </>
@@ -286,7 +296,17 @@ function BotonesAtaque({ vista, legales, activo }: { vista: VistaJugador; legale
   );
 }
 
-function Propio({ vista, legales, burbuja }: { vista: VistaJugador; legales: readonly Accion[]; burbuja: ReactNode }) {
+function Propio({
+  vista,
+  legales,
+  burbuja,
+  conAtaques = true,
+}: {
+  vista: VistaJugador;
+  legales: readonly Accion[];
+  burbuja: ReactNode;
+  conAtaques?: boolean;
+}) {
   const seleccion = useDuelo((s) => s.seleccion);
   const enviar = useDuelo((s) => s.enviar);
   const jugarConDestino = useDuelo((s) => s.jugarConDestino);
@@ -320,7 +340,7 @@ function Propio({ vista, legales, burbuja }: { vista: VistaJugador; legales: rea
     <section className="zona-propia" aria-label="Tu campo">
       <div className="fila-activo-propio">
         {yo.activo ? pokemon(yo.activo, 'activo') : <span className="activo-vacio">Sin Activo</span>}
-        {yo.activo && <BotonesAtaque vista={vista} legales={legales} activo={yo.activo} />}
+        {conAtaques && yo.activo && <BotonesAtaque vista={vista} legales={legales} activo={yo.activo} />}
       </div>
       {burbuja}
       <div className="fila-banca" aria-label="Tu Banca">
@@ -341,7 +361,21 @@ function Propio({ vista, legales, burbuja }: { vista: VistaJugador; legales: rea
   );
 }
 
-function ZonaYPuntos({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+/** Tus puntos, mazo, descarte y si queda Partidario. */
+function InfoPropia({ vista }: { vista: VistaJugador }) {
+  const yo = vista.jugadores[HUMANO];
+  return (
+    <div className="info-propia">
+      <Puntos puntos={yo.puntos} color="#F2B544" etiqueta="Tus puntos" />
+      <span className="info-secundaria">
+        Mazo {yo.cartasEnMazo} · <BotonDescarte jugador={HUMANO} cantidad={yo.descarte.length} /> ·{' '}
+        {yo.partidarioJugado ? 'Partidario usado' : 'Partidario disponible'}
+      </span>
+    </div>
+  );
+}
+
+function ZonaYPuntos({ vista, legales, conInfo = true }: { vista: VistaJugador; legales: readonly Accion[]; conInfo?: boolean }) {
   const seleccion = useDuelo((s) => s.seleccion);
   const seleccionar = useDuelo((s) => s.seleccionar);
   const yo = vista.jugadores[HUMANO];
@@ -366,18 +400,12 @@ function ZonaYPuntos({ vista, legales }: { vista: VistaJugador; legales: readonl
           <span className="info-secundaria">Siguiente: {yo.energiaSiguiente}</span>
         </span>
       </button>
-      <div className="info-propia">
-        <Puntos puntos={yo.puntos} color="#F2B544" etiqueta="Tus puntos" />
-        <span className="info-secundaria">
-          Mazo {yo.cartasEnMazo} · <BotonDescarte jugador={HUMANO} cantidad={yo.descarte.length} /> ·{' '}
-          {yo.partidarioJugado ? 'Partidario usado' : 'Partidario disponible'}
-        </span>
-      </div>
+      {conInfo && <InfoPropia vista={vista} />}
     </div>
   );
 }
 
-function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accion[] }) {
+function Mano({ vista, legales, abanico = false }: { vista: VistaJugador; legales: readonly Accion[]; abanico?: boolean }) {
   const seleccion = useDuelo((s) => s.seleccion);
   const efectos = useDuelo((s) => s.efectos);
   const llegan = new Set(efectos.flatMap((e) => (e.tipo === 'llegaMano' ? [e.carta] : [])));
@@ -385,8 +413,8 @@ function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accio
   const enviar = useDuelo((s) => s.enviar);
   const verDetalle = useDuelo((s) => s.verDetalle);
   return (
-    <div className="mano" aria-label="Tu mano">
-      {vista.mano.map((uid) => {
+    <div className={abanico ? 'mano mano-abanico' : 'mano'} aria-label="Tu mano">
+      {vista.mano.map((uid, i) => {
         const id = vista.cartas[uid]!;
         const carta = cartaDeCatalogo(id);
         const jugar = legales.find((a) => a.tipo === 'jugarCarta' && a.carta === uid);
@@ -401,6 +429,7 @@ function Mano({ vista, legales }: { vista: VistaJugador; legales: readonly Accio
         return (
           <CartaMano
             key={uid}
+            giro={abanico ? i - (vista.mano.length - 1) / 2 : undefined}
             id={id}
             seleccionada={seleccionada}
             llega={llegan.has(uid)}
@@ -523,9 +552,10 @@ function useTutorial(vista: VistaJugador, legales: readonly Accion[]) {
   };
 }
 
-function BurbujaTutorial({ consejo }: { consejo: NonNullable<ReturnType<typeof useTutorial>> }) {
+/** Burbuja del consejo; `arriba`: encima de lo que explica, con la flecha hacia abajo. */
+function BurbujaTutorial({ consejo, arriba = false }: { consejo: NonNullable<ReturnType<typeof useTutorial>>; arriba?: boolean }) {
   return (
-    <section className={`burbuja-tutorial burbuja-${consejo.ancla}`} aria-labelledby="titulo-tutorial" aria-live="polite">
+    <section className={`burbuja-tutorial burbuja-${consejo.ancla}${arriba ? ' burbuja-arriba' : ''}`} aria-labelledby="titulo-tutorial" aria-live="polite">
       <span className="flecha-tutorial" aria-hidden="true" />
       <h2 id="titulo-tutorial">{consejo.titulo}</h2>
       <p>{consejo.texto}</p>
@@ -539,6 +569,36 @@ function BurbujaTutorial({ consejo }: { consejo: NonNullable<ReturnType<typeof u
           </button>
         )}
       </div>
+    </section>
+  );
+}
+
+/**
+ * Panel de detalle de escritorio: la carta señalada (ratón o foco), si no la que pediste ver,
+ * la que tienes seleccionada en la mano o tu Activo.
+ */
+function PanelDetalle({ vista }: { vista: VistaJugador }) {
+  const senalada = useDuelo((s) => s.senalada);
+  const detalle = useDuelo((s) => s.detalle);
+  const seleccion = useDuelo((s) => s.seleccion);
+  const activo = vista.jugadores[HUMANO].activo;
+  const id =
+    senalada ??
+    detalle ??
+    (seleccion?.tipo === 'mano' ? vista.cartas[seleccion.carta] : undefined) ??
+    (activo ? vista.cartas[activo.carta] : undefined);
+  return (
+    <section className="panel-detalle" aria-label="Detalle de la carta" aria-live="polite">
+      {id ? (
+        <>
+          <h2 className="panel-detalle-titulo">{textoDe(id).nombre}</h2>
+          <div className="panel-detalle-cuerpo">
+            <ContenidoDetalle id={id} />
+          </div>
+        </>
+      ) : (
+        <p className="hoja-texto">Pasa el ratón por una carta para verla aquí.</p>
+      )}
     </section>
   );
 }
@@ -580,7 +640,10 @@ export function Duelo() {
   // El duelo de prueba, en el casino.
   const lugar = useDuelo((s) => s.run?.lugar ?? 'casino');
   const consejo = useTutorial(vista, legales);
-  const burbuja = (ancla: AnclaTutorial) => consejo?.ancla === ancla && <BurbujaTutorial key={consejo.titulo} consejo={consejo} />;
+  const burbuja = (ancla: AnclaTutorial, arriba = false) =>
+    consejo?.ancla === ancla && <BurbujaTutorial key={consejo.titulo} consejo={consejo} arriba={arriba} />;
+  const disposicion = useDisposicion();
+  const senalar = useDuelo((s) => s.senalar);
 
   // Turno de la IA: una acción cada PAUSA_IA_MS, para que se pueda seguir en la franja.
   useEffect(() => {
@@ -599,8 +662,76 @@ export function Duelo() {
     return () => window.removeEventListener('keydown', tecla);
   }, [seleccion, seleccionar]);
 
+  const capas = (
+    <>
+      <CapaEfectos />
+      <PanelActual vista={vista} legales={legales} />
+      {historialAbierto && <Historial />}
+      {descarteAbierto !== null && <PanelDescarte vista={vista} jugador={descarteAbierto} />}
+    </>
+  );
+
+  if (disposicion === 'escritorio') {
+    // El detalle va al panel de la derecha; solo es modal si hay otro panel abierto encima.
+    const conPanel = descarteAbierto !== null || historialAbierto || vista.fase !== 'turno' || seleccion?.tipo === 'retirada';
+    const activo = vista.jugadores[HUMANO].activo;
+    // Señalar con el ratón o el foco una carta del tablero la enseña en el panel de detalle.
+    const senalarDesde = (objetivo: EventTarget) => {
+      const carta = objetivo instanceof Element ? objetivo.closest('[data-carta]') : null;
+      senalar(carta?.getAttribute('data-carta') ?? null);
+    };
+    return (
+      <div className="duelo duelo-escritorio" aria-label={`Duelo contra ${nombres.rival}`}>
+        <FondoPantalla lugar={lugar} />
+        <h1 className="solo-lectores">
+          {nombres.jugador} contra {nombres.rival}
+        </h1>
+        <aside className="columna-info" aria-label="Información de la partida">
+          <section className="tarjeta-info" aria-label="Rival">
+            <InfoRival vista={vista} conObjetivos={false} />
+          </section>
+          <section className="tarjeta-info" aria-label="Tú">
+            <span className="nombre-jugador">{nombres.jugador}</span>
+            <InfoPropia vista={vista} />
+          </section>
+          <IndicadorObjetivos desplegado />
+          <section className="historial-fijo" aria-labelledby="titulo-historial-fijo">
+            <h2 id="titulo-historial-fijo">Historial</h2>
+            <ListaHistorial />
+          </section>
+        </aside>
+        <div
+          className="columna-tablero"
+          onPointerOver={(e) => senalarDesde(e.target)}
+          onPointerLeave={() => senalar(null)}
+          onFocus={(e) => senalarDesde(e.target)}
+          onBlur={() => senalar(null)}
+        >
+          <Rival vista={vista} conInfo={false} />
+          <Franja vista={vista} />
+          <Propio vista={vista} legales={legales} burbuja={null} conAtaques={false} />
+          {burbuja('propio')}
+          <ZonaYPuntos vista={vista} legales={legales} conInfo={false} />
+          {burbuja('zona')}
+          {burbuja('mano', true)}
+          <Mano vista={vista} legales={legales} abanico />
+        </div>
+        <aside className="columna-accion" aria-label="Tus acciones">
+          <BandaGuia vista={vista} legales={legales} />
+          <PanelDetalle vista={vista} />
+          {activo && <BotonesAtaque vista={vista} legales={legales} activo={activo} />}
+          {burbuja('ataques')}
+          <Acciones vista={vista} legales={legales} />
+          {burbuja('acciones')}
+        </aside>
+        {capas}
+        {detalle && conPanel && <DetalleCarta id={detalle} />}
+      </div>
+    );
+  }
+
   return (
-    <div className="duelo" aria-label={`Duelo contra ${nombres.rival}`}>
+    <div className={`duelo${disposicion === 'tableta' ? ' duelo-tableta' : ''}`} aria-label={`Duelo contra ${nombres.rival}`}>
       <FondoPantalla lugar={lugar} />
       <h1 className="solo-lectores">
         {nombres.jugador} contra {nombres.rival}
@@ -616,10 +747,7 @@ export function Duelo() {
       {burbuja('mano')}
       <Acciones vista={vista} legales={legales} />
       {burbuja('acciones')}
-      <CapaEfectos />
-      <PanelActual vista={vista} legales={legales} />
-      {historialAbierto && <Historial />}
-      {descarteAbierto !== null && <PanelDescarte vista={vista} jugador={descarteAbierto} />}
+      {capas}
       {detalle && <DetalleCarta id={detalle} />}
     </div>
   );

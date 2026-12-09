@@ -1,6 +1,6 @@
 // Piezas visuales de las cartas: imagen con hueco de respaldo, Pokémon en juego y cartas de la mano.
 
-import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { CartaPokemon, TipoEnergia } from '../../cards/catalogo';
 import type { EnergiaUnida, PokemonEnJuego } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
@@ -235,6 +235,7 @@ export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, ate
   return (
     <button
       type="button"
+      data-carta={id}
       className={`pokemon pokemon-${tamano}${destino ? ' es-destino' : ''}${propio ? ' es-propio' : ''}${atenuado ? ' atenuado' : ''}`}
       style={{ borderColor: destino ? undefined : color }}
       aria-label={`${nombre}, ${restante} de ${carta.ps} PS${lista.length ? `, ${lista.join(', ')}` : ''}${
@@ -269,6 +270,8 @@ export function clase(id: string, cuentaComoPartidario: boolean | undefined): st
 
 interface PropsMano {
   id: string;
+  /** En el abanico de escritorio: posición respecto al centro (gira e inclina la carta). */
+  giro?: number;
   seleccionada: boolean;
   /** Acaba de llegar a la mano (animación de entrada). */
   llega?: boolean;
@@ -278,14 +281,16 @@ interface PropsMano {
   alDetalle: () => void;
 }
 
-export function CartaMano({ id, seleccionada, llega, jugable, subtitulo, alTocar, alDetalle }: PropsMano) {
+export function CartaMano({ id, giro, seleccionada, llega, jugable, subtitulo, alTocar, alDetalle }: PropsMano) {
   const pulsacion = usePulsacion(jugable ? alTocar : undefined, alDetalle);
   const nombre = textoDe(id).nombre;
   return (
     <button
       type="button"
+      data-carta={id}
       className={`carta-mano${seleccionada ? ' seleccionada' : ''}${jugable ? '' : ' no-jugable'}${llega ? ' llega-mano' : ''}`}
       aria-pressed={seleccionada}
+      style={giro === undefined ? undefined : ({ '--giro': giro } as CSSProperties)}
       aria-label={`${nombre} (${subtitulo})${jugable ? '' : ', no se puede jugar ahora'}`}
       {...pulsacion}
     >

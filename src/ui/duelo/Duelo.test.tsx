@@ -13,6 +13,7 @@ import { useProgreso } from '../progreso/almacen';
 import { PAUSA_IA_MS, useDuelo, type DueloDeRun } from './almacen';
 import { Duelo } from './Duelo';
 import { JUGADOR, RIVAL } from './mazos';
+import { disposicionPara } from './disposicion';
 import { describeLargo } from '../../testsLargos';
 
 const NEUTRO = 'base1-18'; // Dragonair, 80 PS, sin Debilidad
@@ -375,6 +376,127 @@ describeLargo('Partidas completas', () => {
       expect(screen.getByRole('dialog', { name: /Victoria|Derrota|Empate/ })).toBeInTheDocument();
       unmount();
     }
+  });
+});
+
+/** Simula una pantalla de `ancho` px para las consultas de matchMedia. */
+function simularAncho(ancho: number) {
+  window.matchMedia = ((consulta: string) => ({
+    matches: ancho >= Number(/min-width: (\d+)px/.exec(consulta)?.[1] ?? Infinity),
+    media: consulta,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe('Disposición según el ancho', () => {
+  afterEach(() => {
+    // jsdom no trae matchMedia: sin él, la disposición de móvil.
+    delete (window as { matchMedia?: unknown }).matchMedia;
+  });
+
+  it('móvil por debajo de 768 px, tableta hasta 1199 y escritorio desde 1200', () => {
+    expect([390, 767, 768, 1024, 1199, 1200, 1920].map(disposicionPara)).toEqual([
+      'movil',
+      'movil',
+      'tableta',
+      'tableta',
+      'tableta',
+      'escritorio',
+      'escritorio',
+    ]);
+  });
+
+  it('en escritorio: tres columnas, historial siempre visible y panel de detalle de la carta señalada', () => {
+    simularAncho(1920);
+    const { container } = montar(
+      { activo: { id: ID.hitmonchan, energias: ['Lucha'] }, banca: [ID.machop], mano: [ID.rattata], tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' },
+      { activo: NEUTRO },
+    );
+    expect(container.querySelector('.duelo-escritorio')).not.toBeNull();
+    const info = screen.getByRole('complementary', { name: 'Información de la partida' });
+    const acciones = screen.getByRole('complementary', { name: 'Tus acciones' });
+    expect(within(info).getByRole('region', { name: 'Historial' })).toBeInTheDocument();
+    expect(within(info).getByText(RIVAL.nombre)).toBeInTheDocument();
+    // Los ataques y «Terminar turno», a la derecha.
+    expect(within(acciones).getByRole('button', { name: /^Atacar con Puñetazo/ })).toBeEnabled();
+    expect(within(acciones).getByRole('button', { name: 'Terminar turno' })).toBeInTheDocument();
+    const detalle = within(acciones).getByRole('region', { name: 'Detalle de la carta' });
+    // Sin nada señalado, tu Activo.
+    expect(within(detalle).getByRole('heading', { name: 'Hitmonchan' })).toBeInTheDocument();
+    // Con el ratón encima de una carta, esa carta; al salir, vuelve.
+    const dragonair = screen.getByRole('button', { name: /^Dragonair/ });
+    fireEvent.pointerOver(dragonair);
+    expect(within(detalle).getByRole('heading', { name: 'Dragonair' })).toBeInTheDocument();
+    fireEvent.pointerLeave(dragonair.closest('.columna-tablero')!);
+    expect(within(detalle).getByRole('heading', { name: 'Hitmonchan' })).toBeInTheDocument();
+    // Con el clic derecho, el detalle va al panel, sin modal.
+    fireEvent.contextMenu(screen.getByRole('button', { name: /^Machop/ }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(detalle).getByRole('heading', { name: 'Machop' })).toBeInTheDocument();
+    // La mano, en abanico.
+    expect(screen.getByLabelText('Tu mano')).toHaveClass('mano-abanico');
+  });
+
+  it('en tableta, la disposición de móvil (sin columnas)', () => {
+    simularAncho(1024);
+    const { container } = montar({ activo: ID.hitmonchan, mano: [ID.rattata] }, { activo: NEUTRO });
+    expect(container.querySelector('.duelo-tableta')).not.toBeNull();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  });
+
+  it('las burbujas del tutorial quedan junto a lo que explican en móvil y en escritorio', () => {
+    const run: DueloDeRun = {
+      config: {} as ConfigDuelo,
+      nombres: { jugador: 'Tú', rival: 'Recluta' },
+      objetivos: [],
+      textosResultado: { victoria: 'Ganas', derrota: 'Pierdes', empate: 'Empate' },
+      lugar: 'almacén',
+      alTerminar: () => {},
+    };
+    localStorage.clear();
+    useProgreso.getState().recargar();
+    const consejo = () => screen.getByRole('region', { name: /^Primer duelo · Consejo/ });
+    // Recorre los consejos y devuelve, de cada uno, su columna y sus vecinos.
+    const recorrer = () => {
+      const iniciar = () =>
+        useDuelo.getState().iniciar({
+          estado: estadoDePrueba({
+            jugadores: [{ activo: ID.machop, banca: [ID.diglett], mano: [ID.rattata], tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' }, { activo: NEUTRO }],
+          }),
+          run,
+        });
+      iniciar();
+      const vista = render(<Duelo />);
+      const posiciones: string[] = [];
+      const anotar = () => {
+        const b = consejo();
+        const columna = b.closest('.columna-tablero') ? 'tablero' : b.closest('.columna-accion') ? 'accion' : 'unica';
+        const vecino = (b.classList.contains('burbuja-arriba') ? b.nextElementSibling : b.previousElementSibling)?.className ?? '';
+        posiciones.push(`${columna}:${b.classList.contains('burbuja-arriba') ? 'antes de' : 'tras'} ${vecino.split(' ')[0]}`);
+      };
+      anotar();
+      fireEvent.click(screen.getByRole('button', { name: /^Zona de Energía/ }));
+      anotar();
+      fireEvent.click(screen.getByRole('button', { name: /^Machop/ }));
+      for (let i = 0; i < 3; i++) {
+        anotar();
+        fireEvent.click(screen.getByRole('button', { name: 'Entendido' }));
+      }
+      vista.unmount();
+      return posiciones;
+    };
+    expect(recorrer()).toEqual(['unica:tras fila-zona', 'unica:tras zona-propia', 'unica:tras mano', 'unica:tras fila-activo-propio', 'unica:tras fila-acciones']);
+    localStorage.clear();
+    useProgreso.getState().recargar();
+    simularAncho(1920);
+    expect(recorrer()).toEqual([
+      'tablero:tras fila-zona',
+      'tablero:tras zona-propia',
+      'tablero:antes de mano',
+      'accion:tras ataques',
+      'accion:tras fila-acciones',
+    ]);
   });
 });
 
