@@ -24,7 +24,7 @@ import { CartaVisible, PuntoEnergia } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { ChipReputacion } from '../inicio/ChipReputacion';
 import { useProgreso } from '../progreso/almacen';
-import { FondoLugar } from './Ambiente';
+import { FondoLugar, FondoPantalla } from './Ambiente';
 import { useRun } from './almacen';
 import { Botin } from './Botin';
 import { erroresCortos } from './erroresMazo';
@@ -55,6 +55,8 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   if (elegida) return <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />;
   const completadas = progreso.runsCompletadas;
   return (
+    <>
+      <FondoPantalla lugar="calle" />
     <main className="pantalla seleccion-run transicion">
       <div className="barra-superior">
         <BotonVolver etiqueta="Volver al inicio" alPulsar={alSalir} />
@@ -103,6 +105,7 @@ export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
       </ul>
       {completadas.length > 0 && <p className="nota">{datosGuarida.avisoRuns}</p>}
     </main>
+    </>
   );
 }
 
@@ -133,6 +136,8 @@ function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; 
     return <Preparativos def={def} alVolver={() => setPreparando(null)} alEmpezar={(eleccion) => lanzar(preparando, eleccion)} />;
   }
   return (
+    <>
+      <FondoPantalla lugar="calle" />
     <main className="pantalla escena-nombre transicion">
       <div className="barra-superior">
         <BotonVolver etiqueta="Volver a elegir golpe" alPulsar={alVolver} />
@@ -168,6 +173,7 @@ function NombreProtagonista({ def, alVolver, alEmpezar }: { def: DefinicionRun; 
         </button>
       </form>
     </main>
+    </>
   );
 }
 
@@ -203,6 +209,8 @@ function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolv
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   return (
+    <>
+      <FondoPantalla lugar="calle" />
     <main className="pantalla preparativos transicion">
       <div className="barra-superior">
         <BotonVolver etiqueta="Volver al nombre" alPulsar={alVolver} />
@@ -269,6 +277,7 @@ function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolv
       </button>
       {detalle && <DetalleCarta id={detalle} alCerrar={cerrar} />}
     </main>
+    </>
   );
 }
 

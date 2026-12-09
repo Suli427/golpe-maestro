@@ -409,7 +409,7 @@ export const REGISTRO_BASE1: Record<string, RegistroCarta> = {
           tipo: 'elegir',
           clave: 'energiasRival',
           seleccion: { de: 'energia', en: { clave: 'rival' } },
-          minimo: 1,
+          minimo: 0,
           maximo: 2,
           motivo: 'Energías del rival que descartar (hasta 2)',
         },

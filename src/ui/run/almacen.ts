@@ -77,6 +77,7 @@ function dueloDeRun(
     },
     objetivos: preparado.objetivos,
     textosResultado: def.resultadoDuelo,
+    lugar: def.escenas[run.escena]?.lugar ?? 'casino',
     alTerminar,
   };
 }

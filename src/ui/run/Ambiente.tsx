@@ -1,5 +1,6 @@
 // Fondos de ambiente de las escenas, dibujados con formas SVG (sin imágenes externas). Son
-// decorativos: el lugar se anuncia con la etiqueta de la escena.
+// decorativos: el lugar se anuncia con la etiqueta de la escena. `FondoPantalla` pone uno de
+// ellos detrás de toda una pantalla, quieto y velado para que el texto se lea.
 
 import type { ReactNode } from 'react';
 import type { Lugar } from '../../run';
@@ -190,16 +191,66 @@ function Calle() {
   );
 }
 
-const DIBUJOS: Record<Lugar, () => ReactNode> = {
+/** El escondite del protagonista (guarida y colección): sótano de ladrillo con lámpara, mesa con un plano y caja fuerte. */
+function Escondite() {
+  return (
+    <>
+      <rect width={ANCHO} height={ALTO} fill="#17141c" />
+      {/* Pared de ladrillo */}
+      {Array.from({ length: 11 }, (_, f) =>
+        Array.from({ length: 7 }, (_, c) => (
+          <rect key={`${f}-${c}`} x={c * 64 - (f % 2) * 32 + 2} y={f * 28 + 2} width={60} height={24} rx={2} fill="#221c26" />
+        )),
+      )}
+      <rect y={318} width={ANCHO} height={102} fill="#110e14" />
+      {/* Lámpara colgante y su luz */}
+      <line x1={150} y1={0} x2={150} y2={70} stroke="#3a3346" strokeWidth={2} />
+      <path d="M132 70h36l14 20h-64z" fill="#3a3346" />
+      <path d="M118 90h64l90 230H28z" fill="#f2b544" opacity={0.06} />
+      {/* Plano clavado en la pared */}
+      <rect x={42} y={110} width={120} height={84} rx={3} fill="#2c3a52" transform="rotate(-3 102 152)" />
+      <path d="M58 170l26-30 22 18 34-34" fill="none" stroke="#9aa6bd" strokeWidth={2} strokeDasharray="5 4" />
+      <circle cx={140} cy={124} r={5} fill="#e5484d" />
+      {/* Mesa con un plano desplegado */}
+      <rect x={40} y={262} width={220} height={14} rx={3} fill="#4a3322" />
+      <rect x={58} y={276} width={12} height={44} fill="#3a2a1d" />
+      <rect x={230} y={276} width={12} height={44} fill="#3a2a1d" />
+      <path d="M80 262l12-20h96l12 20z" fill="#c7d0e0" opacity={0.25} />
+      {/* Caja fuerte */}
+      <rect x={286} y={196} width={86} height={124} rx={6} fill="#2a3040" stroke="#3a4658" strokeWidth={3} />
+      <circle cx={329} cy={250} r={18} fill="#1d2230" stroke="#9aa6bd" strokeWidth={2} />
+      <line x1={329} y1={250} x2={329} y2={236} stroke="#f2b544" strokeWidth={3} strokeLinecap="round" />
+      <rect x={300} y={290} width={58} height={6} rx={3} fill="#3a4658" />
+    </>
+  );
+}
+
+/** Lugar de una escena o el escondite, que solo es fondo de pantalla (guarida y colección). */
+export type LugarFondo = Lugar | 'escondite';
+
+const DIBUJOS: Record<LugarFondo, () => ReactNode> = {
   casino: Casino,
   almacén: Almacen,
   laboratorio: Laboratorio,
   despacho: Despacho,
   calle: Calle,
+  escondite: Escondite,
 };
 
+/**
+ * Fondo de ambiente fijo detrás de toda la pantalla, atenuado con un velo oscuro para que el
+ * texto mantenga buen contraste. Siempre quieto: sin las luces ni las burbujas animadas.
+ */
+export function FondoPantalla({ lugar, clase }: { lugar: LugarFondo; clase?: string }) {
+  return (
+    <div className={`fondo-pantalla${clase ? ` ${clase}` : ''}`} aria-hidden="true">
+      <FondoLugar lugar={lugar} />
+    </div>
+  );
+}
+
 /** Fondo dibujado del lugar; ocupa todo su contenedor. */
-export function FondoLugar({ lugar }: { lugar: Lugar }) {
+export function FondoLugar({ lugar }: { lugar: LugarFondo }) {
   const Dibujo = DIBUJOS[lugar];
   return (
     <svg className="fondo-lugar" viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-lugar={lugar}>

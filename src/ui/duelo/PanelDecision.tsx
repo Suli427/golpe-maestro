@@ -110,6 +110,14 @@ function ContenidoOpcion({ opcion, vista }: { opcion: OpcionDecision; vista: Vis
         </span>
       );
     }
+    case 'cantidad':
+      return (
+        <span className="opcion-textos">
+          <span className="opcion-titulo">
+            {opcion.valor} {opcion.valor === 1 ? 'carta' : 'cartas'}
+          </span>
+        </span>
+      );
     case 'tipoEnergia':
       return (
         <>
@@ -139,7 +147,11 @@ export function PanelDecision({ decision, vista }: { decision: Decision; vista: 
   };
 
   const cantidad =
-    decision.minimo === decision.maximo ? `Elige ${decision.minimo}` : `Elige de ${decision.minimo} a ${decision.maximo}`;
+    decision.minimo === decision.maximo
+      ? `Elige ${decision.minimo}`
+      : decision.minimo === 0
+        ? `Elige hasta ${decision.maximo}; puedes no elegir ninguna`
+        : `Elige de ${decision.minimo} a ${decision.maximo}`;
   return (
     <section className="hoja" aria-label={`Decisión: ${decision.motivo}`}>
       <span className="hoja-asa" aria-hidden="true" />

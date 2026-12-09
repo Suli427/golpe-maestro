@@ -1276,3 +1276,54 @@
 .burbuja-acciones .flecha-tutorial {
   left: 72%;
 }
+
+/* Contador de descartes: abre la pila. Zona táctil de 44 px sin cambiar el texto. */
+.boton-descarte {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin: -12px 0;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.boton-descarte:focus-visible {
+  outline: 2px solid #f2b544;
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+/* Panel de descartes: rejilla de cartas, la más reciente primero. */
+.lista-descarte {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.carta-descarte {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.carta-descarte img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.carta-descarte:focus-visible {
+  outline: 3px solid #f2b544;
+  outline-offset: 2px;
+}

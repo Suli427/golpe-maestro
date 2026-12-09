@@ -63,7 +63,9 @@ export type Seleccion =
   /** Un tipo de Energía (sin Incoloro). */
   | { de: 'tipoEnergia' }
   /** Cartas de evolución de la pila de un Pokémon (Devolution Spray). */
-  | { de: 'evolucion'; en: RefPokemon };
+  | { de: 'evolucion'; en: RefPokemon }
+  /** Un número de 0 a `hasta` («hasta N»); con `limite: 'mazo'`, no más que las cartas del mazo propio (Third Eye). */
+  | { de: 'cantidad'; hasta: number; limite?: 'mazo' };
 
 /**
  * Cómo se calcula el daño principal a partir del daño impreso (el número de "30+", "10×", "50-").
@@ -169,7 +171,8 @@ export type Paso =
    */
   /** Con `limitarBanca`, el máximo no pasa de los huecos libres de la Banca propia (Summon Minions). */
   | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string; limitarBanca?: boolean }
-  | { tipo: 'robar'; lado: Lado; cantidad: number }
+  /** Con `{ clave }`, roba el número elegido antes con una selección de cantidad. */
+  | { tipo: 'robar'; lado: Lado; cantidad: number | { clave: string } }
   /** Baraja la mano (o solo sus Entrenadores) en el mazo. */
   | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean; publica?: boolean }
   | { tipo: 'descartarMano' }

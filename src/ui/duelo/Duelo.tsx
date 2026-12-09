@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import tutorial from '../../story/tutorial.json';
 import type { CartaPokemon } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
-import { esDecisionPropia, type Accion, type PokemonEnJuego, type VistaJugador } from '../../engine';
+import { esDecisionPropia, type Accion, type IdJugador, type PokemonEnJuego, type VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
 import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
@@ -17,11 +17,13 @@ import {
   Historial,
   IndicadorObjetivos,
   PanelFin,
+  PanelDescarte,
   PanelNuevoActivo,
   PanelPreparacion,
   PanelRetirada,
 } from './Paneles';
 import { useProgreso } from '../progreso/almacen';
+import { FondoPantalla } from '../run/Ambiente';
 import { COLOR_TIPO, HUMANO, IA } from './textos';
 import './duelo.css';
 
@@ -127,7 +129,8 @@ function Rival({ vista }: { vista: VistaJugador }) {
         <div className="info-jugador">
           <span className="nombre-jugador">{nombreRival}</span>
           <span className="info-secundaria">
-            Mano {rival.cartasEnMano} · Mazo {rival.cartasEnMazo} · Descarte {rival.descarte.length}
+            Mano {rival.cartasEnMano} · Mazo {rival.cartasEnMazo} ·{' '}
+            <BotonDescarte jugador={IA} cantidad={rival.descarte.length} />
           </span>
         </div>
         <IndicadorObjetivos />
@@ -170,6 +173,17 @@ function Rival({ vista }: { vista: VistaJugador }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** Contador de descartes que abre la pila (tuya o del rival). */
+function BotonDescarte({ jugador, cantidad }: { jugador: IdJugador; cantidad: number }) {
+  const abrir = useDuelo((s) => s.abrirDescarte);
+  const etiqueta = jugador === HUMANO ? 'Ver tu descarte' : 'Ver el descarte del rival';
+  return (
+    <button type="button" className="boton-descarte" aria-label={`Descarte ${cantidad}. ${etiqueta}`} onClick={() => abrir(jugador)}>
+      Descarte {cantidad}
+    </button>
   );
 }
 
@@ -355,7 +369,8 @@ function ZonaYPuntos({ vista, legales }: { vista: VistaJugador; legales: readonl
       <div className="info-propia">
         <Puntos puntos={yo.puntos} color="#F2B544" etiqueta="Tus puntos" />
         <span className="info-secundaria">
-          Mazo {yo.cartasEnMazo} · Descarte {yo.descarte.length} · {yo.partidarioJugado ? 'Partidario usado' : 'Partidario disponible'}
+          Mazo {yo.cartasEnMazo} · <BotonDescarte jugador={HUMANO} cantidad={yo.descarte.length} /> ·{' '}
+          {yo.partidarioJugado ? 'Partidario usado' : 'Partidario disponible'}
         </span>
       </div>
     </div>
@@ -558,9 +573,12 @@ export function Duelo() {
   const pasoIA = useDuelo((s) => s.pasoIA);
   const detalle = useDuelo((s) => s.detalle);
   const historialAbierto = useDuelo((s) => s.historialAbierto);
+  const descarteAbierto = useDuelo((s) => s.descarteAbierto);
   const seleccion = useDuelo((s) => s.seleccion);
   const seleccionar = useDuelo((s) => s.seleccionar);
   const nombres = useDuelo((s) => s.nombres);
+  // El duelo de prueba, en el casino.
+  const lugar = useDuelo((s) => s.run?.lugar ?? 'casino');
   const consejo = useTutorial(vista, legales);
   const burbuja = (ancla: AnclaTutorial) => consejo?.ancla === ancla && <BurbujaTutorial key={consejo.titulo} consejo={consejo} />;
 
@@ -583,6 +601,7 @@ export function Duelo() {
 
   return (
     <div className="duelo" aria-label={`Duelo contra ${nombres.rival}`}>
+      <FondoPantalla lugar={lugar} />
       <h1 className="solo-lectores">
         {nombres.jugador} contra {nombres.rival}
       </h1>
@@ -600,6 +619,7 @@ export function Duelo() {
       <CapaEfectos />
       <PanelActual vista={vista} legales={legales} />
       {historialAbierto && <Historial />}
+      {descarteAbierto !== null && <PanelDescarte vista={vista} jugador={descarteAbierto} />}
       {detalle && <DetalleCarta id={detalle} />}
     </div>
   );

@@ -143,7 +143,7 @@ export interface ContextoEfecto {
 export type ZonaCarta = 'mano' | 'descarte' | 'mazo' | 'juego';
 
 /** Qué se elige en una decisión. */
-export type QueSeElige = 'pokemon' | 'mano' | 'mazo' | 'topeMazo' | 'descarte' | 'energia' | 'ataque' | 'tipoEnergia' | 'evolucion';
+export type QueSeElige = 'pokemon' | 'mano' | 'mazo' | 'topeMazo' | 'descarte' | 'energia' | 'ataque' | 'tipoEnergia' | 'evolucion' | 'cantidad';
 
 /**
  * Una opción de una decisión, con lo necesario para dibujarla sin consultar el estado.
@@ -156,7 +156,9 @@ export type OpcionDecision =
   /** Carta de Energía unida: `carta` es null para la Energía de la Zona. */
   | { tipo: 'energia'; id: string; pokemon: string; tipos: TipoEnergia[]; carta: string | null }
   | { tipo: 'ataque'; id: string; pokemon: string; indice: number; nombre: string }
-  | { tipo: 'tipoEnergia'; id: string; energia: TipoEnergia };
+  | { tipo: 'tipoEnergia'; id: string; energia: TipoEnergia }
+  /** Un número («roba hasta 3»): `id` es el número en texto. */
+  | { tipo: 'cantidad'; id: string; valor: number };
 
 /** Lo que provoca la decisión: un ataque, un Poder Pokémon, una carta jugada o la retirada. */
 export interface FuenteDecision {

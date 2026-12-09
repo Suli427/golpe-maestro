@@ -220,7 +220,19 @@ export const REGISTRO_BASE5: Record<string, RegistroCarta> = {
     poderes: { 0: monedaEstadoPoder('Pollen Stench', 'confundido') },
   },
   // Dark Golduck. Third Eye: descarta 1 Energía para robar 3 cartas.
-  'base5-37': { ataques: { 0: { nombre: 'Third Eye', descartarEnergia: { cantidad: 1 }, efectos: [{ tipo: 'robar', lado: 'propio', cantidad: 3 }] } } },
+  // Dark Golduck. Third Eye: roba hasta 3 cartas (elige cuántas, de 0 a 3, sin pasar del mazo).
+  'base5-37': {
+    ataques: {
+      0: {
+        nombre: 'Third Eye',
+        descartarEnergia: { cantidad: 1 },
+        efectos: [
+          { tipo: 'elegir', clave: 'cuantas', seleccion: { de: 'cantidad', hasta: 3, limite: 'mazo' }, minimo: 1, maximo: 1, motivo: 'Cuántas cartas robar' },
+          { tipo: 'robar', lado: 'propio', cantidad: { clave: 'cuantas' } },
+        ],
+      },
+    },
+  },
   // Dark Jolteon
   'base5-38': {
     ataques: {
@@ -363,7 +375,7 @@ export const REGISTRO_BASE5: Record<string, RegistroCarta> = {
   'base5-77': {
     entrenador: objeto(
       [
-        { tipo: 'elegir', clave: 'cartas', seleccion: { de: 'descarte', lado: 'propio', filtro: 'pokemon' }, minimo: 1, maximo: 3, motivo: 'Pokémon del descarte que barajar en el mazo' },
+        { tipo: 'elegir', clave: 'cartas', seleccion: { de: 'descarte', lado: 'propio', filtro: 'pokemon' }, minimo: 0, maximo: 3, motivo: 'Pokémon del descarte que barajar en el mazo' },
         { tipo: 'mover', clave: 'cartas', a: 'mazo', publica: true },
         { tipo: 'barajarMazo', lado: 'propio' },
       ],

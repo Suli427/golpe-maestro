@@ -15,6 +15,7 @@ import {
   type Accion,
   type ConfigDuelo,
   type EstadoDuelo,
+  type IdJugador,
   type Participante,
   type Resultado,
   type VistaJugador,
@@ -25,6 +26,7 @@ import {
   evaluarObjetivos,
   seguirEventos,
   type EstadoObjetivo,
+  type Lugar,
   type Objetivo,
   type SeguimientoObjetivos,
 } from '../../run';
@@ -54,6 +56,8 @@ export interface DueloDeRun {
   nombres: { jugador: string; rival: string };
   objetivos: Objetivo[];
   textosResultado: Record<'victoria' | 'derrota' | 'empate', string>;
+  /** Lugar de la escena del duelo: su dibujo es el fondo de la pantalla. */
+  lugar: Lugar;
   /** Se llama con «Continuar» en el panel final. */
   alTerminar(resultado: Resultado, estados: readonly EstadoObjetivo[]): void;
 }
@@ -82,6 +86,8 @@ export interface AlmacenDuelo {
   /** Carta (id de catálogo) cuyo detalle está abierto. */
   detalle: string | null;
   historialAbierto: boolean;
+  /** Jugador cuya pila de descartes está abierta (información pública). */
+  descarteAbierto: IdJugador | null;
   ia: Participante;
   nombres: { jugador: string; rival: string };
   textosResultado: Record<'victoria' | 'derrota' | 'empate', string>;
@@ -112,6 +118,7 @@ export interface AlmacenDuelo {
   seleccionar(seleccion: Seleccion | null): void;
   verDetalle(carta: string | null): void;
   abrirHistorial(abierto: boolean): void;
+  abrirDescarte(jugador: IdJugador | null): void;
 }
 
 let contadorLineas = 0;
@@ -161,6 +168,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     seleccion: null,
     detalle: null,
     historialAbierto: false,
+    descarteAbierto: null,
     ia: crearIA(),
     nombres: { jugador: JUGADOR.nombre, rival: RIVAL.nombre },
     textosResultado: TEXTOS_RESULTADO,
@@ -196,6 +204,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         seleccion: null,
         detalle: null,
         historialAbierto: false,
+        descarteAbierto: null,
         efectos: [],
         ia: opciones.ia ?? crearIA(),
       });
@@ -218,6 +227,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
         seleccion: null,
         detalle: null,
         historialAbierto: false,
+        descarteAbierto: null,
         efectos: [],
         ia: crearIA(),
       });
@@ -261,6 +271,10 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
 
     abrirHistorial(historialAbierto) {
       set({ historialAbierto });
+    },
+
+    abrirDescarte(descarteAbierto) {
+      set({ descarteAbierto });
     },
   };
 });

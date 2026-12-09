@@ -2,6 +2,7 @@
 // comprar, faltan X), vitrina con la carta estrella y las medallas de cada run, huecos «???»
 // para las organizaciones futuras y borrado del progreso con confirmación.
 
+import { FondoPantalla } from '../run/Ambiente';
 import { useCallback, useState } from 'react';
 import { MEJORAS, SIN_MEDALLAS, tieneMejora } from '../../progreso';
 import { cartasEstrella } from '../../run';
@@ -22,6 +23,8 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   return (
+    <>
+      <FondoPantalla lugar="escondite" />
     <main className="pantalla guarida transicion">
       <div className="barra-superior">
         <BotonVolver etiqueta="Volver al inicio" alPulsar={alSalir} />
@@ -111,6 +114,7 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
       <BorrarProgreso />
       {detalle && <DetalleCarta id={detalle} alCerrar={cerrar} />}
     </main>
+    </>
   );
 }
 

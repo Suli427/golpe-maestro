@@ -1,6 +1,10 @@
 /* Colección en la pantalla de inicio: rejilla de cartas robadas y siluetas. */
 
 .coleccion {
+  /* El escondite de la guarida, solo detrás de la colección. */
+  position: relative;
+  isolation: isolate;
+  border-radius: 14px;
   width: 100%;
   display: flex;
   flex-direction: column;

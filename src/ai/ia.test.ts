@@ -84,6 +84,31 @@ describe('decisiones de la IA', () => {
     expect(decide(tras).accion).toEqual({ tipo: 'decidir', jugador: 0, eleccion: ['j0-03'] });
   });
 
+  it('con «hasta» no se queda con la elección vacía: Nightly Garbage Run recupera el Pokémon', () => {
+    // mano: j0-02 Nightly Garbage Run; descarte: j0-03 Machop.
+    const e = aplicarAccion(duelo({ activo: ID.machop, mano: ['base5-77'], descarte: [ID.machop] }, { activo: 'base1-18' }), {
+      tipo: 'jugarCarta',
+      jugador: 0,
+      carta: 'j0-02',
+    }).estado;
+    expect(e.decision?.validas).toEqual([[], ['j0-03']]);
+    expect(decide(e).accion).toEqual({ tipo: 'decidir', jugador: 0, eleccion: ['j0-03'] });
+  });
+
+  it('Third Eye: roba tantas cartas como quepan en la mano', () => {
+    const mazo = Array.from({ length: 6 }, () => ID.rattata);
+    const golduck = (mano: number) =>
+      aplicarAccion(duelo({ activo: { id: 'base5-37', energias: ['Psíquico'] }, mano: Array.from({ length: mano }, () => ID.rattata), mazo }, { activo: 'base1-18' }), {
+        tipo: 'atacar',
+        jugador: 0,
+        ataque: 0,
+      }).estado;
+    const eleccion = (mano: number) => (decide(golduck(mano)).accion as Extract<Accion, { tipo: 'decidir' }>).eleccion;
+    expect(eleccion(2)).toEqual(['3']);
+    expect(eleccion(8)).toEqual(['2']);
+    expect(eleccion(10)).toEqual(['0']);
+  });
+
   it('tras un doble KO, cada jugador elige su nuevo Activo', () => {
     // Double-edge de Chansey (80, y 80 a sí misma) deja KO a los dos Activos.
     const e = duelo(

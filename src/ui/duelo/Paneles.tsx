@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CartaPokemon } from '../../cards/catalogo';
-import type { Accion, PokemonEnJuego, VistaJugador } from '../../engine';
+import type { Accion, IdJugador, PokemonEnJuego, VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { useDuelo } from './almacen';
-import { ImagenCarta, PuntoEnergia } from './Cartas';
+import { CartaVisible, ImagenCarta, PuntoEnergia } from './Cartas';
 import { objetivoVisible, type EstadoObjetivo, type Objetivo } from '../../run';
 import { HUMANO, textoResultado } from './textos';
 
@@ -332,6 +332,40 @@ export function Historial() {
             </li>
           ))}
         </ol>
+      )}
+    </Modal>
+  );
+}
+
+/**
+ * Pila de descartes de un jugador (información pública, de la vista), de la más reciente a
+ * la más antigua. Cada carta abre su detalle.
+ */
+export function PanelDescarte({ vista, jugador }: { vista: VistaJugador; jugador: IdJugador }) {
+  const abrir = useDuelo((s) => s.abrirDescarte);
+  const verDetalle = useDuelo((s) => s.verDetalle);
+  const nombres = useDuelo((s) => s.nombres);
+  // Con el detalle de una carta abierto encima, Escape cierra solo el detalle.
+  const cerrar = useCallback(() => {
+    if (useDuelo.getState().detalle === null) abrir(null);
+  }, [abrir]);
+  const pila = [...vista.jugadores[jugador].descarte].reverse();
+  const titulo = jugador === HUMANO ? 'Tu descarte' : `Descarte de ${nombres.rival}`;
+  return (
+    <Modal titulo={`${titulo} (${pila.length})`} alCerrar={cerrar} clase="modal-descarte">
+      {pila.length === 0 ? (
+        <p className="hoja-texto">Todavía no hay cartas en esta pila.</p>
+      ) : (
+        <>
+          <p className="hoja-texto">De la más reciente a la más antigua. Toca una carta para verla.</p>
+          <ol className="lista-descarte">
+            {pila.map((uid) => (
+              <li key={uid}>
+                <CartaVisible id={vista.cartas[uid] ?? ''} clase="carta-descarte" verDetalle={verDetalle} />
+              </li>
+            ))}
+          </ol>
+        </>
       )}
     </Modal>
   );

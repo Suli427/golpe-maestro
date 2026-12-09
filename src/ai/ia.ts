@@ -8,6 +8,7 @@
 import type { Carta, TipoEnergia } from '../cards/catalogo';
 import type { Accion } from '../engine/acciones';
 import { claveAccion } from '../engine/controlador';
+import { MAX_MANO } from '../engine/reglas';
 import type { Decision, IdJugador, OpcionDecision, PokemonEnJuego } from '../engine/tipos';
 import { esDecisionPropia, type VistaJugador } from '../engine/vista';
 import {
@@ -435,6 +436,13 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
         const c = cartaPokemon(vista, p.carta);
         return s + (c?.ataques.reduce((n, a) => n + a.coste.filter((t) => t === opcion.energia).length, 0) ?? 0);
       }, 0);
+    }
+    case 'cantidad': {
+      // Robar hasta N (Third Eye): tantas como quepan en la mano; las que pasarían del
+      // límite de 10 irían al descarte, así que restan.
+      const hueco = Math.max(0, MAX_MANO - vista.jugadores[ctx.yo].cartasEnMano);
+      const utiles = Math.min(opcion.valor, hueco);
+      return utiles * 2 - (opcion.valor - utiles) * 3;
     }
   }
 }

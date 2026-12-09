@@ -193,6 +193,23 @@ describe('Guarida', () => {
   });
 });
 
+describe('Fondos de ambiente', () => {
+  const fondos = () => [...document.querySelectorAll('.fondo-pantalla [data-lugar]')].map((e) => e.getAttribute('data-lugar'));
+
+  it('inicio en el casino (y la colección en el escondite), guarida en el escondite y selección de run en la calle', () => {
+    render(<App />);
+    expect(fondos()).toEqual(['casino', 'escondite']);
+    expect(document.querySelector('.fondo-pantalla')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.click(boton(/^Guarida/));
+    expect(fondos()).toEqual(['escondite']);
+    fireEvent.click(boton('Volver al inicio'));
+    fireEvent.click(boton(/^Nueva run/));
+    expect(fondos()).toEqual(['calle']);
+    fireEvent.click(boton('Infiltrarse'));
+    expect(fondos()).toEqual(['calle']);
+  });
+});
+
 describe('Selección de run', () => {
   it('marca la run A como completada y avisa de que llegarán más organizaciones', () => {
     conProgreso({ runsCompletadas: ['run-a'] });

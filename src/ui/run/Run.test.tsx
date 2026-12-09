@@ -133,6 +133,9 @@ describe('Run en la interfaz', () => {
     expect(previa).not.toHaveTextContent(/Envenenado/);
     expect(screen.getByText(/Reintentos: 2 de 2/)).toBeInTheDocument();
     fireEvent.click(boton('Empezar duelo'));
+    // El fondo del duelo es el lugar de su escena: el almacén de Toni.
+    expect(useDuelo.getState().run?.lugar).toBe('almacén');
+    expect(document.querySelector('.fondo-pantalla [data-lugar]')).toHaveAttribute('data-lugar', 'almacén');
 
     // Duelo: indicador pequeño con los tres objetivos; el secreto sigue oculto.
     fireEvent.click(boton(/Objetivos de atraco: 0 de 3 cumplidos/));

@@ -200,6 +200,10 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
       if (!pokemon || pokemon.debajo.length === 0) return [];
       return [...pokemon.debajo.slice(1), pokemon.carta].map((uid) => ({ id: uid, equivalencia: uid, unidades: 1 }));
     }
+    case 'cantidad': {
+      const tope = seleccion.limite === 'mazo' ? Math.min(seleccion.hasta, propio.mazo.length) : seleccion.hasta;
+      return Array.from({ length: tope + 1 }, (_, n) => ({ id: String(n), equivalencia: String(n), unidades: 1 }));
+    }
   }
 }
 
@@ -263,6 +267,8 @@ function describirOpciones(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: 
     }
     case 'tipoEnergia':
       return usadas.map((o) => ({ tipo: 'tipoEnergia', id: o.id, energia: o.id as TipoEnergia }));
+    case 'cantidad':
+      return usadas.map((o) => ({ tipo: 'cantidad', id: o.id, valor: Number(o.id) }));
     default:
       return usadas.map((o) => ({ tipo: 'carta', id: o.id, carta: estado.instancias[o.id] ?? '' }));
   }
@@ -798,9 +804,14 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
     // --- Genéricos ---
     case 'elegir': {
       const maximo = paso.limitarBanca ? Math.min(paso.maximo, MAX_BANCA - propio.banca.length) : paso.maximo;
-      const validas = validasDe(estado, ctx, paso.seleccion, Math.min(paso.minimo, maximo), maximo);
+      const minimo = Math.min(paso.minimo, maximo);
+      const validas = validasDe(estado, ctx, paso.seleccion, minimo, maximo);
       const elige = jugadorDeLado(ctx, paso.elige ?? 'propio');
-      if (validas.length <= 1) {
+      // Sin preguntar solo si no hay nada que elegir o si la única elección posible es
+      // obligada (mínimo igual al máximo). Con «hasta» (mínimo menor que el máximo) siempre
+      // se pregunta, aunque haya una sola carta, para poder no elegir nada o quedarse corto.
+      const obligada = validas.length === 1 && (minimo === maximo || validas[0]!.length === 0);
+      if (validas.length === 0 || obligada) {
         guardarEleccion(estado, elige, paso.clave, paso.motivo, queSeElige(paso.seleccion), validas[0] ?? []);
       } else {
         estado.decision = crearDecision(estado, ctx, elige, paso.clave, paso.motivo, paso.seleccion, validas);
@@ -810,7 +821,8 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
     }
     case 'robar': {
       const indice = jugadorDeLado(ctx, paso.lado);
-      for (let i = 0; i < paso.cantidad; i++) robar(estado, indice);
+      const cantidad = typeof paso.cantidad === 'number' ? paso.cantidad : Number(eleccion(ctx, paso.cantidad.clave)[0] ?? 0);
+      for (let i = 0; i < cantidad; i++) robar(estado, indice);
       break;
     }
     case 'barajarManoEnMazo': {

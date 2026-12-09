@@ -86,6 +86,46 @@ describe('Pantalla de duelo', () => {
     expect(estado.jugadores[0].activo?.energias.map((e) => e.tipo)).toEqual(['Fuego', 'Fuego', 'Fuego']);
   });
 
+  it('una decisión con «hasta» se puede confirmar sin elegir nada (Nightly Garbage Run)', () => {
+    // mano: j0-02 Nightly Garbage Run; descarte: j0-03 Machop.
+    montar({ activo: ID.machop, mano: ['base5-77'], descarte: [ID.machop] }, { activo: NEUTRO });
+    fireEvent.click(screen.getByRole('button', { name: /^Nightly Garbage Run/ }));
+    const panel = screen.getByRole('region', { name: /^Decisión/ });
+    expect(panel).toHaveTextContent('Elige hasta 1; puedes no elegir ninguna');
+    expect(within(panel).getByRole('radio')).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Confirmar' }));
+    const estado = useDuelo.getState().estado;
+    expect(estado.decision).toBeNull();
+    expect(estado.jugadores[0].descarte).toContain('j0-03');
+  });
+
+  it('Third Eye pregunta cuántas cartas robar', () => {
+    montar({ activo: { id: 'base5-37', energias: ['Psíquico'] }, mazo: [ID.rattata, ID.rattata, ID.rattata] }, { activo: NEUTRO });
+    fireEvent.click(screen.getByRole('button', { name: /^Atacar con Third Eye/ }));
+    const panel = screen.getByRole('region', { name: /^Decisión/ });
+    expect(within(panel).getAllByRole('radio').map((b) => b.textContent)).toEqual(['0 cartas', '1 carta', '2 cartas', '3 cartas']);
+    fireEvent.click(within(panel).getByRole('radio', { name: '2 cartas' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Confirmar' }));
+    expect(useDuelo.getState().estado.jugadores[0].mano).toHaveLength(2);
+  });
+
+  it('el contador de descartes abre la pila, de la más reciente a la más antigua, con su detalle', () => {
+    // Tu descarte: j0-02 Machop, j0-03 Bill (la más reciente). El del rival: j1-02 Diglett.
+    montar({ activo: ID.hitmonchan, descarte: [ID.machop, 'base1-91'] }, { activo: NEUTRO, descarte: [ID.diglett] });
+    fireEvent.click(screen.getByRole('button', { name: 'Descarte 2. Ver tu descarte' }));
+    const panel = screen.getByRole('dialog', { name: 'Tu descarte (2)' });
+    expect(within(panel).getAllByRole('button', { name: /^Ver / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Ver Bill', 'Ver Machop']);
+    fireEvent.click(within(panel).getByRole('button', { name: 'Ver Machop' }));
+    expect(useDuelo.getState().detalle).toBe(ID.machop);
+    // Escape cierra primero el detalle y deja la pila abierta.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useDuelo.getState().detalle).toBeNull();
+    expect(useDuelo.getState().descarteAbierto).toBe(0);
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Tu descarte (2)' })).getByRole('button', { name: 'Cerrar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Descarte 1. Ver el descarte del rival' }));
+    expect(within(screen.getByRole('dialog', { name: `Descarte de ${RIVAL.nombre} (1)` })).getByRole('button', { name: 'Ver Diglett' })).toBeInTheDocument();
+  });
+
   it('tocar la Zona y después un Pokémon une la Energía', () => {
     montar({ activo: ID.machop, banca: [ID.diglett], tiposEnergia: ['Lucha'], energiaDisponible: 'Lucha' }, { activo: NEUTRO });
     fireEvent.click(screen.getByRole('button', { name: /^Zona de Energía/ }));
@@ -216,6 +256,7 @@ describe('Tutorial del primer duelo', () => {
     nombres: { jugador: 'Tú', rival: 'Recluta' },
     objetivos: [],
     textosResultado: { victoria: 'Ganas', derrota: 'Pierdes', empate: 'Empate' },
+    lugar: 'almacén',
     alTerminar: () => {},
   };
   const consejo = () => screen.queryByRole('region', { name: /^Primer duelo · Consejo/ });
@@ -273,6 +314,15 @@ describe('Tutorial del primer duelo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Saltar tutorial' }));
     expect(consejo()).not.toBeInTheDocument();
     expect(useProgreso.getState().progreso.tutorialVisto).toBe(true);
+  });
+
+  it('el fondo es el lugar del duelo de la run; el duelo de prueba, el casino', () => {
+    const lugar = () => document.querySelector('.fondo-pantalla [data-lugar]')?.getAttribute('data-lugar');
+    const { unmount } = montarRun();
+    expect(lugar()).toBe('almacén');
+    unmount();
+    montarRun(false);
+    expect(lugar()).toBe('casino');
   });
 
   it('no sale si ya se vio ni fuera de una run', () => {

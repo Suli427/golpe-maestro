@@ -343,10 +343,21 @@ describe('Quitar Energía', () => {
     );
     const e2 = jugar(e, 'j0-02');
     expect(e2.jugadores[0].activo?.energias).toEqual([]);
-    expect(e2.decision?.validas).toEqual([['j1-01/e0'], ['j1-01/e2'], ['j1-01/e0', 'j1-01/e1'], ['j1-01/e0', 'j1-01/e2']]);
+    expect(e2.decision?.validas).toEqual([[], ['j1-01/e0'], ['j1-01/e2'], ['j1-01/e0', 'j1-01/e1'], ['j1-01/e0', 'j1-01/e2']]);
     const e3 = decidir(e2, ['j1-01/e0', 'j1-01/e2']);
     expect(tipos(e3.jugadores[1].activo)).toEqual(['Agua']);
     expect(puedeJugar(duelo({ activo: ID.machop, mano: [T.superEnergyRemoval] }, { activo: { id: NEUTRO, energias: ['Agua'] } }), 'j0-02')).toBe(false);
+    // «Hasta 2»: con una sola Energía en el rival también pregunta, y se puede no elegir ninguna.
+    const una = jugar(duelo({ activo: { id: ID.machop, energias: ['Lucha'] }, mano: [T.superEnergyRemoval] }, { activo: { id: NEUTRO, energias: ['Agua'] } }), 'j0-02');
+    expect(una.decision?.validas).toEqual([[], ['j1-01/e0']]);
+    expect(tipos(decidir(una, []).jugadores[1].activo)).toEqual(['Agua']);
+  });
+
+  it('una elección obligada (mínimo igual al máximo) con una sola opción se aplica sin preguntar', () => {
+    // Potion: un solo Pokémon dañado.
+    const e = jugar(duelo({ activo: { id: ID.machop, dano: 30 }, mano: [T.potion] }, { activo: NEUTRO }), 'j0-02');
+    expect(e.decision).toBeNull();
+    expect(e.jugadores[0].activo?.dano).toBe(10);
   });
 });
 

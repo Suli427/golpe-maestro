@@ -167,10 +167,19 @@ describe('Ataques de base5', () => {
     expect(danoRival(atacar(e(CRUZ), 1))).toBe(30);
   });
 
-  it('Third Eye: descarta 1 Energía y roba 3 cartas', () => {
-    const e = atacar(duelo({ activo: { id: T.darkGolduck, energias: ['Psíquico'] }, mazo: [ID.machop, ID.machop, ID.machop, ID.machop] }, { activo: NEUTRO }), 0);
+  it('Third Eye: descarta 1 Energía y roba hasta 3 cartas, las que elija (de 0 a 3)', () => {
+    const golduck = (mazo: string[]) => atacar(duelo({ activo: { id: T.darkGolduck, energias: ['Psíquico'] }, mazo }, { activo: NEUTRO }), 0);
+    const e = golduck([ID.machop, ID.machop, ID.machop, ID.machop]);
     expect(e.jugadores[0].activo?.energias).toEqual([]);
-    expect(e.jugadores[0].mano).toHaveLength(3);
+    expect(e.decision).toMatchObject({ que: 'cantidad', minimo: 1, maximo: 1, validas: [['0'], ['1'], ['2'], ['3']] });
+    expect(e.decision?.opciones).toContainEqual({ tipo: 'cantidad', id: '2', valor: 2 });
+    expect(decidir(e, ['2']).jugadores[0].mano).toHaveLength(2);
+    expect(decidir(e, ['0']).jugadores[0].mano).toHaveLength(0);
+    // No ofrece más de las que quedan en el mazo, y con el mazo vacío no pregunta.
+    expect(golduck([ID.machop]).decision?.validas).toEqual([['0'], ['1']]);
+    const vacio = golduck([]);
+    expect(vacio.decision).toBeNull();
+    expect(vacio.jugadores[0].mano).toHaveLength(0);
   });
 
   it('Surprise Thunder: con dos caras, 20 a cada Pokémon de la Banca rival; con cara y cruz, 10', () => {
@@ -270,6 +279,18 @@ describe('Entrenadores de base5', () => {
     expect(e3.jugadores[0].partidarioJugado).toBe(false);
   });
 
+  it('Nightly Garbage Run: con 1 Pokémon en el descarte pregunta igualmente y permite no elegir ninguno', () => {
+    // mano: j0-02; descarte: j0-03 Machop, j0-04 Bill
+    const e = duelo({ activo: ID.machop, mano: [T.garbageRun], descarte: [ID.machop, 'base1-91'] }, { activo: NEUTRO });
+    const e2 = jugar(e, 'j0-02');
+    expect(e2.fase).toBe('decision');
+    expect(e2.decision).toMatchObject({ minimo: 0, maximo: 1, validas: [[], ['j0-03']] });
+    const ninguno = decidir(e2, []);
+    expect(ninguno.jugadores[0].descarte).toEqual(['j0-03', 'j0-04', 'j0-02']);
+    expect(ninguno.jugadores[0].mazo).toEqual([]);
+    expect(decidir(e2, ['j0-03']).jugadores[0].mazo).toEqual(['j0-03']);
+  });
+
   it('Sleep!: con cara, el Activo rival queda Dormido', () => {
     const e = (cara: boolean) => jugar(duelo({ activo: ID.machop, mano: [T.sleep] }, { activo: NEUTRO }, semillaPara(cara)), 'j0-02');
     expect(e(CARA).jugadores[1].activo?.estados.rotacion).toBe('dormido');
@@ -348,5 +369,12 @@ describe('Mecánicas nuevas de base5', () => {
     const e3 = decidir(e2, ['j0-03', 'j0-05']);
     expect(e3.jugadores[0].mano).toEqual(['j0-03', 'j0-05']);
     expect(e3.jugadores[0].descarte).toEqual(['j0-04']);
+  });
+
+  it('Reel In: con 1 Pokémon en el descarte pregunta igualmente y permite no elegir ninguno', () => {
+    const e = duelo({ activo: T.slowpoke, mano: [T.darkSlowbro], descarte: [ID.machop] }, { activo: NEUTRO });
+    const e2 = evolucionar(e, 'j0-02', 'j0-01');
+    expect(e2.decision?.validas).toEqual([[], ['j0-03']]);
+    expect(decidir(e2, []).jugadores[0].mano).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 // Pantalla de inicio: cartel, reputación, run en curso (si hay una guardada), accesos a una
 // run nueva y a la guarida, colección y resultado de la última run.
 
+import { FondoPantalla } from '../run/Ambiente';
 import { useState } from 'react';
 import { MEJORAS, tieneMejora } from '../../progreso';
 import { RUNS } from '../../story/runs';
@@ -67,6 +68,8 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
   const nombreUltima = ultima ? RUNS.find((r) => r.definicion.id === ultima.run)?.definicion.nombre : null;
 
   return (
+    <>
+      <FondoPantalla lugar="casino" />
     <main className="pantalla inicio transicion">
       <div className="barra-superior">
         <span className="antetitulo">Proyecto de fans</span>
@@ -163,5 +166,6 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
         </button>
       )}
     </main>
+    </>
   );
 }

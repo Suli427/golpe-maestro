@@ -1,6 +1,7 @@
 // Colección de la pantalla de inicio: todas las cartas que se pueden robar en las runs
 // disponibles; las robadas se ven y abren su detalle, las demás son una silueta con «???».
 
+import { FondoPantalla } from '../run/Ambiente';
 import { useCallback, useState } from 'react';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { CartaVisible } from '../duelo/Cartas';
@@ -36,6 +37,7 @@ export function Coleccion() {
   const recientes = robadas.filter((id) => conjunto.has(id)).slice(-MINIATURAS).reverse();
   return (
     <section className="coleccion" aria-labelledby="titulo-coleccion">
+      <FondoPantalla lugar="escondite" clase="fondo-seccion" />
       <button type="button" className="acceso-coleccion" aria-expanded={abierta} aria-controls="rejilla-coleccion" onClick={() => setAbierta((a) => !a)}>
         <span className="coleccion-cabecera">
           <span className="titulo-coleccion" id="titulo-coleccion">
