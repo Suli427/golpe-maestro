@@ -418,3 +418,116 @@
   position: absolute;
   border-radius: inherit;
 }
+
+/* --- Cartas completas (63:88, sin recortar) y pantallas que aprovechan el ancho --- */
+
+:root .miniatura,
+:root .carta-vitrina img,
+:root .carta-coleccion img,
+:root .carta-obtenida img,
+:root .carta-bolsillo img,
+:root .carta-trofeo img,
+:root .carta-editor img,
+:root .carta-abanico img {
+  aspect-ratio: 63 / 88;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Rejillas que crecen con la pantalla: tantas columnas como quepan. */
+:root .rejilla-coleccion,
+:root .cartas-bolsillo,
+:root .obtenidas {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+
+@media (min-width: 768px) {
+  :root .pantalla.escena-botin,
+  :root .pantalla.escena-mazo,
+  :root .pantalla.preparativos,
+  :root .pantalla.guarida,
+  :root .pantalla.fin-run {
+    max-width: 760px;
+  }
+
+  :root .rejilla-coleccion,
+  :root .cartas-bolsillo,
+  :root .obtenidas {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  /* Editor: cada carta es una ficha con su imagen entera y los botones debajo. */
+  :root .lista-editor {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  :root .lista-editor .fila-editor {
+    grid-template-columns: minmax(0, 1fr) auto 44px 44px;
+    align-content: start;
+    padding: 8px;
+  }
+
+  :root .lista-editor .fila-editor.fuera-mazo {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+
+  :root .lista-editor .carta-editor {
+    grid-column: 1 / -1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  :root .lista-editor .carta-editor img {
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  :root .fila-editor.fuera-mazo .copias-editor,
+  :root .fila-editor.fuera-mazo .boton-copia {
+    grid-column: 2;
+  }
+
+  /* Botín: cartas más grandes. */
+  :root .abanico li {
+    flex-basis: 170px;
+  }
+
+  :root .carta-vitrina {
+    width: 96px;
+    height: auto;
+  }
+
+  /* La colección desplegada se sale de la columna del inicio. */
+  :root .inicio .rejilla-coleccion {
+    position: relative;
+    left: 50%;
+    width: min(1100px, calc(100vw - 48px));
+    /* Con margen y no con transform: la animación de entrada (.transicion) usa transform. */
+    margin-left: calc(min(1100px, calc(100vw - 48px)) / -2);
+  }
+}
+
+@media (min-width: 1200px) {
+  :root .pantalla.escena-botin,
+  :root .pantalla.escena-mazo {
+    max-width: 1100px;
+  }
+
+  :root .rejilla-coleccion,
+  :root .cartas-bolsillo,
+  :root .obtenidas {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  :root .lista-editor {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  :root .abanico li {
+    flex-basis: 220px;
+  }
+}
