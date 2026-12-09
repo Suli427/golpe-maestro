@@ -11,6 +11,8 @@ import { TESTS_LARGOS } from '../testsLargos';
 
 const entorno = import.meta.env as Record<string, string | undefined>;
 const PARTIDAS = Number(entorno.EQUILIBRIO_PARTIDAS ?? 200);
+/** Puntos de margen sobre el porcentaje de victorias objetivo de cada caso. */
+const MARGEN = 8;
 
 export const BOTIN: { quitar: string[]; poner: [string, number][] } = {
   // Los dos Rattata, Defender y Nightly Garbage Run fuera.
@@ -59,20 +61,28 @@ export function medir(a: MazoDefinido, b: MazoDefinido, n: number): { victorias:
 }
 
 describe.skipIf(!entorno.EQUILIBRIO && !TESTS_LARGOS)('Equilibrio de la run A', () => {
-  const casos: [string, MazoDefinido, MazoDefinido][] = [
-    ['inicial contra recluta', MAZOS_RUN_A.inicial, MAZOS_RUN_A.recluta],
-    ['inicial contra comandante', MAZOS_RUN_A.inicial, MAZOS_RUN_A.comandante],
-    ['inicial contra Giovanni', MAZOS_RUN_A.inicial, MAZOS_RUN_A.giovanni],
-    ['inicial con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicial), MAZOS_RUN_A.giovanni],
-    // Mazo alternativo (mejora Contactos): debe quedar a unos 5 puntos del inicial en cada caso.
-    ['Lucha contra recluta', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.recluta],
-    ['Lucha contra comandante', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.comandante],
-    ['Lucha contra Giovanni', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.giovanni],
-    ['Lucha con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicialLucha), MAZOS_RUN_A.giovanni],
+  // [caso, mazo, rival, % de victorias objetivo]. Mazo Psíquico: los objetivos de diseño.
+  // Mazo de Lucha (mejora Contactos): los valores medidos cuando se dio por bueno.
+  const casos: [string, MazoDefinido, MazoDefinido, number][] = [
+    ['inicial contra recluta', MAZOS_RUN_A.inicial, MAZOS_RUN_A.recluta, 70],
+    ['inicial contra comandante', MAZOS_RUN_A.inicial, MAZOS_RUN_A.comandante, 50],
+    ['inicial contra Giovanni', MAZOS_RUN_A.inicial, MAZOS_RUN_A.giovanni, 35],
+    ['inicial con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicial), MAZOS_RUN_A.giovanni, 50],
+    ['Lucha contra recluta', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.recluta, 57],
+    ['Lucha contra comandante', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.comandante, 47],
+    ['Lucha contra Giovanni', MAZOS_RUN_A.inicialLucha, MAZOS_RUN_A.giovanni, 60],
+    ['Lucha con botín contra Giovanni', conBotin(MAZOS_RUN_A.inicialLucha), MAZOS_RUN_A.giovanni, 56],
   ];
-  it.each(casos)('%s', (titulo, a, b) => {
+  it.each(casos.map(([titulo, a, b, objetivo]) => [`${titulo} (objetivo ${objetivo} % ± ${MARGEN})`, titulo, a, b, objetivo] as const))('%s', (_, titulo, a, b, objetivo) => {
     const r = medir(a, b, PARTIDAS);
-    console.log(`${titulo}: ${r.victorias} victorias, ${r.empates} empates, ${r.derrotas} derrotas (${((100 * r.victorias) / PARTIDAS).toFixed(1)} %)`);
+    const porcentaje = (100 * r.victorias) / PARTIDAS;
+    console.log(`${titulo}: ${r.victorias} victorias, ${r.empates} empates, ${r.derrotas} derrotas (${porcentaje.toFixed(1)} %)`);
     expect(r.victorias + r.empates + r.derrotas).toBe(PARTIDAS);
+    // Con menos partidas (EQUILIBRIO_PARTIDAS) la medida es demasiado ruidosa para el margen.
+    if (PARTIDAS < 200) return;
+    expect(
+      Math.abs(porcentaje - objetivo),
+      `${titulo}: ${porcentaje.toFixed(1)} % de victorias, fuera de ${objetivo} % ± ${MARGEN} (de ${objetivo - MARGEN} % a ${objetivo + MARGEN} %)`,
+    ).toBeLessThanOrEqual(MARGEN);
   }, 600_000);
 });
