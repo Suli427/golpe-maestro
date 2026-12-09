@@ -1290,6 +1290,10 @@
 .burbuja-acciones .flecha-tutorial {
   left: 72%;
 }
+/* La mano va centrada: la flecha, al centro. */
+.burbuja-mano .flecha-tutorial {
+  left: calc(50% - 7px);
+}
 
 /* Contador de descartes: abre la pila. Zona táctil de 44 px sin cambiar el texto. */
 .boton-descarte {
