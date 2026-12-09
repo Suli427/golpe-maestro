@@ -1589,3 +1589,12 @@
 .pagina-duelo:has(.duelo-escritorio) .modal {
   width: min(100%, 600px);
 }
+
+/* Botón de menú en la fila del rival (móvil y tableta) y arriba de la columna izquierda. */
+.fila-info .menu-duelo {
+  margin-right: 4px;
+}
+
+.columna-info > .menu-duelo {
+  align-self: flex-start;
+}

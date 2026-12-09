@@ -7,6 +7,7 @@ import type { Carta, TipoEnergia } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
 import { cartaUtil, conNombre, type DefinicionRun, type Escena, type EstadoRun } from '../../run';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
+import { BotonMenu } from '../BotonMenu';
 import { CartaVisible, ImagenCarta, PuntoEnergia, usePulsacion } from '../duelo/Cartas';
 import { useProgreso } from '../progreso/almacen';
 import { useRun } from './almacen';
@@ -216,6 +217,7 @@ export function Botin({
   const cumplidos = (ultimo?.cumplidos ?? 0) + (ultimo?.cumplidosSecretos ?? 0);
   return (
     <main className="pantalla escena-botin transicion">
+      <BotonMenu clase="menu-esquina" />
       <div className="columna-apretada">
         <span className="antetitulo antetitulo-dorado">Botín de {rival}</span>
         <h1>{botin.pendientes > 0 ? 'Elige qué te llevas' : 'Te llevas'}</h1>

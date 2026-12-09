@@ -1,5 +1,6 @@
-import { useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { AvisoFans } from "./AvisoFans";
+import { AVISO_RUN_GUARDADA, ContextoMenu } from "./BotonMenu";
 import { Duelo } from "./duelo/Duelo";
 import { Guarida } from "./guarida/Guarida";
 import { Inicio } from "./inicio/Inicio";
@@ -14,6 +15,21 @@ export function App() {
   const enDuelo = useRun((s) => s.enDuelo);
   const escena = useRun((s) => (s.run ? `${s.run.escena}-${s.run.resultado ?? ""}` : ""));
   const volver = () => setPantalla("inicio");
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  // Botón de menú: la run ya está guardada; se sale al inicio y se avisa. Si es el turno de la
+  // IA, el duelo se desmonta con su pausa y la IA sigue al continuar la run.
+  const irAlInicio = useCallback(() => {
+    const habiaRun = useRun.getState().run !== null;
+    useRun.getState().salir();
+    setPantalla("inicio");
+    setAviso(habiaRun ? AVISO_RUN_GUARDADA : null);
+  }, []);
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 5000);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   // Cada pantalla nueva (o escena de la run) empieza arriba, no donde se quedó la anterior.
   useLayoutEffect(() => {
@@ -24,10 +40,12 @@ export function App() {
   // Con una run en curso manda la run: su escena o su duelo.
   if (pantalla === "duelo" || (hayRun && enDuelo)) {
     return (
-      <div className="pagina pagina-duelo">
-        <Duelo />
-        <AvisoFans />
-      </div>
+      <ContextoMenu.Provider value={irAlInicio}>
+        <div className="pagina pagina-duelo">
+          <Duelo />
+          <AvisoFans />
+        </div>
+      </ContextoMenu.Provider>
     );
   }
 
@@ -38,9 +56,16 @@ export function App() {
   else contenido = <Inicio irA={setPantalla} />;
 
   return (
-    <div className="pagina pagina-aviso-fijo">
-      {contenido}
-      <AvisoFans />
-    </div>
+    <ContextoMenu.Provider value={irAlInicio}>
+      <div className="pagina pagina-aviso-fijo">
+        {contenido}
+        {aviso && !hayRun && (
+          <p className="aviso-breve" role="status">
+            {aviso}
+          </p>
+        )}
+        <AvisoFans />
+      </div>
+    </ContextoMenu.Provider>
   );
 }

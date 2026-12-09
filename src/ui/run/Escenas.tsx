@@ -6,6 +6,7 @@ import { conNombre, lineasVisibles, parrafos, type DefinicionRun, type Escena, t
 import { ListaObjetivos } from '../duelo/Paneles';
 import { FondoLugar } from './Ambiente';
 import { useRun } from './almacen';
+import { BotonMenu } from '../BotonMenu';
 import './escenas.css';
 
 /** Personaje con {nombre} ya sustituido (el protagonista se llama como el jugador). */
@@ -68,11 +69,14 @@ function Escenario({
           <IconoLugar />
           {def.lugares[escena.lugar]}
         </span>
-        {alSaltar && (
-          <button type="button" className="boton-saltar" onClick={alSaltar}>
-            Saltar escena
-          </button>
-        )}
+        <span className="escenario-botones">
+          {alSaltar && (
+            <button type="button" className="boton-saltar" onClick={alSaltar}>
+              Saltar escena
+            </button>
+          )}
+          <BotonMenu />
+        </span>
       </div>
       {retrato && (
         <div className="retrato-escena" role="img" aria-label={`Retrato de ${retrato.nombre}`}>

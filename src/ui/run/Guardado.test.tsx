@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { crearIA } from '../../ai';
 import { accionesLegalesDe, aplicarAccion, crearDuelo, quienActua, vistaJugador, type EstadoDuelo, type Resultado } from '../../engine';
@@ -6,6 +6,7 @@ import { escenaActual } from '../../run';
 import { MAZOS_RUN_A, cartasDe } from '../../story/mazos';
 import { RUN_A } from '../../story/runs';
 import { App } from '../App';
+import { AVISO_RUN_GUARDADA } from '../BotonMenu';
 import { leTocaALaIA, useDuelo } from '../duelo/almacen';
 import { HUMANO } from '../duelo/textos';
 import { CLAVE_PROGRESO, useProgreso } from '../progreso/almacen';
@@ -140,6 +141,42 @@ describe('Guardado de la run en curso', () => {
     if (resultado.tipo === 'victoria' && resultado.ganador === 0) expect(run.duelos).toHaveLength(1);
     else expect(run.reintentos).toBe(1);
     expect(leerGuardado().duelo).toBeNull();
+  });
+
+  it('el botón de menú sale al inicio en el turno de la IA y, al continuar, la partida sigue igual y la IA juega', async () => {
+    useRun.getState().empezar(def, 'Ladrona', {}, 5);
+    avanzarHasta('duelo');
+    act(() => useRun.getState().empezarDuelo());
+    jugar((e) => e.turno >= 4 && leTocaALaIA(e));
+    render(<App />);
+    const estadoAntes = JSON.parse(JSON.stringify(useDuelo.getState().estado)) as EstadoDuelo;
+    const historialAntes = useDuelo.getState().historial.map((l) => l.texto);
+
+    fireEvent.click(boton('Volver al inicio'));
+    // Sin confirmación: al inicio, con el aviso y la run guardada.
+    expect(useRun.getState().run).toBeNull();
+    expect(screen.getByText(AVISO_RUN_GUARDADA)).toBeInTheDocument();
+    expect(boton('Continuar run')).toBeInTheDocument();
+
+    recargarPagina();
+    fireEvent.click(boton('Continuar run'));
+    expect(useRun.getState().enDuelo).toBe(true);
+    expect(useDuelo.getState().estado).toEqual(estadoAntes);
+    expect(useDuelo.getState().historial.map((l) => l.texto)).toEqual(historialAntes);
+    // La IA sigue con su turno tras la pausa.
+    await waitFor(() => expect(useDuelo.getState().estado).not.toEqual(estadoAntes), { timeout: 3000 });
+  });
+
+  it('el botón de menú está en las escenas y vuelve a la misma escena al continuar', () => {
+    useRun.getState().empezar(def, 'Ladrona', {}, 5);
+    act(() => useRun.getState().continuar());
+    const escena = useRun.getState().run!.escena;
+    render(<App />);
+    fireEvent.click(boton('Volver al inicio'));
+    expect(screen.getByText(AVISO_RUN_GUARDADA)).toBeInTheDocument();
+    fireEvent.click(boton('Continuar run'));
+    expect(useRun.getState().run?.escena).toBe(escena);
+    expect(boton('Volver al inicio')).toBeInTheDocument();
   });
 
   it('reanuda una run guardada fuera del duelo en la misma escena y línea', () => {

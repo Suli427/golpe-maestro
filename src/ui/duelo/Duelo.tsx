@@ -25,6 +25,7 @@ import {
   PanelPreparacion,
   PanelRetirada,
 } from './Paneles';
+import { BotonMenu } from '../BotonMenu';
 import { useProgreso } from '../progreso/almacen';
 import { FondoPantalla } from '../run/Ambiente';
 import { COLOR_TIPO, HUMANO, IA } from './textos';
@@ -124,6 +125,7 @@ function InfoRival({ vista, conObjetivos = true }: { vista: VistaJugador; conObj
   const rival = vista.jugadores[IA];
   return (
     <div className="fila-info">
+      {conObjetivos && <BotonMenu clase="menu-duelo" />}
       <div className="info-jugador">
         <span className="nombre-jugador">{nombreRival}</span>
         <span className="info-secundaria">
@@ -687,6 +689,7 @@ export function Duelo() {
           {nombres.jugador} contra {nombres.rival}
         </h1>
         <aside className="columna-info" aria-label="Información de la partida">
+          <BotonMenu clase="menu-duelo" />
           <section className="tarjeta-info" aria-label="Rival">
             <InfoRival vista={vista} conObjetivos={false} />
           </section>

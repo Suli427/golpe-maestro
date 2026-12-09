@@ -20,6 +20,7 @@ import datosOrganizaciones from '../../story/organizaciones.json';
 import { RUNS } from '../../story/runs';
 import { BotonVolver } from '../BotonVolver';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
+import { BotonMenu } from '../BotonMenu';
 import { CartaVisible, PuntoEnergia } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { ChipReputacion } from '../inicio/ChipReputacion';
@@ -346,6 +347,7 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
 
   return (
     <main className="pantalla escena-mazo transicion">
+      <BotonMenu clase="menu-esquina" />
       <div className="columna-apretada">
         <span className="antetitulo antetitulo-dorado">Entre duelos</span>
         <h1>Tu mazo</h1>
