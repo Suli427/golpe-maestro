@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Resultado } from '../../engine';
+import { escenaActual } from '../../run';
+import { RUN_A } from '../../story/runs';
 import { App } from '../App';
 import { textoDe } from '../catalogo';
 import { useProgreso } from '../progreso/almacen';
@@ -324,5 +326,52 @@ describe('Run en la interfaz', () => {
     expect(screen.getByText('3 de 6 objetivos completados. 2 de 3 objetivos secretos completados.')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Medallas' })).toBeInTheDocument();
     expect(boton('Volver a la guarida')).toBeInTheDocument();
+  });
+});
+
+describe('Editor con la colección al máximo', () => {
+  beforeEach(() => {
+    useRun.getState().salir();
+    localStorage.clear();
+    useProgreso.getState().recargar();
+  });
+
+  it('si todas las cartas de la colección están al máximo de copias, se ve por qué no se puede añadir ninguna', () => {
+    // Semilla 8 con «Ganarte el puesto»: las dos cartas robadas a Toni son Bill, y el mazo ya lleva 2.
+    const def = RUN_A;
+    useRun.getState().empezar(def, NOMBRE, {}, 8);
+    for (let i = 0; i < 200; i++) {
+      const { run } = useRun.getState();
+      const escena = escenaActual(run!, def)!;
+      if (escena.tipo === 'mazo' && run!.duelos.length > 0) break;
+      act(() => {
+        const almacen = useRun.getState();
+        if (escena.tipo === 'decision') almacen.decidir('ganarte-puesto');
+        else if (escena.tipo === 'mazo') almacen.guardarMazo(run!.mazo, run!.tiposEnergia);
+        else if (escena.tipo === 'duelo') {
+          almacen.empezarDuelo();
+          useRun.getState().terminarDuelo({ tipo: 'victoria', ganador: 0, motivo: 'puntos' }, ['pendiente', 'pendiente', 'pendiente']);
+        } else if (escena.tipo === 'botin' && (run!.botinEnCurso?.pendientes ?? 0) > 0) almacen.elegirBotin(run!.botinEnCurso!.opciones[0]!);
+        else almacen.continuar();
+      });
+    }
+    expect(useRun.getState().run!.botin.map((id) => textoDe(id).nombre)).toEqual(['Bill', 'Bill']);
+    render(<App />);
+    const enColeccion = screen.getByRole('region', { name: 'En tu colección' });
+    const anadir = within(enColeccion).getAllByRole('button', { name: /^Añadir / });
+    expect(anadir.length).toBeGreaterThan(0);
+    // Cada carta dice por qué, también al lector de pantalla desde su botón.
+    for (const b of anadir) {
+      expect(b).toBeDisabled();
+      expect(b).toHaveAccessibleDescription(/ya llevas 2 con este nombre/);
+    }
+    // Y una línea corta explica el límite y cómo cambiar una carta.
+    expect(within(enColeccion).getByText(/Ya llevas 2 copias de Bill, el máximo por nombre/)).toHaveTextContent(
+      'quita antes una con el mismo nombre de tu mazo',
+    );
+    // Al quitar un Bill del mazo, la línea desaparece y ya se puede añadir.
+    fireEvent.click(within(screen.getByRole('region', { name: 'En tu mazo' })).getByRole('button', { name: 'Quitar Bill' }));
+    expect(within(enColeccion).queryByText(/el máximo por nombre/)).not.toBeInTheDocument();
+    expect(within(enColeccion).getByRole('button', { name: 'Añadir Bill' })).toBeEnabled();
   });
 });

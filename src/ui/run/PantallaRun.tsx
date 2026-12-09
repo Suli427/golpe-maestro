@@ -344,6 +344,9 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
   const alternarTipo = (t: TipoEnergia) =>
     setTipos((ts) => (ts.includes(t) ? ts.filter((x) => x !== t) : ts.length < 2 ? [...ts, t] : ts));
   const puedeAnadir = (id: string) => (enMazo[id] ?? 0) < (tengo[id] ?? 0) && (porNombre[cartaDeCatalogo(id).nombre] ?? 0) < MAX_COPIAS;
+  const alMaximo = (id: string) => (porNombre[cartaDeCatalogo(id).nombre] ?? 0) >= MAX_COPIAS;
+  // Ninguna carta de la colección se puede añadir: todas topan con el límite por nombre.
+  const todasAlMaximo = idsColeccion.length > 0 && idsColeccion.every(alMaximo);
 
   return (
     <main className="pantalla escena-mazo transicion">
@@ -444,28 +447,42 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
         {idsColeccion.length === 0 ? (
           <p className="nota">No te quedan cartas{filtro === 'todas' ? '' : ' de este tipo'} fuera del mazo.</p>
         ) : (
-          <ul className="lista-editor">
+          <>
+            {todasAlMaximo && (
+              <p className="nota">
+                Ya llevas {MAX_COPIAS} copias {idsColeccion.length === 1 ? `de ${textoDe(idsColeccion[0]!).nombre}` : 'de cada una'}, el máximo por nombre. Para meter otra, quita antes una con el mismo nombre de tu mazo.
+              </p>
+            )}
+            <ul className="lista-editor">
             {idsColeccion.map((id) => {
               const quedan = (tengo[id] ?? 0) - (enMazo[id] ?? 0);
               const nombre = textoDe(id).nombre;
-              const lleno = (porNombre[cartaDeCatalogo(id).nombre] ?? 0) >= MAX_COPIAS;
+              const lleno = alMaximo(id);
               return (
                 <li key={id} className="fila-editor fuera-mazo">
                   <CartaVisible id={id} clase="carta-editor" verDetalle={verDetalle}>
                     <span className="columna-apretada">
                       <span className="nombre-editor">{nombre}</span>
-                      <span className="texto-pequeno">
+                      <span className="texto-pequeno" id={`motivo-coleccion-${id}`}>
                         {lineaEditor(id)} · {lleno ? `ya llevas ${MAX_COPIAS} con este nombre` : `quedan ${quedan}`}
                       </span>
                     </span>
                   </CartaVisible>
-                  <button type="button" className="boton-copia" aria-label={`Añadir ${nombre}`} disabled={!puedeAnadir(id)} onClick={() => cambiar(id, 1)}>
+                  <button
+                    type="button"
+                    className="boton-copia"
+                    aria-label={`Añadir ${nombre}`}
+                    aria-describedby={lleno ? `motivo-coleccion-${id}` : undefined}
+                    disabled={!puedeAnadir(id)}
+                    onClick={() => cambiar(id, 1)}
+                  >
                     +
                   </button>
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          </>
         )}
       </section>
 
