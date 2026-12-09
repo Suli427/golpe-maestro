@@ -50,6 +50,26 @@ describe('Pantalla de duelo', () => {
     expect(screen.getByRole('button', { name: 'Retirar (2)' })).toBeDisabled();
   });
 
+  it('cada Pokémon es su carta completa con marcadores: PS, daño, Energías, estado y efecto temporal', () => {
+    montar(
+      { activo: { id: ID.hitmonchan, energias: ['Lucha', 'Lucha'], dano: 30, estados: { rotacion: 'dormido' } }, banca: [ID.machop], mano: [ID.rattata] },
+      { activo: NEUTRO },
+    );
+    const activo = screen.getByRole('button', { name: /^Hitmonchan, 40 de 70 PS, Dormido, 2 Energías/ });
+    // La imagen grande, entera (sin recorte), para el Activo; la pequeña para la Banca.
+    const imagen = activo.querySelector('img.carta-imagen')!;
+    expect(imagen.getAttribute('src')).toMatch(/_hires.png$/);
+    expect(screen.getByRole('button', { name: /^Machop/ }).querySelector('img')!.getAttribute('src')).not.toMatch(/_hires/);
+    const marcadores = activo.querySelector('.marcadores')!;
+    expect(marcadores).toHaveAttribute('aria-hidden', 'true');
+    expect(marcadores.querySelector('.marcador-ps')).toHaveTextContent('40/70 PS');
+    expect(marcadores.querySelector('.marcador-dano')).toHaveTextContent('−30');
+    expect(marcadores.querySelector('.marcador-estado')).toHaveTextContent('Dormido');
+    expect(marcadores.querySelectorAll('.punto-energia')).toHaveLength(2);
+    // Sin daño no hay marcador de daño.
+    expect(screen.getByRole('button', { name: /^Machop/ }).querySelector('.marcador-dano')).toBeNull();
+  });
+
   it('desde la página de inicio se entra al duelo y el aviso de fans sigue visible', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Duelo de prueba' }));

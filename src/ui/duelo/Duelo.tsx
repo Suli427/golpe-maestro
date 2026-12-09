@@ -164,7 +164,7 @@ function Rival({ vista }: { vista: VistaJugador }) {
               extra={efectosSobre(efectos, activo.carta)}
             />
             <div className="datos-activo-rival">
-              <span>Daño {activo.dano}</span>
+
               {debilidad && <span>Debilidad {debilidad}</span>}
             </div>
           </>

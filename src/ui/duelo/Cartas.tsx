@@ -181,7 +181,50 @@ interface PropsPokemon {
   extra?: ReactNode;
 }
 
-/** Un Pokémon en juego: nombre, PS, imagen, barra de vida, Energías y estados. */
+/**
+ * Marcadores sobre la mitad de abajo de una carta (zona de ataques y texto, que se lee en el
+ * detalle), para no tapar el nombre ni la ilustración: PS restantes con su barra y el daño,
+ * Energías unidas, estados especiales y efectos temporales.
+ */
+export function MarcadoresPokemon({ pokemon, ps }: { pokemon: PokemonEnJuego; ps: number }) {
+  const restante = Math.max(0, ps - pokemon.dano);
+  const porcentaje = Math.round((restante / ps) * 100);
+  const lista = estados(pokemon);
+  return (
+    <span className="marcadores" aria-hidden="true">
+      {(lista.length > 0 || pokemon.temporales.length > 0) && (
+        <span className="marcador-chips">
+          {lista.map((e) => (
+            <span key={e} className="marcador-estado">
+              {e}
+            </span>
+          ))}
+          {pokemon.temporales.map((t, i) => (
+            <span key={i} className="marcador-temporal">
+              {t.efecto === 'masDano' ? '+10' : '−20'}
+            </span>
+          ))}
+        </span>
+      )}
+      {pokemon.energias.length > 0 && (
+        <span className="marcador-energias">
+          <Energias energias={pokemon.energias} />
+        </span>
+      )}
+      <span className="marcador-vida">
+        <span className="barra-vida">
+          <span style={{ width: `${porcentaje}%`, background: porcentaje > 50 ? '#4CAF50' : porcentaje > 25 ? '#F2B544' : '#E8643C' }} />
+        </span>
+        <span className="marcador-ps">
+          {restante}/{ps} PS
+        </span>
+        {pokemon.dano > 0 && <span className="marcador-dano">−{pokemon.dano}</span>}
+      </span>
+    </span>
+  );
+}
+
+/** Un Pokémon en juego: la carta completa (63:88) con sus marcadores encima. */
 export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, atenuado, alTocar, alDetalle, extra }: PropsPokemon) {
   const carta = cartaDeCatalogo(id) as CartaPokemon;
   const nombre = textoDe(id).nombre;
@@ -189,7 +232,6 @@ export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, ate
   const pulsacion = usePulsacion(alTocar, alDetalle);
   const lista = estados(pokemon);
   const color = COLOR_TIPO[carta.tipos[0] ?? 'Incoloro'];
-  const porcentaje = Math.round((restante / carta.ps) * 100);
   return (
     <button
       type="button"
@@ -197,22 +239,11 @@ export function PokemonEnJuegoVisual({ pokemon, id, tamano, destino, propio, ate
       style={{ borderColor: destino ? undefined : color }}
       aria-label={`${nombre}, ${restante} de ${carta.ps} PS${lista.length ? `, ${lista.join(', ')}` : ''}${
         pokemon.energias.length ? `, ${pokemon.energias.length} Energías` : ''
-      }`}
+      }${pokemon.temporales.map((t) => (t.efecto === 'masDano' ? ', +10 al daño' : ', −20 al daño recibido')).join('')}`}
       {...pulsacion}
     >
-      <span className="pokemon-cabecera">
-        <span className="pokemon-nombre">{nombre}</span>
-        <span className="pokemon-ps">{restante} PS</span>
-      </span>
-      {tamano === 'activo' && <ImagenCarta id={id} clase="pokemon-imagen" />}
-      <span className="barra-vida" aria-hidden="true">
-        <span style={{ width: `${porcentaje}%`, background: porcentaje > 50 ? '#4CAF50' : porcentaje > 25 ? '#F2B544' : '#E8643C' }} />
-      </span>
-      <Energias energias={pokemon.energias} />
-      {lista.length > 0 && <span className="insignia-estado">{lista.join(' · ')}</span>}
-      {pokemon.temporales.length > 0 && (
-        <span className="insignia-objeto">{pokemon.temporales.map((t) => (t.efecto === 'masDano' ? '+10' : '−20')).join(' ')}</span>
-      )}
+      <ImagenCarta id={id} grande={tamano === 'activo'} clase="carta-imagen" />
+      <MarcadoresPokemon pokemon={pokemon} ps={carta.ps} />
       {extra}
     </button>
   );
@@ -258,7 +289,7 @@ export function CartaMano({ id, seleccionada, llega, jugable, subtitulo, alTocar
       aria-label={`${nombre} (${subtitulo})${jugable ? '' : ', no se puede jugar ahora'}`}
       {...pulsacion}
     >
-      <ImagenCarta id={id} clase="carta-mano-imagen" />
+      <ImagenCarta id={id} clase="carta-imagen" />
       <span className="carta-mano-tipo">{subtitulo}</span>
     </button>
   );

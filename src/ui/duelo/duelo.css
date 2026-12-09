@@ -1,6 +1,10 @@
 /* Pantalla de duelo: primero móvil (390 px), centrada con ancho máximo en escritorio. */
 
 .duelo {
+  /* Ancho de las cartas: móvil por defecto; las disposiciones anchas los cambian. */
+  --ancho-activo: 120px;
+  --ancho-banca: 76px;
+  --ancho-mano: 64px;
   --fondo: #0e1320;
   --panel: #172033;
   --panel-claro: #222d44;
@@ -100,16 +104,17 @@
   gap: 8px;
 }
 
+/* Carta completa (63:88): la imagen entera, con los marcadores encima. */
 .pokemon {
   position: relative;
   box-sizing: border-box;
+  aspect-ratio: 63 / 88;
+  padding: 0;
   background: var(--panel);
   border: 2px solid var(--borde);
-  border-radius: 8px;
-  padding: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  border-radius: 7px;
+  display: block;
+  flex: none;
   text-align: left;
   user-select: none;
   -webkit-user-select: none;
@@ -117,17 +122,12 @@
 }
 
 .pokemon-activo {
-  width: 108px;
-  min-height: 134px;
-  flex: none;
+  width: var(--ancho-activo);
 }
 
 .pokemon-banca {
-  width: 64px;
-  min-height: 68px;
+  width: var(--ancho-banca);
   border-radius: 6px;
-  padding: 4px;
-  justify-content: space-between;
 }
 
 .pokemon.es-propio {
@@ -154,41 +154,14 @@
   }
 }
 
-.pokemon-cabecera {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.pokemon-banca .pokemon-cabecera {
-  flex-direction: column;
-}
-
-.pokemon-nombre {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.pokemon-banca .pokemon-nombre {
-  font-size: 10px;
-}
-
-.pokemon-ps {
-  font-size: 10px;
-  color: var(--texto-suave);
-  white-space: nowrap;
-}
-
-.pokemon-imagen {
+.carta-imagen {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 56px;
-  object-fit: cover;
-  object-position: 50% 18%;
-  border-radius: 4px;
-  background: var(--panel-claro);
+  height: 100%;
+  object-fit: contain;
+  border-radius: 5px;
+  display: flex;
 }
 
 .imagen-hueco {
@@ -202,10 +175,6 @@
   background: var(--panel-claro);
   border-radius: 4px;
   box-sizing: border-box;
-}
-
-.pokemon-imagen.imagen-hueco {
-  height: 56px;
 }
 
 .barra-vida {
@@ -235,33 +204,85 @@
   flex: none;
 }
 
-.insignia-estado {
+/* Marcadores en la mitad de abajo de la carta (no tapan el nombre ni la ilustración). */
+.marcadores {
   position: absolute;
-  top: -9px;
-  right: -9px;
-  background: #9a5bd6;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 600;
-  padding: 3px 6px;
-  border-radius: 10px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  pointer-events: none;
 }
-
-.insignia-objeto {
-  position: absolute;
-  bottom: -8px;
-  right: -6px;
-  background: var(--dorado);
-  color: #1a1405;
+.marcador-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 3px;
+}
+.marcador-estado,
+.marcador-temporal {
   font-size: 9px;
   font-weight: 700;
-  padding: 2px 5px;
+  line-height: 1;
+  padding: 3px 5px;
   border-radius: 8px;
+}
+.marcador-estado {
+  background: #9a5bd6;
+  color: #fff;
+}
+.marcador-temporal {
+  background: var(--dorado);
+  color: #1a1405;
+}
+.marcador-energias {
+  align-self: flex-start;
+  margin-left: 3px;
+  padding: 2px 3px;
+  border-radius: 8px;
+  background: rgba(14, 19, 32, 0.85);
+}
+.marcador-vida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 4px;
+  padding: 0 4px 3px;
+  border-radius: 0 0 5px 5px;
+  background: rgba(14, 19, 32, 0.88);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.marcador-vida .barra-vida {
+  flex: 1 0 100%;
+  height: 3px;
+  margin: 0 -4px 1px;
+  border-radius: 0;
+}
+.marcador-ps {
+  color: var(--texto);
+  white-space: nowrap;
+}
+.marcador-dano {
+  color: #ff8a80;
+  white-space: nowrap;
+}
+.pokemon-banca .marcador-vida {
+  font-size: 9px;
+}
+.pokemon-activo .marcador-vida {
+  font-size: 12px;
 }
 
 .hueco-banca {
-  width: 64px;
-  min-height: 68px;
+  width: var(--ancho-banca);
+  aspect-ratio: 63 / 88;
   box-sizing: border-box;
   border-radius: 6px;
   border: 1.5px dashed var(--borde);
@@ -539,8 +560,8 @@
 .carta-mano {
   position: relative;
   flex: none;
-  width: 64px;
-  height: 89px;
+  width: var(--ancho-mano);
+  aspect-ratio: 63 / 88;
   padding: 0;
   border-radius: 6px;
   border: 2px solid var(--borde);
@@ -559,13 +580,6 @@
 
 .carta-mano.no-jugable {
   opacity: 0.55;
-}
-
-.carta-mano-imagen {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: flex;
 }
 
 .carta-mano-tipo {
