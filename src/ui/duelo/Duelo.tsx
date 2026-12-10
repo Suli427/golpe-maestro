@@ -1,6 +1,6 @@
 // Pantalla de duelo: tú contra la IA. Solo pinta la vista del humano y sus acciones legales.
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import tutorial from '../../story/tutorial.json';
 import type { CartaPokemon } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
@@ -9,7 +9,7 @@ import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
 import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
 import type { EfectoVisual } from './efectos';
-import { useDisposicion } from './disposicion';
+import { ajustarCompacto, useDisposicion } from './disposicion';
 import { accionesUtiles, guiaDelTurno, motivoAtaque } from './guia';
 import { PanelDecision } from './PanelDecision';
 import {
@@ -595,7 +595,7 @@ function PanelDetalle({ vista }: { vista: VistaJugador }) {
         <>
           <h2 className="panel-detalle-titulo">{textoDe(id).nombre}</h2>
           <div className="panel-detalle-cuerpo">
-            <ContenidoDetalle id={id} />
+            <ContenidoDetalle id={id} imagenFlexible />
           </div>
         </>
       ) : (
@@ -603,6 +603,38 @@ function PanelDetalle({ vista }: { vista: VistaJugador }) {
       )}
     </section>
   );
+}
+
+/**
+ * Barra de «Retirar» y «Terminar turno»: fija abajo en móvil y tableta, y debajo de la mano en
+ * escritorio. El consejo del tutorial sobre ella sale encima, sin mover nada.
+ */
+function BarraAcciones({ vista, legales, burbuja }: { vista: VistaJugador; legales: readonly Accion[]; burbuja: ReactNode }) {
+  return (
+    <div className="barra-acciones">
+      {burbuja}
+      <Acciones vista={vista} legales={legales} />
+    </div>
+  );
+}
+
+/**
+ * Columna derecha de escritorio sin scroll: tras cada pintado y al cambiar de tamaño, sube el nivel
+ * compacto (letra del detalle y banda de guía) solo si el contenido no cabe.
+ */
+function useAjusteCompacto() {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) ajustarCompacto(ref.current);
+  });
+  useEffect(() => {
+    const elemento = ref.current;
+    if (!elemento || typeof ResizeObserver === 'undefined') return;
+    const observador = new ResizeObserver(() => ajustarCompacto(elemento));
+    observador.observe(elemento);
+    return () => observador.disconnect();
+  }, []);
+  return ref;
 }
 
 /** Panel inferior que toca según la fase. */
@@ -646,6 +678,7 @@ export function Duelo() {
     consejo?.ancla === ancla && <BurbujaTutorial key={consejo.titulo} consejo={consejo} arriba={arriba} />;
   const disposicion = useDisposicion();
   const senalar = useDuelo((s) => s.senalar);
+  const refAccion = useAjusteCompacto();
 
   // Turno de la IA: una acción cada PAUSA_IA_MS, para que se pueda seguir en la franja.
   useEffect(() => {
@@ -710,22 +743,23 @@ export function Duelo() {
           onFocus={(e) => senalarDesde(e.target)}
           onBlur={() => senalar(null)}
         >
-          <Rival vista={vista} conInfo={false} />
-          <Franja vista={vista} />
-          <Propio vista={vista} legales={legales} burbuja={null} conAtaques={false} />
-          {burbuja('propio')}
-          <ZonaYPuntos vista={vista} legales={legales} conInfo={false} />
-          {burbuja('zona')}
+          <div className="tablero-escritorio">
+            <Rival vista={vista} conInfo={false} />
+            <Franja vista={vista} />
+            <Propio vista={vista} legales={legales} burbuja={null} conAtaques={false} />
+            {burbuja('propio')}
+            <ZonaYPuntos vista={vista} legales={legales} conInfo={false} />
+            {burbuja('zona')}
+          </div>
           {burbuja('mano', true)}
           <Mano vista={vista} legales={legales} abanico />
+          <BarraAcciones vista={vista} legales={legales} burbuja={burbuja('acciones', true)} />
         </div>
-        <aside className="columna-accion" aria-label="Tus acciones">
+        <aside className="columna-accion" aria-label="Tus acciones" ref={refAccion}>
           <BandaGuia vista={vista} legales={legales} />
           <PanelDetalle vista={vista} />
           {activo && <BotonesAtaque vista={vista} legales={legales} activo={activo} />}
           {burbuja('ataques')}
-          <Acciones vista={vista} legales={legales} />
-          {burbuja('acciones')}
         </aside>
         {capas}
         {detalle && conPanel && <DetalleCarta id={detalle} />}
@@ -748,8 +782,7 @@ export function Duelo() {
       {burbuja('zona')}
       <Mano vista={vista} legales={legales} />
       {burbuja('mano')}
-      <Acciones vista={vista} legales={legales} />
-      {burbuja('acciones')}
+      <BarraAcciones vista={vista} legales={legales} burbuja={burbuja('acciones', true)} />
       {capas}
       {detalle && <DetalleCarta id={detalle} />}
     </div>

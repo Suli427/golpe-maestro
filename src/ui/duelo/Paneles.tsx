@@ -389,13 +389,20 @@ export function DetalleCarta({ id, alCerrar }: { id: string; alCerrar?: () => vo
 }
 
 /** Imagen grande y texto (traducido si existe) de una carta: el modal y el panel de escritorio. */
-export function ContenidoDetalle({ id }: { id: string }) {
+/** Con `imagenFlexible` (panel de escritorio), la imagen ocupa el espacio libre y es lo primero que se encoge. */
+export function ContenidoDetalle({ id, imagenFlexible = false }: { id: string; imagenFlexible?: boolean }) {
   const carta = cartaDeCatalogo(id);
   const texto = textoDe(id);
   return (
     <>
       {!texto.enEspanol && <p className="aviso-ingles">Texto en inglés: esta carta aún no tiene traducción completa.</p>}
-      <ImagenCarta id={id} grande clase="detalle-imagen" />
+      {imagenFlexible ? (
+        <div className="detalle-imagen-marco">
+          <ImagenCarta id={id} grande clase="detalle-imagen" />
+        </div>
+      ) : (
+        <ImagenCarta id={id} grande clase="detalle-imagen" />
+      )}
       {carta.categoria === 'Pokémon' && (
         <dl className="detalle-datos">
           <div>

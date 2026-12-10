@@ -1,10 +1,14 @@
 /* Pantalla de duelo: primero móvil (390 px), centrada con ancho máximo en escritorio. */
 
 .duelo {
-  /* Ancho de las cartas: móvil por defecto; las disposiciones anchas los cambian. */
-  --ancho-activo: 120px;
-  --ancho-banca: 76px;
-  --ancho-mano: 64px;
+  /*
+   * Ancho de las cartas: móvil por defecto (las disposiciones anchas los cambian). Depende también
+   * del alto: hasta la Zona de Energía todo cabe encima de la barra de botones, y el scroll que
+   * quede es solo para ver la mano entera. Con 390×844, unos 100 px el Activo.
+   */
+  --ancho-activo: clamp(84px, calc((100dvh - 420px) / 4.45), 120px);
+  --ancho-banca: calc(var(--ancho-activo) * 0.63);
+  --ancho-mano: calc(var(--ancho-activo) * 0.53);
   --fondo: #0e1320;
   --panel: #172033;
   --panel-claro: #222d44;
@@ -321,6 +325,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* La Banca rival, algo más pequeña que la tuya (móvil y tableta). */
+.duelo:not(.duelo-escritorio) .zona-rival {
+  --ancho-banca: calc(var(--ancho-activo) * 0.55);
 }
 
 /* --- Franja de eventos --- */
@@ -1295,6 +1304,44 @@
   left: calc(50% - 7px);
 }
 
+/* --- Barra de «Retirar» y «Terminar turno» --- */
+
+.barra-acciones {
+  position: relative;
+}
+
+/* Su consejo sale encima, sin mover nada, con la flecha hacia «Terminar turno». */
+.barra-acciones > .burbuja-tutorial {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  margin: 0;
+  z-index: 6;
+}
+
+.barra-acciones > .burbuja-acciones .flecha-tutorial {
+  left: 72%;
+}
+
+/* Móvil y tableta: fija abajo, encima del aviso de fans, siempre a mano. */
+.duelo:not(.duelo-escritorio) {
+  padding-bottom: 76px;
+}
+
+.duelo:not(.duelo-escritorio) .barra-acciones {
+  position: fixed;
+  left: 50%;
+  bottom: var(--alto-aviso);
+  transform: translateX(-50%);
+  width: min(100%, 480px);
+  box-sizing: border-box;
+  padding: 8px 14px;
+  background: rgba(14, 19, 32, 0.94);
+  border-top: 1px solid var(--borde);
+  z-index: 8;
+}
+
 /* Contador de descartes: abre la pila. Zona táctil de 44 px sin cambiar el texto. */
 .boton-descarte {
   display: inline-flex;
@@ -1350,9 +1397,7 @@
 
 @media (min-width: 768px) {
   .duelo {
-    --ancho-activo: 170px;
-    --ancho-banca: 110px;
-    --ancho-mano: 88px;
+    --ancho-activo: clamp(96px, calc((100dvh - 480px) / 4.45), 170px);
     max-width: 760px;
     gap: 8px;
   }
@@ -1366,24 +1411,70 @@
   .modal {
     width: min(100%, 560px);
   }
+  .duelo:not(.duelo-escritorio) .barra-acciones {
+    width: min(100%, 760px);
+  }
   /* La flecha del consejo «propio» señala al centro del Activo. */
   .burbuja-propio .flecha-tutorial {
     left: 78px;
   }
 }
 
+/*
+ * Tableta horizontal (1024×768 y parecidas): la Banca junto al Activo, como en escritorio, y las
+ * cartas según el alto, para jugar un turno entero sin desplazarse.
+ */
+@media (min-width: 768px) and (orientation: landscape) {
+  .duelo.duelo-tableta {
+    --ancho-activo: clamp(90px, calc((100dvh - 400px) / 3.55), 170px);
+    max-width: 900px;
+  }
+  .duelo-tableta .zona-rival,
+  .duelo-tableta .zona-propia {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .duelo-tableta .zona-rival {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  /* El nombre y los puntos del rival, en su propia línea. */
+  .duelo-tableta .zona-rival > .fila-info {
+    flex-basis: 100%;
+  }
+  .duelo-tableta .zona-rival .fila-banca {
+    order: 1;
+  }
+  .duelo-tableta .fila-activo-propio {
+    flex: 1 1 auto;
+    max-width: 480px;
+  }
+  .duelo-tableta .barra-acciones {
+    width: min(100%, 900px);
+  }
+}
+
 /* --- Escritorio (1200 px o más): tres columnas a toda la pantalla --- */
 
 .duelo.duelo-escritorio {
-  /* Crecen con la pantalla hasta unos 200 px el Activo y 130 la Banca (con 1920 px). */
-  --ancho-activo: clamp(150px, 10.5vw, 200px);
-  --ancho-banca: clamp(96px, 6.8vw, 130px);
-  --ancho-mano: clamp(84px, 5.8vw, 110px);
-  --alto-columna: calc(100vh - var(--alto-aviso, 48px) - 32px);
+  /*
+   * Las cartas crecen con el ancho y con el alto de la ventana: el tablero, la mano y los botones
+   * caben siempre sin scroll. Con 1920×1080, unos 200 px el Activo y 130 la Banca.
+   */
+  --ancho-activo: clamp(96px, min(10.5vw, calc((100dvh - var(--alto-aviso) - 270px) / 3.6)), 200px);
+  --ancho-banca: calc(var(--ancho-activo) * 0.65);
+  --ancho-mano: calc(var(--ancho-activo) * 0.55);
   max-width: none;
+  /* Justo la ventana menos el aviso de fans: sin scroll de página. */
+  height: calc(100dvh - var(--alto-aviso));
+  flex: none;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(320px, 380px);
-  align-items: start;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
   gap: 24px;
   padding: 16px 24px;
   box-sizing: border-box;
@@ -1391,18 +1482,29 @@
 
 .columna-info,
 .columna-accion {
-  position: sticky;
-  top: 16px;
-  max-height: var(--alto-columna);
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  min-height: 0;
 }
 
+.columna-info {
+  overflow-y: auto;
+}
+
+/* Columna derecha: entera sin scroll; el detalle se queda con el espacio libre. */
 .columna-accion {
   overflow-y: auto;
   padding: 2px 4px 2px 2px;
+}
+
+.columna-accion > * {
+  flex: none;
+}
+
+.columna-accion > .panel-detalle {
+  flex: 1 1 0;
 }
 
 .tarjeta-info {
@@ -1458,8 +1560,31 @@
 .columna-tablero {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
+  min-height: 0;
+}
+
+/* El tablero ocupa lo que dejan la mano y los botones, que van siempre abajo y a la vista. */
+.tablero-escritorio {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+  /* Solo en ventanas muy bajas (por debajo de unos 700 px): último recurso. */
+  overflow-y: auto;
+}
+
+.columna-tablero > .mano,
+.columna-tablero > .barra-acciones {
+  flex: none;
+}
+
+.columna-tablero > .barra-acciones {
+  width: min(100%, 520px);
+  align-self: center;
 }
 
 .duelo-escritorio .fila-activo-propio,
@@ -1571,22 +1696,105 @@
 }
 
 .panel-detalle-cuerpo {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.panel-detalle .detalle-imagen {
-  max-width: 260px;
+/*
+ * La imagen del detalle ocupa el alto libre (sin recorte, 63:88) y es lo primero que se encoge,
+ * hasta 120 px; el texto nunca se corta.
+ */
+.detalle-imagen-marco {
+  flex: 1 1 0;
+  min-height: 120px;
+  container-type: size;
+  display: flex;
+  justify-content: center;
 }
 
-.duelo-escritorio .columna-accion .ataques {
-  flex: none;
+.detalle-imagen-marco .detalle-imagen {
+  height: min(100cqh, calc(100cqw * 88 / 63));
+  width: auto;
+  max-width: none;
+  aspect-ratio: 63 / 88;
+  border-radius: 10px;
 }
 
-.duelo-escritorio .columna-accion .fila-acciones {
-  margin-top: 0;
-  position: relative;
+.detalle-imagen-marco .detalle-imagen.imagen-hueco {
+  width: min(100cqw, calc(100cqh * 63 / 88));
+  height: auto;
+}
+
+/* Niveles compactos (ajustarCompacto): primero letra algo menor y banda más apretada. */
+.columna-accion[data-compacto='1'],
+.columna-accion[data-compacto='2'] {
+  gap: 8px;
+}
+
+.columna-accion[data-compacto='1'] .banda-guia,
+.columna-accion[data-compacto='2'] .banda-guia {
+  padding: 5px 10px;
+  gap: 4px;
+}
+
+.columna-accion[data-compacto='1'] .panel-detalle,
+.columna-accion[data-compacto='2'] .panel-detalle {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.columna-accion[data-compacto='1'] .panel-detalle-cuerpo {
+  gap: 8px;
+}
+
+.columna-accion[data-compacto='1'] .detalle-bloque {
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.columna-accion[data-compacto='1'] .detalle-bloque h3 {
+  font-size: 13px;
+}
+
+.columna-accion[data-compacto='2'] .banda-frase {
+  font-size: 12px;
+}
+
+.columna-accion[data-compacto='2'] .pasos-turno {
+  font-size: 9px;
+}
+
+.columna-accion[data-compacto='2'] .paso-turno {
+  padding: 1px 6px;
+}
+
+.columna-accion[data-compacto='2'] .panel-detalle-titulo {
+  font-size: 16px;
+}
+
+.columna-accion[data-compacto='2'] .panel-detalle-cuerpo {
+  gap: 6px;
+}
+
+.columna-accion[data-compacto='2'] .detalle-datos {
+  font-size: 11px;
+  gap: 4px;
+}
+
+.columna-accion[data-compacto='2'] .detalle-bloque {
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.columna-accion[data-compacto='2'] .detalle-bloque h3 {
+  font-size: 12.5px;
+  margin-bottom: 2px;
+}
+
+.columna-accion[data-compacto='2'] .ataques {
+  gap: 4px;
 }
 
 .pagina-duelo:has(.duelo-escritorio) .hoja,

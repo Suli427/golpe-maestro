@@ -418,9 +418,18 @@ describe('Disposición según el ancho', () => {
     const acciones = screen.getByRole('complementary', { name: 'Tus acciones' });
     expect(within(info).getByRole('region', { name: 'Historial' })).toBeInTheDocument();
     expect(within(info).getByText(RIVAL.nombre)).toBeInTheDocument();
-    // Los ataques y «Terminar turno», a la derecha.
+    // Los ataques, a la derecha; «Retirar» y «Terminar turno», en el centro debajo de la mano.
     expect(within(acciones).getByRole('button', { name: /^Atacar con Puñetazo/ })).toBeEnabled();
-    expect(within(acciones).getByRole('button', { name: 'Terminar turno' })).toBeInTheDocument();
+    expect(within(acciones).queryByRole('button', { name: 'Terminar turno' })).not.toBeInTheDocument();
+    const terminar = screen.getByRole('button', { name: 'Terminar turno' });
+    const barra = terminar.closest('.barra-acciones')!;
+    expect(barra.parentElement).toHaveClass('columna-tablero');
+    expect(barra.previousElementSibling).toHaveClass('mano');
+    expect(within(barra as HTMLElement).getByRole('button', { name: /^Retirar/ })).toBeInTheDocument();
+    // La confirmación de «Terminar turno» se abre ahí mismo.
+    fireEvent.click(terminar);
+    expect(within(barra as HTMLElement).getByRole('alertdialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir jugando' }));
     const detalle = within(acciones).getByRole('region', { name: 'Detalle de la carta' });
     // Sin nada señalado, tu Activo.
     expect(within(detalle).getByRole('heading', { name: 'Hitmonchan' })).toBeInTheDocument();
@@ -443,6 +452,8 @@ describe('Disposición según el ancho', () => {
     const { container } = montar({ activo: ID.hitmonchan, mano: [ID.rattata] }, { activo: NEUTRO });
     expect(container.querySelector('.duelo-tableta')).not.toBeNull();
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    // Los botones, en la barra (fija abajo por CSS).
+    expect(screen.getByRole('button', { name: 'Terminar turno' }).closest('.barra-acciones')).not.toBeNull();
   });
 
   it('las burbujas del tutorial quedan junto a lo que explican en móvil y en escritorio', () => {
@@ -486,7 +497,7 @@ describe('Disposición según el ancho', () => {
       vista.unmount();
       return posiciones;
     };
-    expect(recorrer()).toEqual(['unica:tras fila-zona', 'unica:tras zona-propia', 'unica:tras mano', 'unica:tras fila-activo-propio', 'unica:tras fila-acciones']);
+    expect(recorrer()).toEqual(['unica:tras fila-zona', 'unica:tras zona-propia', 'unica:tras mano', 'unica:tras fila-activo-propio', 'unica:antes de fila-acciones']);
     localStorage.clear();
     useProgreso.getState().recargar();
     simularAncho(1920);
@@ -495,7 +506,7 @@ describe('Disposición según el ancho', () => {
       'tablero:tras zona-propia',
       'tablero:antes de mano',
       'accion:tras ataques',
-      'accion:tras fila-acciones',
+      'tablero:antes de fila-acciones',
     ]);
   });
 });

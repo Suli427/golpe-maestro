@@ -38,3 +38,25 @@ function suscribir(avisar: () => void): () => void {
 export function useDisposicion(): Disposicion {
   return useSyncExternalStore(suscribir, actual, () => 'movil');
 }
+
+/** Niveles compactos de la columna derecha de escritorio: 0 normal; 1 y 2, letra y banda más apretadas. */
+export const NIVELES_COMPACTO = 2;
+
+/** Lo que ajustarCompacto necesita de un elemento (en los tests, un objeto falso). */
+export interface ElementoAjustable {
+  dataset: Record<string, string | undefined>;
+  readonly scrollHeight: number;
+  readonly clientHeight: number;
+}
+
+/**
+ * Prueba los niveles de menos a más compacto y se queda con el primero en que el contenido cabe
+ * (`data-compacto`); si no cabe ni con el último, lo deja y la columna hace scroll. Devuelve el nivel.
+ */
+export function ajustarCompacto(elemento: ElementoAjustable): number {
+  for (let nivel = 0; nivel <= NIVELES_COMPACTO; nivel++) {
+    elemento.dataset.compacto = String(nivel);
+    if (elemento.scrollHeight <= elemento.clientHeight) return nivel;
+  }
+  return NIVELES_COMPACTO;
+}
