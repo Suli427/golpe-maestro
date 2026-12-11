@@ -15,6 +15,8 @@ export const COLOR_TIPO: Record<TipoEnergia, string> = {
   Rayo: '#F2C230',
   Psíquico: '#9A5BD6',
   Lucha: '#B5713C',
+  Oscuro: '#5B5F7A',
+  Metálico: '#A3ADB8',
   Incoloro: '#C9C9C9',
 };
 

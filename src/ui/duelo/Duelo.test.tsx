@@ -71,9 +71,12 @@ describe('Pantalla de duelo', () => {
     expect(screen.getByRole('button', { name: /^Machop/ }).querySelector('.marcador-dano')).toBeNull();
   });
 
-  it('desde la página de inicio se entra al duelo y el aviso de fans sigue visible', () => {
+  it('desde la página de inicio se entra al duelo y el aviso de fans sigue visible', async () => {
     render(<App />);
+    // El botón carga antes la época del catálogo (aquí ya cargada): el duelo llega tras esperarla.
+    // (Con temporizadores falsos, basta con dejar pasar las promesas pendientes.)
     fireEvent.click(screen.getByRole('button', { name: 'Duelo de prueba' }));
+    await act(async () => {});
     expect(screen.getByText(RIVAL.nombre)).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toHaveTextContent(/proyecto de fans no oficial/i);
     expect(screen.getByRole('region', { name: 'Prepara tu equipo' })).toBeInTheDocument();

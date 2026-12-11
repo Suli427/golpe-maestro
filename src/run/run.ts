@@ -2,7 +2,8 @@
 // del mazo. Funciones puras: reciben el estado y devuelven el siguiente; la aleatoriedad usa
 // el RNG con semilla guardado en el estado.
 
-import type { Carta, TipoEnergia } from '../cards/catalogo';
+import type { Carta, Epoca, TipoEnergia } from '../cards/catalogo';
+import { epocaDeSerie } from '../cards/datos';
 import type { ConfigDuelo, ModificadoresJugador, Resultado } from '../engine';
 import { validarMazo } from '../engine/mazo';
 import { barajar, crearRng, enteroEntre, siguiente, type EstadoRng } from '../engine/rng';
@@ -95,6 +96,11 @@ function seguir(run: EstadoRun, def: DefinicionRun, destino?: string): EstadoRun
   const actual = def.escenas[run.escena];
   const id = destino ?? actual?.siguiente;
   return irA(run, def, id ? indiceDe(def, id) : run.escena + 1);
+}
+
+/** Épocas del catálogo que usa la run (las de sus series): hay que cargarlas antes de jugarla. */
+export function epocasDeRun(def: DefinicionRun): Epoca[] {
+  return [...new Set(def.series.map(epocaDeSerie))];
 }
 
 /** ¿Puede entrar la carta en una run de esta definición? (sus series son las de la época). */

@@ -4,9 +4,11 @@
 
 import { useCallback, useState, type FormEvent } from 'react';
 import type { TipoEnergia } from '../../cards/catalogo';
+import { TIPOS_ZONA } from '../../cards/datos';
 import { MAX_COPIAS, TAMANO_MAZO } from '../../engine/mazo';
 import {
   MAX_NOMBRE,
+  epocasDeRun,
   validarMazoRun,
   validarNombre,
   type DefinicionRun,
@@ -21,6 +23,7 @@ import { RUNS } from '../../story/runs';
 import { BotonVolver } from '../BotonVolver';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { BotonMenu } from '../BotonMenu';
+import { ConEpocas } from '../ConEpocas';
 import { CartaVisible, PuntoEnergia } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { ChipReputacion } from '../inicio/ChipReputacion';
@@ -33,7 +36,8 @@ import { Decision, Dialogo, Narracion, PrevioDuelo } from './Escenas';
 import { FilaMedallas, FinRun } from './FinRun';
 import './run.css';
 
-const TIPOS_ZONA: TipoEnergia[] = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha'];
+/** Orden de los tipos en el editor (todas las épocas; los filtros solo salen si hay cartas de ese tipo). */
+const ORDEN_TIPOS: readonly TipoEnergia[] = TIPOS_ZONA.ex;
 
 /** Franja con el fondo del primer lugar de la run y una etiqueta encima. */
 function BannerLugar({ def, etiqueta }: { def: DefinicionRun; etiqueta?: string }) {
@@ -53,7 +57,12 @@ function BannerLugar({ def, etiqueta }: { def: DefinicionRun; etiqueta?: string 
 export function SeleccionRun({ alSalir }: { alSalir: () => void }) {
   const [elegida, setElegida] = useState<DefinicionRun | null>(null);
   const progreso = useProgreso((s) => s.progreso);
-  if (elegida) return <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />;
+  if (elegida)
+    return (
+      <ConEpocas epocas={epocasDeRun(elegida)}>
+        <NombreProtagonista def={elegida} alVolver={() => setElegida(null)} alEmpezar={alSalir} />
+      </ConEpocas>
+    );
   const completadas = progreso.runsCompletadas;
   return (
     <>
@@ -315,7 +324,7 @@ function ordenEditor(a: string, b: string): number {
   const ca = cartaDeCatalogo(a);
   const cb = cartaDeCatalogo(b);
   const grupo = (c: typeof ca) => (c.categoria === 'Pokémon' ? 0 : c.categoria === 'Entrenador' ? 1 : 2);
-  const tipo = (c: typeof ca) => (c.categoria === 'Pokémon' ? [...TIPOS_ZONA, 'Incoloro'].indexOf(c.tipos[0] ?? 'Incoloro') : 0);
+  const tipo = (c: typeof ca) => (c.categoria === 'Pokémon' ? [...ORDEN_TIPOS, 'Incoloro'].indexOf(c.tipos[0] ?? 'Incoloro') : 0);
   return grupo(ca) - grupo(cb) || tipo(ca) - tipo(cb) || textoDe(a).nombre.localeCompare(textoDe(b).nombre, 'es');
 }
 
@@ -333,7 +342,7 @@ function filtroDe(id: string): Exclude<Filtro, 'todas'> {
   return c.categoria === 'Pokémon' ? (c.tipos[0] ?? 'Incoloro') : 'apoyo';
 }
 
-const ORDEN_FILTROS: Exclude<Filtro, 'todas'>[] = [...TIPOS_ZONA, 'Incoloro', 'apoyo'];
+const ORDEN_FILTROS: Exclude<Filtro, 'todas'>[] = [...ORDEN_TIPOS, 'Incoloro', 'apoyo'];
 
 function etiquetaFiltro(f: Filtro): string {
   return f === 'todas' ? 'Todas' : f === 'apoyo' ? 'Entrenadores y Energías' : f;
@@ -350,6 +359,9 @@ function lineaEditor(id: string): string {
 function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tipo: 'mazo' }>; run: EstadoRun; verDetalle: VerDetalle }) {
   const guardar = useRun((s) => s.guardarMazo);
   const erroresGuardado = useRun((s) => s.errores);
+  const def = useRun((s) => s.def);
+  // Tipos que puede generar la Zona en la época de la run (Oscuro y Metálico desde EX).
+  const tiposZona = TIPOS_ZONA[def ? (epocasDeRun(def)[0] ?? 'original') : 'original'];
   const [enMazo, setEnMazo] = useState(() => contar(run.mazo));
   const [tipos, setTipos] = useState<TipoEnergia[]>(run.tiposEnergia);
   const [filtro, setFiltro] = useState<Filtro>('todas');
@@ -409,7 +421,7 @@ function EditorMazo({ escena, run, verDetalle }: { escena: Extract<Escena, { tip
           Zona de Energía · 1 o 2 tipos
         </h2>
         <div className="tipos-zona">
-          {TIPOS_ZONA.map((t) => (
+          {tiposZona.map((t) => (
             <button key={t} type="button" className="chip-tipo" aria-pressed={tipos.includes(t)} onClick={() => alternarTipo(t)}>
               <span className="punto-decorativo" aria-hidden="true">
                 <PuntoEnergia tipo={t} tamano={12} />

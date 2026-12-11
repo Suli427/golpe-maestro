@@ -3,7 +3,9 @@
 
 import { FondoPantalla } from '../run/Ambiente';
 import { useCallback, useState } from 'react';
+import { epocasDe } from '../../cards/datos';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
+import { ConEpocas, useEpocas } from '../ConEpocas';
 import { CartaVisible } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { CARTAS_ROBABLES, useProgreso } from '../progreso/almacen';
@@ -11,19 +13,55 @@ import './coleccion.css';
 
 const GRUPO = { Pokémon: 0, Entrenador: 1, Energía: 2 } as const;
 
-/** Orden de la colección: Pokémon, Entrenadores y Energías; dentro, por serie y número. */
-const ORDENADAS = [...CARTAS_ROBABLES].sort((a, b) => {
-  const ca = cartaDeCatalogo(a);
-  const cb = cartaDeCatalogo(b);
-  return (
-    GRUPO[ca.categoria] - GRUPO[cb.categoria] ||
-    ca.serie.localeCompare(cb.serie) ||
-    Number.parseInt(ca.numero, 10) - Number.parseInt(cb.numero, 10)
-  );
-});
+/** Épocas del catálogo de todas las cartas robables: se cargan al desplegar la colección. */
+const EPOCAS_ROBABLES = epocasDe(CARTAS_ROBABLES);
+
+let ordenadas: string[] | null = null;
+/**
+ * Orden de la colección: Pokémon, Entrenadores y Energías; dentro, por serie y número. Necesita
+ * las cartas cargadas, así que se calcula la primera vez que se despliega.
+ */
+function ordenadasPorCatalogo(): string[] {
+  ordenadas ??= [...CARTAS_ROBABLES].sort((a, b) => {
+    const ca = cartaDeCatalogo(a);
+    const cb = cartaDeCatalogo(b);
+    return (
+      GRUPO[ca.categoria] - GRUPO[cb.categoria] ||
+      ca.serie.localeCompare(cb.serie) ||
+      Number.parseInt(ca.numero, 10) - Number.parseInt(cb.numero, 10)
+    );
+  });
+  return ordenadas;
+}
 
 /** Miniaturas que se ven con la colección plegada. */
 const MINIATURAS = 6;
+
+/** Todas las cartas robables, en su orden; necesita sus épocas cargadas (va dentro de ConEpocas). */
+function RejillaColeccion({ conjunto, verDetalle }: { conjunto: ReadonlySet<string>; verDetalle: (id: string) => void }) {
+  return (
+    <ul className="rejilla-coleccion transicion" id="rejilla-coleccion">
+      {ordenadasPorCatalogo().map((id) => (
+        <li key={id}>
+          {conjunto.has(id) ? (
+            <CartaVisible id={id} clase="carta-coleccion" verDetalle={verDetalle}>
+              <span className="nombre-coleccion">{textoDe(id).nombre}</span>
+            </CartaVisible>
+          ) : (
+            <span className="carta-coleccion silueta" role="img" aria-label="Carta sin robar">
+              <span className="silueta-carta" aria-hidden="true">
+                ???
+              </span>
+              <span className="nombre-coleccion" aria-hidden="true">
+                ???
+              </span>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function Coleccion() {
   const robadas = useProgreso((s) => s.progreso.coleccion);
@@ -31,10 +69,13 @@ export function Coleccion() {
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   const conjunto = new Set(robadas);
-  const cuantas = ORDENADAS.filter((id) => conjunto.has(id)).length;
-  const porcentaje = ORDENADAS.length === 0 ? 0 : Math.round((100 * cuantas) / ORDENADAS.length);
-  // Las últimas robadas primero; el resto de miniaturas, huecos «???».
-  const recientes = robadas.filter((id) => conjunto.has(id)).slice(-MINIATURAS).reverse();
+  const cuantas = CARTAS_ROBABLES.filter((id) => conjunto.has(id)).length;
+  const porcentaje = CARTAS_ROBABLES.length === 0 ? 0 : Math.round((100 * cuantas) / CARTAS_ROBABLES.length);
+  // Las últimas robadas primero; el resto de miniaturas, huecos «???» (también mientras se
+  // cargan las cartas de su época).
+  const ultimas = robadas.filter((id) => conjunto.has(id)).slice(-MINIATURAS).reverse();
+  const [cargaMiniaturas] = useEpocas(epocasDe(ultimas));
+  const recientes = cargaMiniaturas === 'lista' ? ultimas : [];
   return (
     <section className="coleccion" aria-labelledby="titulo-coleccion">
       <FondoPantalla lugar="escondite" clase="fondo-seccion" />
@@ -44,7 +85,7 @@ export function Coleccion() {
             Colección
           </span>
           <span className="contador-coleccion">
-            {cuantas} de {ORDENADAS.length} robadas
+            {cuantas} de {CARTAS_ROBABLES.length} robadas
           </span>
         </span>
         <span className="barra" aria-hidden="true">
@@ -65,26 +106,9 @@ export function Coleccion() {
         <span className="pista-coleccion">{abierta ? 'Ocultar la colección' : 'Ver toda la colección'}</span>
       </button>
       {abierta && (
-        <ul className="rejilla-coleccion transicion" id="rejilla-coleccion">
-          {ORDENADAS.map((id) => (
-            <li key={id}>
-              {conjunto.has(id) ? (
-                <CartaVisible id={id} clase="carta-coleccion" verDetalle={setDetalle}>
-                  <span className="nombre-coleccion">{textoDe(id).nombre}</span>
-                </CartaVisible>
-              ) : (
-                <span className="carta-coleccion silueta" role="img" aria-label="Carta sin robar">
-                  <span className="silueta-carta" aria-hidden="true">
-                    ???
-                  </span>
-                  <span className="nombre-coleccion" aria-hidden="true">
-                    ???
-                  </span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <ConEpocas epocas={EPOCAS_ROBABLES}>
+          <RejillaColeccion conjunto={conjunto} verDetalle={setDetalle} />
+        </ConEpocas>
       )}
       {detalle && <DetalleCarta id={detalle} alCerrar={cerrar} />}
     </section>

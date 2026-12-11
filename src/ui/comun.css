@@ -612,3 +612,15 @@
     animation: none;
   }
 }
+
+/* Aviso mientras se carga una época del catálogo (ConEpocas). */
+.carga-cartas {
+  margin: 24px auto;
+  padding: 16px;
+  max-width: 480px;
+  text-align: center;
+  color: #9aa6bd;
+}
+.carga-cartas button {
+  margin-top: 12px;
+}

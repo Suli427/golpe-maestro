@@ -16,10 +16,12 @@ import {
   type ConfigDuelo,
   type EstadoDuelo,
   type IdJugador,
+  type Jugador,
   type Participante,
   type Resultado,
   type VistaJugador,
 } from '../../engine';
+import { crearRng } from '../../engine/rng';
 import {
   SEGUIMIENTO_INICIAL,
   cartasPropias,
@@ -130,6 +132,46 @@ function derivar(estado: EstadoDuelo) {
   return { estado, vista: vistaJugador(estado, HUMANO), legales: accionesLegalesDe(estado, HUMANO) };
 }
 
+/**
+ * Estado vacío antes del primer duelo. El almacén se crea al importarse, antes de que se cargue
+ * ninguna época del catálogo, así que no monta el duelo de prueba hasta `iniciar` (el duelo solo
+ * se pinta después de `iniciar` o `restaurar`).
+ */
+function sinDuelo(): EstadoDuelo {
+  const jugador = (): Jugador => ({
+    mazo: [],
+    mano: [],
+    descarte: [],
+    activo: null,
+    banca: [],
+    tiposEnergia: ['Lucha'],
+    energiaDisponible: null,
+    energiaSiguiente: 'Lucha',
+    puntos: 0,
+    preparado: false,
+    haRetirado: false,
+    partidarioJugado: false,
+    energiaEspecialJugada: false,
+    poderesUsados: [],
+  });
+  return {
+    definiciones: {},
+    instancias: {},
+    jugadores: [jugador(), jugador()],
+    primerJugador: 0,
+    jugadorActual: 0,
+    turno: 0,
+    fase: 'preparacion',
+    pendientesSustituir: [],
+    trasSustituir: null,
+    cola: [],
+    contexto: null,
+    decision: null,
+    resultado: null,
+    rng: crearRng(1),
+  };
+}
+
 /** ¿Debe actuar la IA? */
 export function leTocaALaIA(estado: EstadoDuelo): boolean {
   return estado.fase !== 'terminado' && quienActua(estado).includes(IA);
@@ -161,7 +203,7 @@ export const useDuelo = create<AlmacenDuelo>()((set, get) => {
     });
   };
 
-  const inicial = crearDuelo({ mazos: [JUGADOR.mazo, RIVAL.mazo], tiposEnergia: [JUGADOR.tiposEnergia, RIVAL.tiposEnergia], semilla: 1 });
+  const inicial = sinDuelo();
 
   return {
     ...derivar(inicial),

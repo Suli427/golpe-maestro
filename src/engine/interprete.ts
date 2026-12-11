@@ -4,7 +4,7 @@
 
 import type { TipoEnergia } from '../cards/catalogo';
 import type { RefPokemon, RequisitoEntrenador, Seleccion, FiltroCarta, FiltroPokemon, Lado, Paso } from '../cards/efectos';
-import { basicoDeFase2 } from '../cards/evoluciones';
+import { basicoDeFase2, epocaDeSerie } from '../cards/datos';
 import { REGISTRO, definicionAtaque } from '../cards/registro';
 import { aplicarDanoPrincipal, ataqueEnCurso, prepararDano } from './ataque';
 import {
@@ -23,7 +23,7 @@ import {
 } from './consultas';
 import { AccionInvalida } from './errores';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
-import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, puntosPorKO } from './reglas';
+import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, estadoQueAnulaPoder, puntosPorKO } from './reglas';
 import { barajar } from './rng';
 import type {
   ContextoEfecto,
@@ -71,7 +71,8 @@ function resolverRef(estado: EstadoDuelo, ctx: ContextoEfecto, ref: RefPokemon):
 
 /** ¿Se puede poner la Fase 2 `fase2` (instancia) sobre este Pokémon con Pokémon Breeder? */
 function admiteFase2(estado: EstadoDuelo, pokemon: PokemonEnJuego, fase2: string): boolean {
-  const basico = basicoDeFase2(definicionDe(estado, fase2).nombre);
+  const definicion = definicionDe(estado, fase2);
+  const basico = basicoDeFase2(definicion.nombre, epocaDeSerie(definicion.serie));
   const carta = cartaDe(estado, pokemon.carta);
   return (
     basico !== null &&
@@ -478,8 +479,9 @@ export function motivoNoUsarPoder(estado: EstadoDuelo, indice: IdJugador, uid: s
   const carta = cartaDe(estado, uid);
   const definicion = REGISTRO[carta.id]?.poderes?.[poder];
   if (!definicion || definicion.tipo !== 'activo') return `${carta.nombre} no tiene un Poder Pokémon que se pueda usar.`;
-  // Regla de la época: no funciona si está Dormido, Confundido o Paralizado.
-  if (pokemon.estados.rotacion !== null) return `${definicion.nombre} no se puede usar: ${carta.nombre} está ${pokemon.estados.rotacion}.`;
+  // Regla de la época de cada tipo de Poder (estadoQueAnulaPoder).
+  const anula = estadoQueAnulaPoder(carta.poderes[poder]?.tipo ?? 'Poder Pokémon', pokemon.estados);
+  if (anula !== null) return `${definicion.nombre} no se puede usar: ${carta.nombre} está ${anula}.`;
   if (definicion.limite && jugador.poderesUsados.includes(claveUso(uid, poder, definicion.limite, definicion.nombre))) {
     return `${definicion.nombre} ya se usó este turno.`;
   }

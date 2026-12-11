@@ -421,12 +421,20 @@ export function ContenidoDetalle({ id, imagenFlexible = false }: { id: string; i
             <dt>Retirada</dt>
             <dd>{carta.costeRetirada}</dd>
           </div>
+          {carta.esEx && (
+            <div>
+              <dt>Puntos</dt>
+              <dd>2 (Pokémon-ex)</dd>
+            </div>
+          )}
         </dl>
       )}
       {carta.categoria === 'Pokémon' &&
-        texto.poderes.map((p) => (
+        texto.poderes.map((p, i) => (
           <div key={p.nombre} className="detalle-bloque">
-            <h3>Poder Pokémon: {p.nombre}</h3>
+            <h3>
+              {carta.poderes[i]?.tipo ?? 'Poder Pokémon'}: {p.nombre}
+            </h3>
             <p>{p.texto}</p>
           </div>
         ))}

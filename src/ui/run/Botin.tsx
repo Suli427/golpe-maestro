@@ -117,9 +117,12 @@ function DetalleElegida({ id, tipos }: { id: string; tipos: readonly TipoEnergia
       </div>
       <div className="textos-carta">
         {carta.categoria === 'Pokémon' &&
-          texto.poderes.map((p) => (
+          texto.poderes.map((p, i) => (
             <p key={p.nombre}>
-              <b>Poder Pokémon: {p.nombre}</b> · {p.texto}
+              <b>
+                {carta.poderes[i]?.tipo ?? 'Poder Pokémon'}: {p.nombre}
+              </b>{' '}
+              · {p.texto}
             </p>
           ))}
         {carta.categoria === 'Pokémon' &&

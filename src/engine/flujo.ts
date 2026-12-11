@@ -5,7 +5,7 @@ import type { TipoEnergia } from '../cards/catalogo';
 import type { EstadoEspecial } from '../cards/efectos';
 import { REGISTRO } from '../cards/registro';
 import { cartaDe, cartasUnidas, duenoDe, enJuego, otro } from './consultas';
-import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, puntosPorKO } from './reglas';
+import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, estadoQueAnulaPoder, puntosPorKO } from './reglas';
 import { enteroEntre, lanzarMoneda, type EstadoRng } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
 
@@ -99,14 +99,13 @@ export function hacerDano(
 /** Efectos que se disparan cuando un ataque rival hace daño: Strikes Back y Destiny Bond. */
 function reaccionarAlDano(estado: EstadoDuelo, pokemon: PokemonEnJuego, atacante: PokemonEnJuego, origen: string): void {
   const carta = cartaDe(estado, pokemon.carta);
-  // Poderes pasivos; regla de la época: no funcionan si está Dormido, Confundido o Paralizado.
-  if (pokemon.estados.rotacion === null) {
-    for (const poder of Object.values(REGISTRO[carta.id]?.poderes ?? {})) {
-      if (poder.tipo !== 'pasivo') continue;
-      registrar(estado, { tipo: 'poder', jugador: duenoDe(pokemon.carta), pokemon: pokemon.carta, poder: poder.nombre });
-      // Daño del poder: sin Debilidad, y no es daño de ataque (Defender y las protecciones no lo evitan).
-      hacerDano(estado, atacante, poder.efecto.cantidad, 'poder');
-    }
+  // Poderes pasivos, con la regla de la época de su tipo (estadoQueAnulaPoder).
+  for (const [i, poder] of Object.entries(REGISTRO[carta.id]?.poderes ?? {})) {
+    if (poder.tipo !== 'pasivo') continue;
+    if (estadoQueAnulaPoder(carta.poderes[Number(i)]?.tipo ?? 'Poder Pokémon', pokemon.estados) !== null) continue;
+    registrar(estado, { tipo: 'poder', jugador: duenoDe(pokemon.carta), pokemon: pokemon.carta, poder: poder.nombre });
+    // Daño del poder: sin Debilidad, y no es daño de ataque (Defender y las protecciones no lo evitan).
+    hacerDano(estado, atacante, poder.efecto.cantidad, 'poder');
   }
   // Destiny Bond: si el daño de un ataque lo deja fuera de combate, el atacante también queda KO.
   const destino = pokemon.efectos.destinoCompartido;

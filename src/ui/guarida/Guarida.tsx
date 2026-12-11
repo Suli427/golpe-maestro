@@ -8,7 +8,9 @@ import { MEJORAS, NIVELES_BOLSILLO, SIN_MEDALLAS, siguienteNivelBolsillo, tieneM
 import { cartasEstrella } from '../../run';
 import datosGuarida from '../../story/guarida.json';
 import { RUNS } from '../../story/runs';
+import { epocasDe } from '../../cards/datos';
 import { BotonVolver } from '../BotonVolver';
+import { ConEpocas } from '../ConEpocas';
 import { CartaVisible } from '../duelo/Cartas';
 import { DetalleCarta } from '../duelo/Paneles';
 import { ChipReputacion } from '../inicio/ChipReputacion';
@@ -120,6 +122,7 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
         <h2 id="titulo-vitrina" className="antetitulo">
           Vitrina de trofeos
         </h2>
+        <ConEpocas epocas={epocasDe(progreso.estrellas)}>
         <div className="ficha ficha-hundida vitrina">
           {RUNS.map(({ definicion }) => {
             const medallas = progreso.medallas[definicion.id] ?? SIN_MEDALLAS;
@@ -151,6 +154,7 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
             <p>Próximas organizaciones: {datosGuarida.avisoRuns.charAt(0).toLocaleLowerCase('es') + datosGuarida.avisoRuns.slice(1)}</p>
           </div>
         </div>
+        </ConEpocas>
       </section>
 
       <VerTutorial />

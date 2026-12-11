@@ -1,8 +1,8 @@
 // Ayudas para los tests del motor: cartas del catálogo y estados montados a mano.
 // Solo se importa desde los tests.
 
-import datosCatalogo from '../../../data/era-original.json';
-import type { Carta, CartaPokemon, Catalogo, TipoEnergia } from '../../cards/catalogo';
+import type { Carta, CartaPokemon, TipoEnergia } from '../../cards/catalogo';
+import { cartaPorId } from '../../cards/datos';
 import { REGISTRO } from '../../cards/registro';
 import type { Accion } from '../acciones';
 import { nuevoPokemon } from '../consultas';
@@ -10,7 +10,6 @@ import { aplicarAccion as aplicarAccionMotor, crearDuelo as crearDueloMotor, typ
 import { crearRng, lanzarMoneda } from '../rng';
 import type { EstadoDuelo, Estados, Evento, IdJugador, Jugador, PokemonEnJuego } from '../tipos';
 
-const catalogo = datosCatalogo as Catalogo;
 
 /**
  * Estado de los tests: el del motor más el registro acumulado de todos sus eventos.
@@ -31,9 +30,7 @@ export function aplicarAccion(estado: EstadoDuelo, accion: Accion): EstadoPrueba
 }
 
 export function carta(id: string): Carta {
-  const encontrada = catalogo.cartas.find((c) => c.id === id);
-  if (!encontrada) throw new Error(`No existe la carta ${id}`);
-  return encontrada;
+  return cartaPorId(id);
 }
 
 export function pokemon(id: string): CartaPokemon {

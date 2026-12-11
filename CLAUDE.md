@@ -16,6 +16,7 @@ El diseño completo está en `docs/diseno.md`.
   - Traducciones `manual` de la era original: consultar primero los nombres oficiales en español en WikiDex (https://www.wikidex.net), tanto de la carta como de sus ataques y Poderes (p. ej. Golpe de viento, Super Poción, PoderPlus, Energía Incolora Doble). Solo si WikiDex no lo tiene, traducción natural con la terminología oficial del TCG.
   - Cartas sin edición en español (WikiDex lo indica; p. ej. toda la expansión Team Rocket salvo Energía Arcoíris): el nombre de la carta se deja en inglés, como en WikiDex, y se traducen los textos y los nombres de ataques y Poderes.
   - La interfaz muestra el español si existe y si no el inglés (`textoVisible` en `src/cards/catalogo.ts`).
+  - Carga por época (`src/cards/datos.ts`): cada archivo de época (y la capa de español) se importa de forma dinámica solo cuando hace falta (`cargarEpocas`), para que el paquete inicial no crezca con cada run. Las consultas (`cartaPorId`, `traduccionDe`, `basicoDeFase2`) son síncronas y leen lo cargado; pedir una carta de una época sin cargar lanza un error. La interfaz espera con `ConEpocas`/`useEpocas` (`src/ui/ConEpocas.tsx`, «Cargando cartas…» y «Reintentar» si falla): la run y su duelo (`epocasDeRun`), la selección de run al elegir una, el duelo de prueba, la colección al desplegarla (y sus miniaturas), la vitrina y la run guardada del inicio (`epocasRunGuardada`; hasta que carga, «Nueva run» está desactivado y `leerRunGuardada` devuelve null sin borrar nada). En los tests están todas cargadas (`src/setupTests.ts`; `descargarEpoca` solo para tests). Nada lee cartas al importar un módulo: el almacén del duelo empieza vacío (`sinDuelo`) y los mazos del duelo de prueba se leen al pedirlos. Paquete inicial: 670 kB (160 kB gzip) antes y 445 kB (133 kB gzip) después; la era original son 192 kB aparte y la EX, 253 kB.
 - Despliegue estático en Vercel; sin backend; guardado en localStorage con número de versión
 
 ## Estructura
@@ -29,7 +30,7 @@ src/
   progreso/ progreso entre runs: reputación, mejoras, medallas y validación de lo guardado (TypeScript puro)
   story/    runs y escenas en JSON (run-a.json, run-a-mazos.json; runs.ts las une) y textos de la guarida (guarida.json)
   ui/       pantallas: guarida, selección de run, escena, duelo (ui/duelo: almacén Zustand, pantalla y paneles; ui/run: almacén y pantallas de la run; ui/coleccion: colección de cartas robadas; ui/inicio: pantalla de inicio; ui/progreso: almacén del progreso; ui/guarida: guarida)
-data/       catálogo de cartas por época (era-original.json), generado (no editar a mano);
+data/       catálogo de cartas por época (era-original.json, era-ex.json), generado (no editar a mano);
             traducciones-es.json es la excepción: las entradas "manual" se escriben a mano
 scripts/    script de volcado del catálogo
 ```
@@ -112,6 +113,17 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
   - Conversion 1: la Debilidad cambiada dura mientras el Pokémon siga Activo y sin evolucionar. Conversion 2 no hace nada, porque la Resistencia se ignora.
   - Leek Slap: queda agotado al usarlo, aunque falle por la moneda o por Confundido, mientras Farfetch'd siga en juego (también si pasa por la Banca).
 - Si una carta no se puede adaptar con sentido, no entra en el catálogo.
+- Época EX (run B: Team Aqua y Team Magma), decisiones de la fase B1:
+  - Series `ex1` a `ex4` (Ruby & Sapphire, Sandstorm, Dragon, Team Magma vs Team Aqua), en `data/era-ex.json`. Solo `ex1` tuvo edición en español («Rubí & Zafiro»); en `ex2` a `ex4` el nombre de la carta se queda en inglés y se traducen los textos y los nombres de ataques y Poderes.
+  - Tipos Oscuro y Metálico (nombres del TCG en español según WikiDex): como en Pocket, son tipos básicos que puede generar la Zona (`TIPOS_ZONA` por época en `src/cards/datos.ts`; el editor ofrece los de la época de la run). Las Energías especiales Darkness Energy y Metal Energy de `ex1` son cartas aparte (pendientes). Buzzap sigue ofreciendo los 6 tipos de su época.
+  - Doble tipo: la Debilidad se aplica si coincide cualquiera de los tipos del atacante (+20 una sola vez); para la Zona y los filtros por tipo cuentan los dos.
+  - Pokémon-ex (`esEx` en el catálogo): 2 puntos al quedar fuera de combate (`puntosPorKO`); el detalle lo indica.
+  - Poderes (`estadoQueAnulaPoder` en `src/engine/reglas.ts`, tipo impreso en el catálogo y en el detalle): «Poké-Power» y «Poké-Body», en inglés como en WikiDex. Un Poké-Power no funciona con ningún estado especial (tampoco Envenenado ni Quemado); un Poké-Body funciona siempre. El Poder Pokémon de la era original sigue con su regla.
+  - Los Partidarios ya existen en la época: el subtipo impreso del catálogo (Partidario, Objeto, Herramienta, Estadio, Máquina Técnica) manda; no se aplica la regla de la ilustración.
+  - Conspirator (Aqua y Magma): hasta 2 Básicos del equipo, sin la parte de Energía.
+  - Power Saver (Team Aqua's Kyogre, Team Magma's Groudon): el ataque se puede usar con 3 o más Pokémon del equipo en juego, contando los dos lados y al propio Kyogre o Groudon.
+  - Entran los dos Hideout (Estadios).
+  - Pendientes: Team Aqua Belt y Team Magma Belt (Herramientas), las dos Technical Machine 01, Archie y Maxie (evolución jugada como Básico), Aqua Energy, Magma Energy y Double Rainbow Energy (comodines), las Energías especiales de `ex1` y las mecánicas nuevas de los Pokémon de los equipos (daño al Pokémon elegido, estados al final del siguiente turno rival, cambio antes del daño, Dark Lift). No encajan con Pocket: Hydro Reverse, Magma Spurt, Self Charge y Auxiliary Light (usan Energía básica en la mano o el mazo). Los Pokémon sin equipo de `ex1` a `ex4` se clasifican cuando se elijan los mazos.
 
 ## Reglas del proyecto
 
@@ -176,7 +188,7 @@ Toda carta usada en una run debe pertenecer a una serie de su época. Validarlo 
 - `npm run test:todo`: todos los tests, también los largos (`vitest --mode todo`): partidas completas, IA contra IA, coherencia de `motivoAtaque` y equilibrio. Se marcan con `itLargo` y `describeLargo` de `src/testsLargos.ts`
 - `npm run lint`: oxlint
 - `npm run build`: comprobación de tipos y build de producción
-- `npm run cartas`: regenera `data/era-original.json` y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
+- `npm run cartas`: regenera los catálogos de cada época (`data/era-original.json`, `data/era-ex.json`) y `data/traducciones-es.json` (conserva las traducciones `manual`) y muestra un resumen por serie
 
 ## Forma de trabajar
 

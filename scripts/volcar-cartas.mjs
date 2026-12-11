@@ -1,4 +1,6 @@
-// Volcado del catálogo de cartas de la era original (run A, Team Rocket).
+// Volcado del catálogo de cartas, un archivo por época: data/era-original.json (run A, Team
+// Rocket) y data/era-ex.json (run B, Team Aqua y Team Magma). La interfaz carga cada época
+// solo cuando la necesita.
 //
 // - Datos base en inglés: repositorio PokemonTCG/pokemon-tcg-data, fijado a un commit
 //   para que regenerar el catálogo dé siempre el mismo resultado.
@@ -15,18 +17,39 @@ const COMMIT_DATOS = '90f27d0e14cefe48ccb2b8922a7a356b2fcf0072';
 const URL_DATOS = `https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/${COMMIT_DATOS}`;
 const URL_TCGDEX = 'https://api.tcgdex.net/v2/es';
 
-const SERIES = [
-  { id: 'base1', nombre: 'Edición Básica' },
-  { id: 'base2', nombre: 'Jungla' },
-  { id: 'base3', nombre: 'Fósil' },
-  { id: 'base5', nombre: 'Team Rocket' },
+/**
+ * Épocas del catálogo y sus series. Los nombres de las series son los de su edición en español
+ * según WikiDex; las que no se publicaron en español conservan el nombre inglés.
+ */
+const EPOCAS = [
+  {
+    epoca: 'original',
+    archivo: 'era-original.json',
+    series: [
+      { id: 'base1', nombre: 'Edición Básica' },
+      { id: 'base2', nombre: 'Jungla' },
+      { id: 'base3', nombre: 'Fósil' },
+      { id: 'base5', nombre: 'Team Rocket' },
+    ],
+  },
+  {
+    epoca: 'ex',
+    archivo: 'era-ex.json',
+    series: [
+      { id: 'ex1', nombre: 'Rubí & Zafiro' },
+      { id: 'ex2', nombre: 'Sandstorm' },
+      { id: 'ex3', nombre: 'Dragon' },
+      { id: 'ex4', nombre: 'Team Magma vs Team Aqua' },
+    ],
+  },
 ];
+const SERIES = EPOCAS.flatMap((e) => e.series);
 
 const CONCURRENCIA = 8;
 const TIEMPO_LIMITE_MS = 20_000;
 const REINTENTOS = 2;
 
-const RUTA_CATALOGO = fileURLToPath(new URL('../data/era-original.json', import.meta.url));
+const rutaDatos = (archivo) => fileURLToPath(new URL(`../data/${archivo}`, import.meta.url));
 const RUTA_TRADUCCIONES = fileURLToPath(new URL('../data/traducciones-es.json', import.meta.url));
 
 // --- Normalización de valores del inglés a los nombres internos en español ---
@@ -38,10 +61,23 @@ const TIPOS = {
   Lightning: 'Rayo',
   Psychic: 'Psíquico',
   Fighting: 'Lucha',
+  Darkness: 'Oscuro',
+  Metal: 'Metálico',
   Colorless: 'Incoloro',
 };
 const FASES = { Basic: 'Básico', 'Stage 1': 'Fase 1', 'Stage 2': 'Fase 2' };
-const TIPOS_PODER = { 'Pokémon Power': 'Poder Pokémon' };
+const TIPOS_PODER = { 'Pokémon Power': 'Poder Pokémon', 'Poké-Power': 'Poké-Power', 'Poké-Body': 'Poké-Body' };
+/**
+ * Subtipos de Entrenador de la época EX. En la era original no hay subtipos (salvo «Rocket's
+ * Secret Machine», que se conserva tal cual).
+ */
+const SUBTIPOS_ENTRENADOR = {
+  Supporter: 'Partidario',
+  Item: 'Objeto',
+  'Pokémon Tool': 'Herramienta',
+  Stadium: 'Estadio',
+  'Technical Machine': 'Máquina Técnica',
+};
 const SUBTIPOS_ENERGIA = { Basic: 'Básica', Special: 'Especial' };
 
 function traducirValor(tabla, valor, contexto) {
@@ -68,14 +104,17 @@ function convertirCarta(c, serie) {
   };
 
   if (c.supertype === 'Pokémon') {
-    const subtipos = c.subtypes ?? [];
-    if (subtipos.length !== 1) throw new Error(`${c.id}: subtipos inesperados ${subtipos}`);
+    // La fase va primero; los Pokémon-ex llevan además el subtipo «ex» (dan 2 puntos).
+    const [fase, ...resto] = c.subtypes ?? [];
+    const esEx = resto.length === 1 && resto[0] === 'ex';
+    if (fase === undefined || (resto.length > 0 && !esEx)) throw new Error(`${c.id}: subtipos inesperados ${c.subtypes}`);
     return {
       ...comun,
       categoria: 'Pokémon',
+      ...(esEx ? { esEx: true } : {}),
       ps: Number(c.hp),
       tipos: c.types.map((t) => traducirValor(TIPOS, t, `${c.id}.types`)),
-      fase: traducirValor(FASES, subtipos[0], `${c.id}.subtypes`),
+      fase: traducirValor(FASES, fase, `${c.id}.subtypes`),
       evolucionaDe: c.evolvesFrom ?? null,
       poderes: (c.abilities ?? []).map((a) => ({
         nombre: a.name,
@@ -100,7 +139,7 @@ function convertirCarta(c, serie) {
     return {
       ...comun,
       categoria: 'Entrenador',
-      subtipo: c.subtypes?.[0] ?? null,
+      subtipo: c.subtypes?.[0] === undefined ? null : (SUBTIPOS_ENTRENADOR[c.subtypes[0]] ?? c.subtypes[0]),
       texto: (c.rules ?? []).join('\n'),
     };
   }
@@ -269,18 +308,20 @@ async function main() {
     }
   }
 
-  const catalogo = {
-    epoca: 'original',
-    fuente: {
-      datos: 'https://github.com/PokemonTCG/pokemon-tcg-data',
-      commit: COMMIT_DATOS,
-      espanol: 'https://tcgdex.dev',
-    },
-    series: seriesCatalogo,
-    cartas,
-  };
-
-  await writeFile(RUTA_CATALOGO, JSON.stringify(catalogo, null, 2) + '\n');
+  for (const { epoca, archivo, series } of EPOCAS) {
+    const ids = new Set(series.map((s) => s.id));
+    const catalogo = {
+      epoca,
+      fuente: {
+        datos: 'https://github.com/PokemonTCG/pokemon-tcg-data',
+        commit: COMMIT_DATOS,
+        espanol: 'https://tcgdex.dev',
+      },
+      series: seriesCatalogo.filter((s) => ids.has(s.id)),
+      cartas: cartas.filter((c) => ids.has(c.serie)),
+    };
+    await writeFile(rutaDatos(archivo), JSON.stringify(catalogo, null, 2) + '\n');
+  }
   await writeFile(RUTA_TRADUCCIONES, JSON.stringify(traducciones, null, 2) + '\n');
 
   // --- Resumen ---
@@ -296,7 +337,10 @@ async function main() {
       'solo inglés (pendiente)': contar('pendiente'),
     };
   });
-  console.log(`\nCatálogo: ${cartas.length} cartas en data/era-original.json`);
+  for (const { archivo, series } of EPOCAS) {
+    const total = cartas.filter((c) => series.some((s) => s.id === c.serie)).length;
+    console.log(`\nCatálogo: ${total} cartas en data/${archivo}`);
+  }
   console.table(filas);
   if (fallos.length > 0) {
     console.warn(`\nAviso: ${fallos.length} cartas no se pudieron descargar de TCGdex:`);

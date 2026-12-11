@@ -2568,5 +2568,2847 @@
     "poderes": null,
     "ataques": null,
     "texto": null
+  },
+  "ex1-1": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Aggron",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-2": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Beautifly",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-3": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Blaziken",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-4": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Camerupt",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-5": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Delcatty",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-6": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Dustox",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-7": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Gardevoir",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-8": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Hariyama",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-9": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Manectric",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-10": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Mightyena",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-11": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Sceptile",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-12": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Slaking",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-13": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Swampert",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-14": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Wailord",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-15": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Blaziken",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-16": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Breloom",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-17": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Donphan",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-18": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Nosepass",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-19": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Pelipper",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-20": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Sceptile",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-21": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Seaking",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-22": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Sharpedo",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-23": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Swampert",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-24": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Weezing",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-25": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Aron",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-26": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Cascoon",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-27": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Combusken",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-28": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Combusken",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-29": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Delcatty",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-30": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrike",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-31": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Grovyle",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-32": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Grovyle",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-33": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Hariyama",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-34": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Kirlia",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-35": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Kirlia",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-36": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Lairon",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-37": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Lairon",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-38": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Linoone",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-39": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Manectric",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-40": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Marshtomp",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-41": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Marshtomp",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-42": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Mightyena",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-43": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Silcoon",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-44": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Skitty",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-45": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Slakoth",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-46": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Swellow",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-47": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Vigoroth",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-48": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Wailmer",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-49": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Aron",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-50": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Aron",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-51": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Carvanha",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-52": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrike",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-53": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Electrike",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-54": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Koffing",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-55": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Goldeen",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-56": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Makuhita",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-57": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Makuhita",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-58": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Makuhita",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-59": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Mudkip",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-60": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Mudkip",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-61": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Numel",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-62": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Phanpy",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-63": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Poochyena",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-64": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Poochyena",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-65": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Poochyena",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-66": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Ralts",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-67": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Ralts",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-68": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Ralts",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-69": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Shroomish",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-70": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Skitty",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-71": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Skitty",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-72": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Taillow",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-73": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Torchic",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-74": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Torchic",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-75": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Treecko",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-76": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Treecko",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-77": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Wingull",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-78": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Wurmple",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-79": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Zigzagoon",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-80": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-81": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-82": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-83": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-84": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-85": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-86": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-87": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-88": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-89": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-90": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-91": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-92": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-93": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-94": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-95": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-96": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Chansey ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-97": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Electabuzz ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-98": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Hitmonchan ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-99": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Lapras ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-100": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Magmar ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-101": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Mewtwo ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-102": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Scyther ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-103": {
+    "origen": "tcgdex-nombre",
+    "nombre": "Sneasel ex",
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-104": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-105": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-106": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-107": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-108": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex1-109": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-1": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-2": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-3": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-4": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-5": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-6": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-7": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-8": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-9": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-10": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-11": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-12": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-13": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-14": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-15": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-16": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-17": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-18": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-19": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-20": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-21": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-22": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-23": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-24": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-25": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-26": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-27": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-28": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-29": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-30": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-31": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-32": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-33": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-34": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-35": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-36": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-37": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-38": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-39": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-40": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-41": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-42": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-43": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-44": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-45": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-46": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-47": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-48": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-49": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-50": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-51": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-52": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-53": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-54": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-55": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-56": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-57": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-58": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-59": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-60": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-61": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-62": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-63": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-64": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-65": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-66": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-67": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-68": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-69": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-70": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-71": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-72": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-73": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-74": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-75": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-76": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-77": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-78": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-79": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-80": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-81": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-82": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-83": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-84": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-85": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-86": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-87": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-88": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-89": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-90": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-91": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-92": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-93": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-94": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-95": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-96": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-97": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-98": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-99": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex2-100": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-1": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-2": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-3": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-4": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-5": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-6": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-7": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-8": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-9": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-10": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-11": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-12": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-13": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-14": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-15": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-16": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-17": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-18": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-19": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-20": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-21": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-22": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-23": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-24": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-25": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-26": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-27": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-28": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-29": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-30": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-31": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-32": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-33": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-34": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-35": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-36": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-37": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-38": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-39": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-40": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-41": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-42": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-43": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-44": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-45": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-46": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-47": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-48": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-49": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-50": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-51": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-52": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-53": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-54": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-55": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-56": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-57": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-58": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-59": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-60": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-61": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-62": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-63": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-64": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-65": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-66": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-67": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-68": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-69": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-70": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-71": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-72": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-73": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-74": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-75": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-76": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-77": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-78": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-79": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-80": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-81": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-82": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-83": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-84": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-85": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-86": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-87": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-88": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-89": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-90": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-91": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-92": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-93": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-94": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-95": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-96": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-97": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-98": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-99": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex3-100": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-1": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-2": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-3": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-4": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-5": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-6": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-7": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-8": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-9": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-10": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-11": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-12": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-13": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-14": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-15": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-16": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-17": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-18": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-19": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-20": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-21": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-22": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-23": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-24": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-25": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-26": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-27": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-28": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-29": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-30": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-31": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-32": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-33": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-34": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-35": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-36": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-37": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-38": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-39": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-40": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-41": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-42": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-43": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-44": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-45": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-46": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-47": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-48": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-49": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-50": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-51": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-52": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-53": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-54": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-55": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-56": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-57": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-58": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-59": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-60": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-61": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-62": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-63": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-64": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-65": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-66": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-67": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-68": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-69": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-70": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-71": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-72": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-73": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-74": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-75": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-76": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-77": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-78": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-79": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-80": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-81": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-82": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-83": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-84": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-85": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-86": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-87": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-88": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-89": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-90": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-91": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-92": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-93": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-94": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-95": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-96": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
+  },
+  "ex4-97": {
+    "origen": "pendiente",
+    "nombre": null,
+    "poderes": null,
+    "ataques": null,
+    "texto": null
   }
 }

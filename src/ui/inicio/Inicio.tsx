@@ -2,14 +2,16 @@
 // run nueva y a la guarida, colección y resultado de la última run.
 
 import { FondoPantalla } from '../run/Ambiente';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { cargarEpoca } from '../../cards/datos';
+import { useEpocas } from '../ConEpocas';
 import { MEJORAS, precioPendiente } from '../../progreso';
 import { RUNS } from '../../story/runs';
 import { Coleccion } from '../coleccion/Coleccion';
 import { useDuelo } from '../duelo/almacen';
 import { useProgreso } from '../progreso/almacen';
 import { useRun } from '../run/almacen';
-import { borrarRunGuardada, leerRunGuardada } from '../run/guardado';
+import { borrarRunGuardada, epocasRunGuardada, leerRunGuardada } from '../run/guardado';
 import { ChipReputacion } from './ChipReputacion';
 import './inicio.css';
 
@@ -60,7 +62,10 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
   const progreso = useProgreso((s) => s.progreso);
   const reanudar = useRun((s) => s.reanudar);
   const iniciar = useDuelo((s) => s.iniciar);
-  const [enCurso, setEnCurso] = useState(resumenRunGuardada);
+  // La run guardada se comprueba con las cartas de su época, que se cargan al entrar.
+  const [cargaRun] = useEpocas(epocasRunGuardada());
+  const [descartada, setDescartada] = useState(false);
+  const enCurso = useMemo(() => (cargaRun === 'lista' && !descartada ? resumenRunGuardada() : null), [cargaRun, descartada]);
   const [abandonando, setAbandonando] = useState(false);
   const precios = MEJORAS.map((m) => precioPendiente(progreso, m.id));
   const comprables = precios.filter((p) => p !== null && p <= progreso.reputacion).length;
@@ -101,7 +106,7 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
             type="button"
             className="boton-primario"
             onClick={() => {
-              if (!reanudar()) setEnCurso(null);
+              if (!reanudar()) setDescartada(true);
             }}
           >
             Continuar run
@@ -117,7 +122,7 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
             className="boton-primario"
             onClick={() => {
               borrarRunGuardada();
-              setEnCurso(null);
+              setDescartada(true);
               setAbandonando(false);
               irA('seleccion');
             }}
@@ -130,7 +135,13 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
         </section>
       ) : (
         <div className="accesos">
-          <button type="button" className="acceso" onClick={() => (enCurso ? setAbandonando(true) : irA('seleccion'))}>
+          <button
+            type="button"
+            className="acceso"
+            // Mientras se comprueba la run guardada no se puede empezar otra (no se avisaría de que se pierde).
+            disabled={cargaRun !== 'lista'}
+            onClick={() => (enCurso ? setAbandonando(true) : irA('seleccion'))}
+          >
             <span className="acceso-titulo">Nueva run</span>
             <span className="acceso-detalle">Elige organización</span>
           </button>
@@ -159,8 +170,10 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
           type="button"
           className="boton-texto enlace-prueba"
           onClick={() => {
-            iniciar();
-            irA('duelo');
+            void cargarEpoca('original').then(() => {
+              iniciar();
+              irA('duelo');
+            });
           }}
         >
           Duelo de prueba

@@ -1,6 +1,8 @@
 // Constantes y cálculos de reglas (Pocket + reglamento de conversión de CLAUDE.md).
 
-import type { CartaPokemon, TipoEnergia } from '../cards/catalogo';
+import type { CartaPokemon, PoderPokemon, TipoEnergia } from '../cards/catalogo';
+import type { EstadoEspecial } from '../cards/efectos';
+import type { Estados } from './tipos';
 
 export const MANO_INICIAL = 5;
 export const MAX_MANO = 10;
@@ -66,9 +68,26 @@ export function calcularDano(
 }
 
 /**
- * Puntos que da un Pokémon al quedar fuera de combate (los Premios que daba).
- * En la era original todos daban 1; EX, GX, V, ex y VMAX llegarán con sus épocas.
+ * Puntos que da un Pokémon al quedar fuera de combate (los Premios que daba): 2 los Pokémon-ex
+ * de la época EX y 1 el resto. GX, V y VMAX llegarán con sus épocas.
  */
-export function puntosPorKO(_carta: CartaPokemon): number {
-  return 1;
+export function puntosPorKO(carta: CartaPokemon): number {
+  return carta.esEx ? 2 : 1;
+}
+
+/**
+ * Estado que impide que funcione un Poder de ese tipo, o null si funciona. Regla de cada época:
+ * - Poder Pokémon (era original): no funciona Dormido, Confundido ni Paralizado.
+ * - Poké-Power (EX): no funciona con ningún estado especial, tampoco Envenenado ni Quemado.
+ * - Poké-Body (EX): funciona siempre.
+ * En la Banca no hay estados, así que allí siempre funciona.
+ */
+export function estadoQueAnulaPoder(tipo: PoderPokemon['tipo'], estados: Estados): EstadoEspecial | null {
+  if (tipo === 'Poké-Body') return null;
+  if (estados.rotacion !== null) return estados.rotacion;
+  if (tipo === 'Poké-Power') {
+    if (estados.veneno !== null) return 'envenenado';
+    if (estados.quemado) return 'quemado';
+  }
+  return null;
 }

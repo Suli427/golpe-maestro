@@ -1,10 +1,13 @@
-// Tipos del catálogo de cartas (data/era-original.json) y de la capa de español
-// (data/traducciones-es.json), generados por scripts/volcar-cartas.mjs.
+// Tipos del catálogo de cartas (un archivo por época: data/era-original.json, data/era-ex.json)
+// y de la capa de español (data/traducciones-es.json), generados por scripts/volcar-cartas.mjs.
 //
 // Los nombres y textos del catálogo están en inglés, tal como están impresos.
 // Los valores normalizados (tipos, fases, categorías) usan nombres en español.
 
-export type IdSerie = 'base1' | 'base2' | 'base3' | 'base5';
+export type IdSerie = 'base1' | 'base2' | 'base3' | 'base5' | 'ex1' | 'ex2' | 'ex3' | 'ex4';
+
+/** Época del catálogo: cada una es un archivo de data/ y se carga cuando hace falta. */
+export type Epoca = 'original' | 'ex';
 
 export type TipoEnergia =
   | 'Planta'
@@ -13,6 +16,9 @@ export type TipoEnergia =
   | 'Rayo'
   | 'Psíquico'
   | 'Lucha'
+  /** Oscuro y Metálico llegan con la época EX; como en Pocket, la Zona puede generarlos. */
+  | 'Oscuro'
+  | 'Metálico'
   | 'Incoloro';
 
 export type Fase = 'Básico' | 'Fase 1' | 'Fase 2';
@@ -27,7 +33,11 @@ export interface Ataque {
 
 export interface PoderPokemon {
   nombre: string;
-  tipo: 'Poder Pokémon';
+  /**
+   * Poder Pokémon (era original), Poké-Power o Poké-Body (época EX). Cada uno con su regla de la
+   * época: ver motivoNoUsarPoder en src/engine.
+   */
+  tipo: 'Poder Pokémon' | 'Poké-Power' | 'Poké-Body';
   texto: string;
 }
 
@@ -53,6 +63,8 @@ export interface CartaPokemon extends CartaComun {
   ps: number;
   tipos: TipoEnergia[];
   fase: Fase;
+  /** Pokémon-ex: da 2 puntos al quedar fuera de combate. Solo está si es true. */
+  esEx?: true;
   /** Nombre (en inglés) del Pokémon del que evoluciona; null si es Básico. */
   evolucionaDe: string | null;
   poderes: PoderPokemon[];
@@ -63,8 +75,11 @@ export interface CartaPokemon extends CartaComun {
 
 export interface CartaEntrenador extends CartaComun {
   categoria: 'Entrenador';
-  /** En la era original solo existe "Rocket's Secret Machine"; null en el resto. */
-  subtipo: string | null;
+  /**
+   * Época EX: Partidario, Objeto, Herramienta, Estadio o Máquina Técnica. En la era original
+   * solo existe "Rocket's Secret Machine"; null en el resto.
+   */
+  subtipo: 'Partidario' | 'Objeto' | 'Herramienta' | 'Estadio' | 'Máquina Técnica' | "Rocket's Secret Machine" | null;
   texto: string;
 }
 
@@ -78,7 +93,7 @@ export type Carta = CartaPokemon | CartaEntrenador | CartaEnergia;
 export type Categoria = Carta['categoria'];
 
 export interface Catalogo {
-  epoca: 'original';
+  epoca: Epoca;
   fuente: { datos: string; commit: string; espanol: string };
   series: { id: IdSerie; nombre: string; total: number }[];
   cartas: Carta[];

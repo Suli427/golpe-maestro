@@ -2,8 +2,10 @@
 // línea del diálogo y, si se está jugando un duelo, el estado del duelo y lo que el jugador
 // ha visto de él. Va aparte del progreso entre runs. Lecturas y escrituras protegidas.
 
+import type { Epoca } from '../../cards/catalogo';
+import { epocaCargada } from '../../cards/datos';
 import type { EstadoDuelo } from '../../engine';
-import { REINTENTOS, type DefinicionRun, type EstadoObjetivo, type EstadoRun, type SeguimientoObjetivos } from '../../run';
+import { REINTENTOS, epocasDeRun, type DefinicionRun, type EstadoObjetivo, type EstadoRun, type SeguimientoObjetivos } from '../../run';
 import { cartaPorId } from '../../story/mazos';
 import { RUNS } from '../../story/runs';
 
@@ -55,20 +57,48 @@ export function hayRunGuardada(): boolean {
   return leerRunGuardada() !== null;
 }
 
-/**
- * Lee la run guardada con su definición. Devuelve null si no hay, si es de otra versión o si
- * los datos no son válidos (en ese caso se borran, para no ofrecer una run que no se puede seguir).
- */
-export function leerRunGuardada(): (RunGuardada & { def: DefinicionRun }) | null {
-  let texto: string | null | undefined;
+/** Definición de la run de unos datos guardados (sin validar el resto), o null. */
+function definicionGuardada(datos: unknown): DefinicionRun | null {
+  if (!esObjeto(datos) || !esObjeto(datos.run)) return null;
+  const id = datos.run.run;
+  return RUNS.find((r) => r.definicion.id === id)?.definicion ?? null;
+}
+
+function leerTexto(): string | null {
   try {
-    texto = almacen()?.getItem(CLAVE_RUN);
+    return almacen()?.getItem(CLAVE_RUN) ?? null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Épocas del catálogo que hay que cargar para leer la run guardada (vacío si no hay ninguna).
+ * Hasta que estén cargadas, leerRunGuardada no puede comprobar sus cartas.
+ */
+export function epocasRunGuardada(): Epoca[] {
+  try {
+    const texto = leerTexto();
+    const def = texto ? definicionGuardada(JSON.parse(texto)) : null;
+    return def ? epocasDeRun(def) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Lee la run guardada con su definición. Devuelve null si no hay, si es de otra versión o si
+ * los datos no son válidos (en ese caso se borran, para no ofrecer una run que no se puede seguir).
+ * También devuelve null, sin borrar nada, si las épocas de su catálogo aún no están cargadas
+ * (epocasRunGuardada).
+ */
+export function leerRunGuardada(): (RunGuardada & { def: DefinicionRun }) | null {
+  const texto = leerTexto();
   if (!texto) return null;
   try {
     const datos = JSON.parse(texto) as unknown;
+    const def = definicionGuardada(datos);
+    if (def && !epocasDeRun(def).every(epocaCargada)) return null;
     const valida = validarRunGuardada(datos);
     if (valida) return valida;
   } catch {

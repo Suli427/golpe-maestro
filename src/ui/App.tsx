@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { AvisoFans } from "./AvisoFans";
+import { epocasDeRun } from "../run";
 import { AVISO_RUN_GUARDADA, ContextoMenu } from "./BotonMenu";
+import { ConEpocas } from "./ConEpocas";
 import { Duelo } from "./duelo/Duelo";
 import { Guarida } from "./guarida/Guarida";
 import { Inicio } from "./inicio/Inicio";
@@ -12,6 +14,9 @@ type Pantalla = "inicio" | "seleccion" | "duelo" | "guarida";
 export function App() {
   const [pantalla, setPantalla] = useState<Pantalla>("inicio");
   const hayRun = useRun((s) => s.run !== null);
+  const def = useRun((s) => s.def);
+  // Épocas del catálogo de la run en curso (o la del duelo de prueba): se cargan antes de mostrarla.
+  const epocas = def ? epocasDeRun(def) : (["original"] as const);
   const enDuelo = useRun((s) => s.enDuelo);
   const escena = useRun((s) => (s.run ? `${s.run.escena}-${s.run.resultado ?? ""}` : ""));
   const volver = () => setPantalla("inicio");
@@ -42,7 +47,9 @@ export function App() {
     return (
       <ContextoMenu.Provider value={irAlInicio}>
         <div className="pagina pagina-duelo">
-          <Duelo />
+          <ConEpocas epocas={epocas}>
+            <Duelo />
+          </ConEpocas>
           <AvisoFans />
         </div>
       </ContextoMenu.Provider>
@@ -50,7 +57,12 @@ export function App() {
   }
 
   let contenido;
-  if (hayRun) contenido = <PantallaRun alIrAGuarida={() => setPantalla("guarida")} />;
+  if (hayRun)
+    contenido = (
+      <ConEpocas epocas={epocas}>
+        <PantallaRun alIrAGuarida={() => setPantalla("guarida")} />
+      </ConEpocas>
+    );
   else if (pantalla === "seleccion") contenido = <SeleccionRun alSalir={volver} />;
   else if (pantalla === "guarida") contenido = <Guarida alSalir={volver} />;
   else contenido = <Inicio irA={setPantalla} />;

@@ -1,6 +1,17 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { registrarEpoca, registrarTraducciones } from './cards/datos';
+import type { Catalogo, Traducciones } from './cards/catalogo';
+import eraOriginal from '../data/era-original.json';
+import eraEx from '../data/era-ex.json';
+import traducciones from '../data/traducciones-es.json';
+
+// La interfaz carga cada época del catálogo con import dinámico cuando la necesita; en los tests
+// están todas cargadas desde el principio.
+registrarEpoca(eraOriginal as Catalogo);
+registrarEpoca(eraEx as Catalogo);
+registrarTraducciones(traducciones as Traducciones);
 
 /** Generador con semilla (mulberry32), con los valores en [0, 1) como Math.random. */
 function azarConSemilla(semilla: number): () => number {

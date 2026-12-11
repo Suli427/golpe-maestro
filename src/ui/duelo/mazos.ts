@@ -7,14 +7,19 @@ import { cartaDeCatalogo } from '../catalogo';
 export interface LadoDuelo {
   nombre: string;
   tiposEnergia: TipoEnergia[];
-  mazo: Carta[];
+  /** Cartas del mazo: se leen del catálogo al pedirlas (la era original ya debe estar cargada). */
+  readonly mazo: Carta[];
 }
 
 function lado(d: { nombre: string; tiposEnergia: string[]; mazo: (string | number)[][] }): LadoDuelo {
+  let mazo: Carta[] | null = null;
   return {
     nombre: d.nombre,
     tiposEnergia: d.tiposEnergia as TipoEnergia[],
-    mazo: d.mazo.flatMap(([id, copias]) => Array.from({ length: Number(copias) }, () => cartaDeCatalogo(String(id)))),
+    get mazo() {
+      mazo ??= d.mazo.flatMap(([id, copias]) => Array.from({ length: Number(copias) }, () => cartaDeCatalogo(String(id))));
+      return mazo;
+    },
   };
 }
 
