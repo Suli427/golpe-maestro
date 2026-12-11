@@ -4,7 +4,7 @@
 
 import { FondoPantalla } from '../run/Ambiente';
 import { useCallback, useState } from 'react';
-import { MEJORAS, SIN_MEDALLAS, tieneMejora } from '../../progreso';
+import { MEJORAS, NIVELES_BOLSILLO, SIN_MEDALLAS, siguienteNivelBolsillo, tieneMejora } from '../../progreso';
 import { cartasEstrella } from '../../run';
 import datosGuarida from '../../story/guarida.json';
 import { RUNS } from '../../story/runs';
@@ -15,6 +15,46 @@ import { ChipReputacion } from '../inicio/ChipReputacion';
 import { useProgreso } from '../progreso/almacen';
 import { FilaMedallas } from '../run/FinRun';
 import './guarida.css';
+
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V'];
+
+/** Ficha del Bolsillo secreto: el nivel actual y la compra del siguiente, en orden. */
+function FichaBolsillo({ nombre, descripcion }: { nombre: string; descripcion: string }) {
+  const progreso = useProgreso((s) => s.progreso);
+  const comprar = useProgreso((s) => s.comprar);
+  const nivel = progreso.nivelBolsillo;
+  const total = NIVELES_BOLSILLO.length;
+  const siguiente = siguienteNivelBolsillo(progreso);
+  const falta = siguiente ? siguiente.coste - progreso.reputacion : 0;
+  const estado = !siguiente ? 'comprada' : falta > 0 ? 'falta' : 'comprable';
+  const accion = nivel === 0 ? 'Comprar' : 'Mejorar';
+  return (
+    <li className={`ficha mejora mejora-${estado}`}>
+      <h3>{nombre}</h3>
+      <p>{descripcion}</p>
+      <div className="fila-nivel">
+        {nivel > 0 && (
+          <span className="nivel-mejora">
+            Nivel {nivel} de {total}
+          </span>
+        )}
+        {siguiente ? (
+          <button
+            type="button"
+            className={falta > 0 ? 'boton-mejora boton-mejora-apagado' : 'boton-mejora'}
+            disabled={falta > 0}
+            aria-label={`${accion} ${nombre} al nivel ${ROMANOS[siguiente.nivel - 1] ?? siguiente.nivel} (${siguiente.cartas} ${siguiente.cartas === 1 ? 'carta' : 'cartas'}) por ${siguiente.coste} de reputación`}
+            onClick={() => comprar('bolsillo-secreto')}
+          >
+            {falta > 0 ? `${siguiente.coste} · faltan ${falta}` : `${accion} · ${siguiente.coste}`}
+          </button>
+        ) : (
+          <span className="estado-mejora">✓ Al máximo</span>
+        )}
+      </div>
+    </li>
+  );
+}
 
 export function Guarida({ alSalir }: { alSalir: () => void }) {
   const progreso = useProgreso((s) => s.progreso);
@@ -42,6 +82,9 @@ export function Guarida({ alSalir }: { alSalir: () => void }) {
         </h2>
         <ul className="rejilla-mejoras">
           {MEJORAS.map((m) => {
+            if (m.id === 'bolsillo-secreto') {
+              return <FichaBolsillo key={m.id} nombre={m.nombre} descripcion={m.descripcion} />;
+            }
             const comprada = tieneMejora(progreso, m.id);
             const falta = m.coste - progreso.reputacion;
             const estado = comprada ? 'comprada' : falta > 0 ? 'falta' : 'comprable';

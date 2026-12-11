@@ -5,8 +5,11 @@ import {
   MEJORAS,
   PROGRESO_VACIO,
   aplicarFinDeRun,
+  NIVELES_BOLSILLO,
+  cartasDeBolsillo,
   cartasParaBolsillo,
   comprarMejora,
+  siguienteNivelBolsillo,
   mazosDisponibles,
   medallasDe,
   opcionesDeRun,
@@ -26,7 +29,8 @@ function terminada(resultado: 'exito' | 'fracaso', duelos: [string, number, numb
   return { ...run, duelos: registros, botin, resultado };
 }
 
-const conMejoras = (...mejoras: IdMejora[]): Progreso => ({ ...PROGRESO_VACIO, mejoras });
+const conMejoras = (...mejoras: IdMejora[]): Progreso => ({ ...PROGRESO_VACIO, mejoras, nivelBolsillo: mejoras.includes('bolsillo-secreto') ? 1 : 0 });
+const conBolsillo = (nivel: number, coleccion: string[]): Progreso => ({ ...conMejoras('bolsillo-secreto'), nivelBolsillo: nivel, coleccion });
 
 describe('Reputación', () => {
   it('éxito: 10 por duelo, 5 por objetivo, 10 por secreto y 20 por completar', () => {
@@ -150,11 +154,11 @@ describe('Mejoras', () => {
 
   it('sin mejoras: mazo de siempre, 3 cartas de botín, 2 reintentos y sin bolsillo', () => {
     const progreso: Progreso = { ...PROGRESO_VACIO, coleccion: ['base5-4'] };
-    expect(opcionesDeRun(progreso, def, { mazoInicial: 'inicialLucha', bolsillo: 'base5-4' })).toEqual({
+    expect(opcionesDeRun(progreso, def, { mazoInicial: 'inicialLucha', bolsillo: ['base5-4'] })).toEqual({
       mazoInicial: 'inicial',
       opcionesBotin: 3,
       reintentos: 2,
-      bolsillo: null,
+      bolsillo: [],
     });
     expect(mazosDisponibles(progreso, def)).toEqual(['inicial']);
     expect(cartasParaBolsillo(progreso, def)).toEqual([]);
@@ -198,30 +202,90 @@ describe('Mejoras', () => {
   it('Bolsillo secreto: una carta de tu colección de la época entra en la colección de la run', () => {
     const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-36', 'base5-56'] };
     expect(cartasParaBolsillo(progreso, def)).toEqual(['base5-36', 'base5-56']);
-    const run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: 'base5-36' }));
-    expect(run.bolsillo).toBe('base5-36');
+    const run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: ['base5-36'] }));
+    expect(run.bolsillo).toEqual(['base5-36']);
     expect(run.coleccion).toContain('base5-36');
     expect(run.coleccion).toHaveLength(21);
     expect(run.mazo).not.toContain('base5-36');
     // Una carta que no está en tu colección se ignora.
-    expect(opcionesDeRun(progreso, def, { bolsillo: 'base1-4' }).bolsillo).toBeNull();
+    expect(opcionesDeRun(progreso, def, { bolsillo: ['base1-4'] }).bolsillo).toEqual([]);
     // crearRun rechaza cartas de otra época.
-    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: 'no-existe' })).toThrow(/época/);
+    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: ['no-existe'] })).toThrow(/época/);
   });
 
   it('Bolsillo secreto: las cartas estrella de los jefes no se pueden llevar', () => {
     // Dark Charizard (base5-4) es la carta estrella de Giovanni.
     const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-4', 'base5-36'] };
     expect(cartasParaBolsillo(progreso, def)).toEqual(['base5-36']);
-    expect(opcionesDeRun(progreso, def, { bolsillo: 'base5-4' }).bolsillo).toBeNull();
-    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: 'base5-4' })).toThrow(/carta estrella/);
+    expect(opcionesDeRun(progreso, def, { bolsillo: ['base5-4'] }).bolsillo).toEqual([]);
+    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: ['base5-4'] })).toThrow(/carta estrella/);
     // Solo con cartas estrella en la colección, no hay nada que elegir.
     expect(cartasParaBolsillo({ ...progreso, coleccion: ['base5-4'] }, def)).toEqual([]);
   });
 
+  it('Bolsillo secreto: tres niveles a 120, 180 y 250, con 1, 2 y 3 cartas', () => {
+    expect(NIVELES_BOLSILLO).toEqual([
+      { coste: 120, cartas: 1 },
+      { coste: 180, cartas: 2 },
+      { coste: 250, cartas: 3 },
+    ]);
+    expect([0, 1, 2, 3].map((nivel) => cartasDeBolsillo(conBolsillo(nivel, [])))).toEqual([0, 1, 2, 3]);
+    expect(cartasDeBolsillo(PROGRESO_VACIO)).toBe(0);
+  });
+
+  it('Bolsillo secreto: los niveles se compran en orden, cada uno a su precio', () => {
+    let progreso: Progreso = { ...PROGRESO_VACIO, reputacion: 1000 };
+    const pagados: number[] = [];
+    for (const nivel of [1, 2, 3]) {
+      expect(siguienteNivelBolsillo(progreso)?.nivel).toBe(nivel);
+      const antes = progreso.reputacion;
+      const compra = comprarMejora(progreso, 'bolsillo-secreto');
+      expect(compra.error).toBeNull();
+      progreso = compra.progreso;
+      expect(progreso.nivelBolsillo).toBe(nivel);
+      expect(progreso.mejoras).toEqual(['bolsillo-secreto']);
+      pagados.push(antes - progreso.reputacion);
+    }
+    expect(pagados).toEqual([120, 180, 250]);
+    // Al máximo ya no se compra nada.
+    expect(siguienteNivelBolsillo(progreso)).toBeNull();
+    const otra = comprarMejora(progreso, 'bolsillo-secreto');
+    expect(otra.error).toBe('Ya tienes Bolsillo secreto al máximo.');
+    expect(otra.progreso).toBe(progreso);
+  });
+
+  it('Bolsillo secreto: sin reputación para el siguiente nivel no se compra', () => {
+    const progreso: Progreso = { ...conBolsillo(1, []), reputacion: 179 };
+    const compra = comprarMejora(progreso, 'bolsillo-secreto');
+    expect(compra.error).toBe('Te faltan 1 de reputación.');
+    expect(compra.progreso).toBe(progreso);
+    // Sin el nivel I, lo que se compra es el I (120), no el II.
+    expect(comprarMejora({ ...PROGRESO_VACIO, reputacion: 179 }, 'bolsillo-secreto').progreso.nivelBolsillo).toBe(1);
+  });
+
+  it('Bolsillo secreto: tantas cartas como permite el nivel; las que sobran se ignoran', () => {
+    const coleccion = ['base5-36', 'base5-56', 'base5-39', 'base5-73'];
+    expect(opcionesDeRun(conBolsillo(1, coleccion), def, { bolsillo: coleccion }).bolsillo).toEqual(['base5-36']);
+    expect(opcionesDeRun(conBolsillo(2, coleccion), def, { bolsillo: coleccion }).bolsillo).toEqual(['base5-36', 'base5-56']);
+    const tres = opcionesDeRun(conBolsillo(3, coleccion), def, { bolsillo: coleccion }).bolsillo;
+    expect(tres).toEqual(['base5-36', 'base5-56', 'base5-39']);
+    const run = crearRun(def, 1, NOMBRE, opcionesDeRun(conBolsillo(3, coleccion), def, { bolsillo: coleccion }));
+    expect(run.bolsillo).toEqual(tres);
+    expect(run.coleccion).toHaveLength(23);
+    expect(run.mazo).toHaveLength(20);
+    for (const id of tres!) expect(run.mazo).not.toContain(id);
+  });
+
+  it('Bolsillo secreto: las cartas deben tener nombres distintos', () => {
+    // base5-3 y base5-20 son las dos Dark Blastoise (holo y no holo).
+    const progreso = conBolsillo(3, ['base5-3', 'base5-20', 'base5-36']);
+    expect(opcionesDeRun(progreso, def, { bolsillo: ['base5-3', 'base5-20', 'base5-36'] }).bolsillo).toEqual(['base5-3', 'base5-36']);
+    expect(() => crearRun(def, 1, NOMBRE, { bolsillo: ['base5-3', 'base5-20'] })).toThrow(/nombres distintos/);
+  });
+
   it('la carta del bolsillo se puede poner en el mazo con el editor', () => {
     const progreso: Progreso = { ...conMejoras('bolsillo-secreto'), coleccion: ['base5-36'] };
-    let run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: 'base5-36' }));
+    let run = crearRun(def, 1, NOMBRE, opcionesDeRun(progreso, def, { bolsillo: ['base5-36'] }));
     run = avanzarA(run, def.escenas.findIndex((e) => e.tipo === 'mazo'));
     const mazo = [...run.mazo.slice(1), 'base5-36'];
     const guardado = guardarMazo(run, def, mazo, run.tiposEnergia);
@@ -248,6 +312,7 @@ describe('Datos guardados', () => {
     ).toEqual({
       reputacion: 42,
       mejoras: ['plan-b'],
+      nivelBolsillo: 0,
       coleccion: ['base5-4'],
       estrellas: ['base5-4'],
       medallas: { [def.id]: { completada: true, objetivos: false, secretos: false } },
@@ -255,6 +320,15 @@ describe('Datos guardados', () => {
       ultimaRun: null,
       tutorialVisto: false,
     });
+  });
+
+  it('migración: quien ya tenía el Bolsillo secreto (sin nivel guardado) pasa al nivel I', () => {
+    expect(sanear({ mejoras: ['bolsillo-secreto'] }).nivelBolsillo).toBe(1);
+    expect(sanear({ mejoras: ['bolsillo-secreto'], nivelBolsillo: 3 }).nivelBolsillo).toBe(3);
+    // Valores raros: nunca por encima del máximo ni con nivel sin la mejora.
+    expect(sanear({ mejoras: ['bolsillo-secreto'], nivelBolsillo: 9 }).nivelBolsillo).toBe(3);
+    expect(sanear({ mejoras: ['bolsillo-secreto'], nivelBolsillo: 'dos' }).nivelBolsillo).toBe(1);
+    expect(sanear({ mejoras: [], nivelBolsillo: 2 }).nivelBolsillo).toBe(0);
   });
 
   it('el tutorial: solo cuenta como visto con true', () => {

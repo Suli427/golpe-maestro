@@ -7,6 +7,7 @@ import {
   cartaValidaParaBolsillo,
   cartasEstrella,
   cartasRobables,
+  nombresDistintos,
   resumenObjetivos,
   type DefinicionRun,
   type EstadoRun,
@@ -16,17 +17,29 @@ import datosGuarida from '../story/guarida.json';
 
 export type IdMejora = 'contactos' | 'ojo-experto' | 'plan-b' | 'bolsillo-secreto';
 
+export interface NivelMejora {
+  coste: number;
+  /** Cartas que se llevan en el Bolsillo secreto con este nivel. */
+  cartas: number;
+}
+
 export interface Mejora {
   id: IdMejora;
   nombre: string;
+  /** Precio (el del nivel I si tiene niveles). */
   coste: number;
   descripcion: string;
+  /** Niveles que se compran en orden (solo el Bolsillo secreto). */
+  niveles?: NivelMejora[];
 }
 
 /** Mejoras de la guarida, en el orden en que se muestran. */
 export const MEJORAS: readonly Mejora[] = datosGuarida.mejoras as Mejora[];
 
 const IDS_MEJORAS = new Set<string>(MEJORAS.map((m) => m.id));
+
+/** Niveles del Bolsillo secreto: I (1 carta), II (2) y III (3). */
+export const NIVELES_BOLSILLO: readonly NivelMejora[] = MEJORAS.find((m) => m.id === 'bolsillo-secreto')?.niveles ?? [];
 
 /** Reputación que da cada logro de la run. */
 export const REPUTACION = { duelo: 10, objetivo: 5, secreto: 10, completar: 20 } as const;
@@ -55,6 +68,8 @@ export interface UltimaRun {
 export interface Progreso {
   reputacion: number;
   mejoras: IdMejora[];
+  /** Nivel del Bolsillo secreto (0 sin comprar; desde 1, 'bolsillo-secreto' está en `mejoras`). */
+  nivelBolsillo: number;
   /** Cartas robadas (ids de catálogo, sin repetir). */
   coleccion: string[];
   /** Cartas estrella de los jefes vencidos. */
@@ -72,6 +87,7 @@ export interface Progreso {
 export const PROGRESO_VACIO: Progreso = {
   reputacion: 0,
   mejoras: [],
+  nivelBolsillo: 0,
   coleccion: [],
   estrellas: [],
   medallas: {},
@@ -84,10 +100,46 @@ export function tieneMejora(progreso: Progreso, id: IdMejora): boolean {
   return progreso.mejoras.includes(id);
 }
 
-/** Compra una mejora con reputación. Si ya la tienes o no te llega, devuelve el error y no cambia nada. */
+/** Cartas que puedes llevar en el Bolsillo secreto con tu nivel (0 sin la mejora). */
+export function cartasDeBolsillo(progreso: Progreso): number {
+  return NIVELES_BOLSILLO[progreso.nivelBolsillo - 1]?.cartas ?? 0;
+}
+
+/** Siguiente nivel del Bolsillo secreto (número desde 1, precio y cartas), o null si está al máximo. */
+export function siguienteNivelBolsillo(progreso: Progreso): (NivelMejora & { nivel: number }) | null {
+  const siguiente = NIVELES_BOLSILLO[progreso.nivelBolsillo];
+  return siguiente ? { ...siguiente, nivel: progreso.nivelBolsillo + 1 } : null;
+}
+
+/** Precio de lo siguiente que se puede comprar de una mejora (el próximo nivel del Bolsillo), o null si ya está toda. */
+export function precioPendiente(progreso: Progreso, id: IdMejora): number | null {
+  if (id === 'bolsillo-secreto') return siguienteNivelBolsillo(progreso)?.coste ?? null;
+  return tieneMejora(progreso, id) ? null : (MEJORAS.find((m) => m.id === id)?.coste ?? null);
+}
+
+/**
+ * Compra una mejora con reputación. El Bolsillo secreto compra siempre su siguiente nivel, en orden.
+ * Si ya la tienes (o está al máximo) o no te llega, devuelve el error y no cambia nada.
+ */
 export function comprarMejora(progreso: Progreso, id: IdMejora): { progreso: Progreso; error: string | null } {
   const mejora = MEJORAS.find((m) => m.id === id);
   if (!mejora) return { progreso, error: 'Esa mejora no existe.' };
+  if (id === 'bolsillo-secreto') {
+    const siguiente = siguienteNivelBolsillo(progreso);
+    if (!siguiente) return { progreso, error: `Ya tienes ${mejora.nombre} al máximo.` };
+    if (progreso.reputacion < siguiente.coste) {
+      return { progreso, error: `Te faltan ${siguiente.coste - progreso.reputacion} de reputación.` };
+    }
+    return {
+      progreso: {
+        ...progreso,
+        reputacion: progreso.reputacion - siguiente.coste,
+        nivelBolsillo: siguiente.nivel,
+        mejoras: tieneMejora(progreso, id) ? progreso.mejoras : [...progreso.mejoras, id],
+      },
+      error: null,
+    };
+  }
   if (tieneMejora(progreso, id)) return { progreso, error: `Ya tienes ${mejora.nombre}.` };
   if (progreso.reputacion < mejora.coste) {
     return { progreso, error: `Te faltan ${mejora.coste - progreso.reputacion} de reputación.` };
@@ -101,7 +153,7 @@ export function comprarMejora(progreso: Progreso, id: IdMejora): { progreso: Pro
 /** Lo que el jugador elige al empezar la run (solo si tiene la mejora correspondiente). */
 export interface EleccionInicio {
   mazoInicial?: string;
-  bolsillo?: string | null;
+  bolsillo?: readonly string[];
 }
 
 /** Mazos iniciales que puedes elegir: el de siempre y, con Contactos, los alternativos. */
@@ -118,12 +170,17 @@ export function cartasParaBolsillo(progreso: Progreso, def: DefinicionRun): stri
 /** Opciones de una run nueva con las mejoras compradas. Lo elegido sin la mejora se ignora. */
 export function opcionesDeRun(progreso: Progreso, def: DefinicionRun, eleccion: EleccionInicio = {}): OpcionesRun {
   const mazos = mazosDisponibles(progreso, def);
-  const bolsillo = eleccion.bolsillo ?? null;
+  // Las que valen, sin repetir nombre y sin pasar de las que permite el nivel.
+  const validas = new Set(cartasParaBolsillo(progreso, def));
+  const bolsillo: string[] = [];
+  for (const id of eleccion.bolsillo ?? []) {
+    if (bolsillo.length < cartasDeBolsillo(progreso) && validas.has(id) && nombresDistintos([...bolsillo, id])) bolsillo.push(id);
+  }
   return {
     mazoInicial: eleccion.mazoInicial && mazos.includes(eleccion.mazoInicial) ? eleccion.mazoInicial : mazos[0],
     opcionesBotin: tieneMejora(progreso, 'ojo-experto') ? OPCIONES_BOTIN + 1 : OPCIONES_BOTIN,
     reintentos: tieneMejora(progreso, 'plan-b') ? REINTENTOS + 1 : REINTENTOS,
-    bolsillo: bolsillo !== null && cartasParaBolsillo(progreso, def).includes(bolsillo) ? bolsillo : null,
+    bolsillo,
   };
 }
 
@@ -228,9 +285,14 @@ export function sanearProgreso(datos: unknown, robables: ReadonlySet<string>, es
       medallas[id] = { completada: x.completada === true, objetivos: x.objetivos === true, secretos: x.secretos === true };
     }
   }
+  const mejoras = listaDe(d.mejoras, (x) => IDS_MEJORAS.has(x)) as IdMejora[];
+  // Lo guardado antes de los niveles tiene el Bolsillo sin nivel: pasa al nivel I.
+  const nivelGuardado = Number.isInteger(d.nivelBolsillo) ? Math.min(d.nivelBolsillo as number, NIVELES_BOLSILLO.length) : 0;
+  const nivelBolsillo = mejoras.includes('bolsillo-secreto') ? Math.max(1, nivelGuardado) : 0;
   return {
     reputacion,
-    mejoras: listaDe(d.mejoras, (x) => IDS_MEJORAS.has(x)) as IdMejora[],
+    mejoras,
+    nivelBolsillo,
     coleccion: listaDe(d.coleccion, (x) => robables.has(x)),
     estrellas: listaDe(d.estrellas, (x) => estrellas.has(x)),
     medallas,

@@ -21,10 +21,25 @@ export const BOTIN: { quitar: string[]; poner: [string, number][] } = {
   poner: [['base5-39', 1], ['base5-18', 1], ['base5-26', 1], ['base5-73', 1]],
 };
 
+/**
+ * Bolsillo secreto al nivel III: las 3 mejores cartas robables en la run A para cada mazo inicial,
+ * en lugar de los dos Rattata y Defender. Psíquico: Dark Kadabra y Dark Alakazam (sobre sus Abra)
+ * y The Boss's Way. Lucha: The Boss's Way, Imposter Oak's Revenge y una segunda Super Potion.
+ */
+export const BOLSILLO: Record<'inicial' | 'inicialLucha', { quitar: string[]; poner: [string, number][] }> = {
+  inicial: { quitar: ['base1-61', 'base1-61', 'base1-80'], poner: [['base5-39', 1], ['base5-18', 1], ['base5-73', 1]] },
+  inicialLucha: { quitar: ['base1-61', 'base1-61', 'base1-80'], poner: [['base5-73', 1], ['base5-76', 1], ['base1-90', 1]] },
+};
+
 /** Mazo inicial con 4 cartas de botín de los dos primeros rivales. */
 export function conBotin(mazo: MazoDefinido): MazoDefinido {
+  return cambiar(mazo, BOTIN, 'con botín');
+}
+
+/** Mazo con unas cartas quitadas y otras puestas (siguen siendo 20). */
+export function cambiar(mazo: MazoDefinido, cambios: { quitar: string[]; poner: [string, number][] }, sufijo: string): MazoDefinido {
   const lista: [string, number][] = [];
-  const quitar = [...BOTIN.quitar];
+  const quitar = [...cambios.quitar];
   for (const [id, n] of mazo.lista) {
     let copias = n;
     while (copias > 0 && quitar.includes(id)) {
@@ -33,12 +48,12 @@ export function conBotin(mazo: MazoDefinido): MazoDefinido {
     }
     if (copias > 0) lista.push([id, copias]);
   }
-  for (const [id, n] of BOTIN.poner) {
+  for (const [id, n] of cambios.poner) {
     const existente = lista.find(([i]) => i === id);
     if (existente) existente[1] += n;
     else lista.push([id, n]);
   }
-  return { ...mazo, nombre: `${mazo.nombre} con botín`, lista };
+  return { ...mazo, nombre: `${mazo.nombre} ${sufijo}`, lista };
 }
 
 /** Victorias, empates y derrotas del mazo `a` contra `b` en n partidas, alternando quién empieza. */
@@ -84,5 +99,24 @@ describe.skipIf(!entorno.EQUILIBRIO && !TESTS_LARGOS)('Equilibrio de la run A', 
       Math.abs(porcentaje - objetivo),
       `${titulo}: ${porcentaje.toFixed(1)} % de victorias, fuera de ${objetivo} % ± ${MARGEN} (de ${objetivo - MARGEN} % a ${objetivo + MARGEN} %)`,
     ).toBeLessThanOrEqual(MARGEN);
+  }, 600_000);
+});
+
+// Solo informativo (sin objetivo): los dos mazos iniciales con 3 cartas de Bolsillo secreto.
+describe.skipIf(!entorno.EQUILIBRIO && !TESTS_LARGOS)('Equilibrio con el Bolsillo secreto (informativo)', () => {
+  const psiquico = cambiar(MAZOS_RUN_A.inicial, BOLSILLO.inicial, 'con bolsillo');
+  const lucha = cambiar(MAZOS_RUN_A.inicialLucha, BOLSILLO.inicialLucha, 'con bolsillo');
+  const casos: [string, MazoDefinido, MazoDefinido][] = [
+    ['inicial con bolsillo contra recluta', psiquico, MAZOS_RUN_A.recluta],
+    ['inicial con bolsillo contra comandante', psiquico, MAZOS_RUN_A.comandante],
+    ['inicial con bolsillo contra Giovanni', psiquico, MAZOS_RUN_A.giovanni],
+    ['Lucha con bolsillo contra recluta', lucha, MAZOS_RUN_A.recluta],
+    ['Lucha con bolsillo contra comandante', lucha, MAZOS_RUN_A.comandante],
+    ['Lucha con bolsillo contra Giovanni', lucha, MAZOS_RUN_A.giovanni],
+  ];
+  it.each(casos)('%s', (titulo, a, b) => {
+    const r = medir(a, b, PARTIDAS);
+    console.log(`${titulo}: ${r.victorias} victorias, ${r.empates} empates, ${r.derrotas} derrotas (${((100 * r.victorias) / PARTIDAS).toFixed(1)} %)`);
+    expect(r.victorias + r.empates + r.derrotas).toBe(PARTIDAS);
   }, 600_000);
 });

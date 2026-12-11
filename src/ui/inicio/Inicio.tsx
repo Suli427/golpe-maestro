@@ -3,7 +3,7 @@
 
 import { FondoPantalla } from '../run/Ambiente';
 import { useState } from 'react';
-import { MEJORAS, tieneMejora } from '../../progreso';
+import { MEJORAS, precioPendiente } from '../../progreso';
 import { RUNS } from '../../story/runs';
 import { Coleccion } from '../coleccion/Coleccion';
 import { useDuelo } from '../duelo/almacen';
@@ -62,8 +62,9 @@ export function Inicio({ irA }: { irA: (destino: DestinoInicio) => void }) {
   const iniciar = useDuelo((s) => s.iniciar);
   const [enCurso, setEnCurso] = useState(resumenRunGuardada);
   const [abandonando, setAbandonando] = useState(false);
-  const comprables = MEJORAS.filter((m) => !tieneMejora(progreso, m.id) && m.coste <= progreso.reputacion).length;
-  const todas = MEJORAS.every((m) => tieneMejora(progreso, m.id));
+  const precios = MEJORAS.map((m) => precioPendiente(progreso, m.id));
+  const comprables = precios.filter((p) => p !== null && p <= progreso.reputacion).length;
+  const todas = precios.every((p) => p === null);
   const ultima = progreso.ultimaRun;
   const nombreUltima = ultima ? RUNS.find((r) => r.definicion.id === ultima.run)?.definicion.nombre : null;
 

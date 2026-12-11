@@ -204,3 +204,18 @@
 .tutorial-guarida p {
   margin: 0;
 }
+
+/* Bolsillo secreto: el nivel actual y debajo la compra del siguiente. */
+.fila-nivel {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.nivel-mejora {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dorado, #f2b544);
+}

@@ -201,6 +201,25 @@
   box-shadow: 0 0 0 3px rgba(242, 181, 68, 0.2);
 }
 
+/* No se puede elegir (nombre repetido o ya llevas el máximo): el toque abre el detalle. */
+.carta-bolsillo.bloqueada img {
+  opacity: 0.45;
+}
+
+.motivo-bolsillo {
+  color: var(--texto-suave);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.contador-bolsillo {
+  margin: 0;
+  color: var(--dorado);
+  font-weight: 700;
+  font-size: 14px;
+}
+
 /* --- Decisión (escena) --- */
 
 .opciones-decision {

@@ -162,8 +162,8 @@ export interface OpcionesRun {
   opcionesBotin?: number;
   /** Reintentos de la run (2, o 3 con Plan B). */
   reintentos?: number;
-  /** Carta de tu colección que entra en la colección de la run (Bolsillo secreto). */
-  bolsillo?: string | null;
+  /** Cartas de tu colección que entran en la colección de la run (Bolsillo secreto), con nombres distintos. */
+  bolsillo?: readonly string[];
 }
 
 export interface EstadoRun {
@@ -172,8 +172,8 @@ export interface EstadoRun {
   mazoInicial: string;
   /** Cartas entre las que se elige cada botín. */
   opcionesBotin: number;
-  /** Carta del Bolsillo secreto (ya incluida en `coleccion`), o null. */
-  bolsillo: string | null;
+  /** Cartas del Bolsillo secreto (ya incluidas en `coleccion`); vacío sin bolsillo. */
+  bolsillo: string[];
   /** Nombre del protagonista, elegido al empezar. */
   nombre: string;
   /** Índice de la escena actual. */

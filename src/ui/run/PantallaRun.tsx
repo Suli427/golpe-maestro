@@ -13,7 +13,7 @@ import {
   type Escena,
   type EstadoRun,
 } from '../../run';
-import { SIN_MEDALLAS, cartasParaBolsillo, mazosDisponibles, opcionesDeRun, type EleccionInicio } from '../../progreso';
+import { SIN_MEDALLAS, cartasDeBolsillo, cartasParaBolsillo, mazosDisponibles, opcionesDeRun, type EleccionInicio } from '../../progreso';
 import datosGuarida from '../../story/guarida.json';
 import type { MazoDefinido } from '../../story/mazos';
 import datosOrganizaciones from '../../story/organizaciones.json';
@@ -200,13 +200,23 @@ function resumenMazo(m: MazoDefinido): string[] {
   return lineas;
 }
 
-/** Elección del mazo inicial (Contactos) y de la carta del Bolsillo secreto antes de empezar. */
+/** Elección del mazo inicial (Contactos) y de las cartas del Bolsillo secreto antes de empezar. */
 function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolver: () => void; alEmpezar: (eleccion: EleccionInicio) => void }) {
   const progreso = useProgreso((s) => s.progreso);
   const mazos = mazosDisponibles(progreso, def);
   const candidatas = cartasParaBolsillo(progreso, def);
   const [mazo, setMazo] = useState(mazos[0] ?? '');
-  const [bolsillo, setBolsillo] = useState<string | null>(null);
+  const maximo = cartasDeBolsillo(progreso);
+  const [bolsillo, setBolsillo] = useState<string[]>([]);
+  const nombresElegidos = new Set(bolsillo.map((id) => textoDe(id).nombre));
+  /** Por qué no se puede elegir una carta, o null si se puede. */
+  const motivoBloqueo = (id: string): string | null => {
+    if (bolsillo.includes(id)) return null;
+    if (nombresElegidos.has(textoDe(id).nombre)) return 'Ya llevas una con este nombre';
+    if (bolsillo.length >= maximo) return `Ya llevas ${maximo}`;
+    return null;
+  };
+  const alternar = (id: string) => setBolsillo((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]));
   const [detalle, setDetalle] = useState<string | null>(null);
   const cerrar = useCallback(() => setDetalle(null), []);
   return (
@@ -256,20 +266,38 @@ function Preparativos({ def, alVolver, alEmpezar }: { def: DefinicionRun; alVolv
       {candidatas.length > 0 && (
         <fieldset className="grupo-preparativos">
           <legend className="antetitulo">Bolsillo secreto</legend>
-          <p className="texto-medio">Elige 1 carta de tu colección: entra en tu colección de la run y podrás ponerla en el mazo con el editor.</p>
+          <p className="texto-medio">
+            {maximo === 1
+              ? 'Elige 1 carta de tu colección: entra en tu colección de la run y podrás ponerla en el mazo con el editor.'
+              : `Elige hasta ${maximo} cartas de tu colección, con nombres distintos: entran en tu colección de la run y podrás ponerlas en el mazo con el editor.`}
+          </p>
+          <p className="contador-bolsillo" aria-live="polite">
+            {bolsillo.length} de {maximo} {maximo === 1 ? 'carta' : 'cartas'}
+          </p>
           <ul className="cartas-bolsillo">
             <li>
-              <button type="button" className={`sin-bolsillo${bolsillo === null ? ' elegida' : ''}`} aria-pressed={bolsillo === null} onClick={() => setBolsillo(null)}>
+              <button type="button" className={`sin-bolsillo${bolsillo.length === 0 ? ' elegida' : ''}`} aria-pressed={bolsillo.length === 0} onClick={() => setBolsillo([])}>
                 Ninguna
               </button>
             </li>
-            {candidatas.map((id) => (
-              <li key={id}>
-                <CartaVisible id={id} clase={`carta-bolsillo${bolsillo === id ? ' elegida' : ''}`} verDetalle={setDetalle} alPulsar={() => setBolsillo(id)} pulsada={bolsillo === id}>
-                  <span>{textoDe(id).nombre}</span>
-                </CartaVisible>
-              </li>
-            ))}
+            {candidatas.map((id) => {
+              const elegida = bolsillo.includes(id);
+              const motivo = motivoBloqueo(id);
+              return (
+                <li key={id}>
+                  <CartaVisible
+                    id={id}
+                    clase={`carta-bolsillo${elegida ? ' elegida' : ''}${motivo ? ' bloqueada' : ''}`}
+                    verDetalle={setDetalle}
+                    alPulsar={motivo ? undefined : () => alternar(id)}
+                    pulsada={motivo ? undefined : elegida}
+                  >
+                    <span>{textoDe(id).nombre}</span>
+                    {motivo && <span className="motivo-bolsillo">{motivo}</span>}
+                  </CartaVisible>
+                </li>
+              );
+            })}
           </ul>
         </fieldset>
       )}

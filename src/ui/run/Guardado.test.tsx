@@ -294,6 +294,7 @@ describe('Run guardada no válida', () => {
       { ...valido, run: { ...valido.run, resultado: 'exito' } },
       { ...valido, linea: -1 },
       { ...valido, duelo: { estado: {} } },
+      { ...valido, run: { ...valido.run, bolsillo: ['inventada'] } },
       null,
     ];
     for (const caso of casos) {
@@ -303,6 +304,14 @@ describe('Run guardada no válida', () => {
     }
     localStorage.setItem(CLAVE_RUN, JSON.stringify(valido));
     expect(leerRunGuardada()?.run.nombre).toBe('Ladrona');
+  });
+
+  it('una run guardada antes de los niveles del Bolsillo (una carta o null) se lee como lista', () => {
+    const valido = guardadoValido();
+    localStorage.setItem(CLAVE_RUN, JSON.stringify({ ...valido, run: { ...valido.run, bolsillo: null } }));
+    expect(leerRunGuardada()?.run.bolsillo).toEqual([]);
+    localStorage.setItem(CLAVE_RUN, JSON.stringify({ ...valido, run: { ...valido.run, bolsillo: 'base5-36' } }));
+    expect(leerRunGuardada()?.run.bolsillo).toEqual(['base5-36']);
   });
 
   it('un duelo guardado que no se puede seguir descarta la run al reanudar', () => {

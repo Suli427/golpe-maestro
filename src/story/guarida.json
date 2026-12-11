@@ -22,7 +22,21 @@
       "id": "bolsillo-secreto",
       "nombre": "Bolsillo secreto",
       "coste": 120,
-      "descripcion": "Llevas algo escondido. Al empezar la run eliges 1 carta de tu colección de la misma época y entra en tu colección de la run."
+      "descripcion": "Llevas algo escondido. Al empezar la run eliges cartas de tu colección de la misma época, con nombres distintos, y entran en tu colección de la run: 1 con el nivel I, 2 con el II y 3 con el III.",
+      "niveles": [
+        {
+          "coste": 120,
+          "cartas": 1
+        },
+        {
+          "coste": 180,
+          "cartas": 2
+        },
+        {
+          "coste": 250,
+          "cartas": 3
+        }
+      ]
     }
   ],
   "medallas": {

@@ -111,14 +111,29 @@ export function cartaValidaParaBolsillo(def: DefinicionRun, id: string): boolean
   return cartaDeLaEpoca(def, id) && !cartasEstrella(def).includes(id);
 }
 
+/** ¿Tienen las cartas nombres distintos? (Bolsillo secreto) */
+export function nombresDistintos(ids: readonly string[]): boolean {
+  const nombres = ids.map((id) => {
+    try {
+      return cartaPorId(id).nombre;
+    } catch {
+      return id;
+    }
+  });
+  return new Set(nombres).size === nombres.length;
+}
+
 export function crearRun(def: DefinicionRun, semilla: number, nombre: string, opciones: OpcionesRun = {}): EstadoRun {
   const valido = validarNombre(nombre);
   if (!valido) throw new Error(`Nombre no válido: «${nombre}».`);
   const clave = opciones.mazoInicial ?? def.mazosIniciales[0];
   if (!clave || !def.mazosIniciales.includes(clave)) throw new Error(`La run ${def.id} no tiene el mazo inicial «${String(clave)}».`);
-  const bolsillo = opciones.bolsillo ?? null;
-  if (bolsillo !== null && !cartaDeLaEpoca(def, bolsillo)) throw new Error(`La carta ${bolsillo} no es de la época de la run.`);
-  if (bolsillo !== null && !cartaValidaParaBolsillo(def, bolsillo)) throw new Error(`La carta estrella ${bolsillo} no puede ir en el Bolsillo secreto.`);
+  const bolsillo = [...(opciones.bolsillo ?? [])];
+  for (const id of bolsillo) {
+    if (!cartaDeLaEpoca(def, id)) throw new Error(`La carta ${id} no es de la época de la run.`);
+    if (!cartaValidaParaBolsillo(def, id)) throw new Error(`La carta estrella ${id} no puede ir en el Bolsillo secreto.`);
+  }
+  if (!nombresDistintos(bolsillo)) throw new Error('Las cartas del Bolsillo secreto deben tener nombres distintos.');
   const opcionesBotin = opciones.opcionesBotin ?? OPCIONES_BOTIN;
   const reintentos = opciones.reintentos ?? REINTENTOS;
   if (!Number.isInteger(opcionesBotin) || opcionesBotin < 1) throw new Error('Número de cartas de botín no válido.');
@@ -134,7 +149,7 @@ export function crearRun(def: DefinicionRun, semilla: number, nombre: string, op
     escena: 0,
     rng: crearRng(semilla),
     decision: null,
-    coleccion: bolsillo === null ? ids : [...ids, bolsillo],
+    coleccion: [...ids, ...bolsillo],
     mazo: ids,
     tiposEnergia: [...inicial.tiposEnergia],
     reintentos,

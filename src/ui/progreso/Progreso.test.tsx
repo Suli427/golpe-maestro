@@ -146,6 +146,40 @@ describe('Guarida', () => {
     expect(boton('Comprar Contactos por 50 de reputación')).toBeDisabled();
   });
 
+  it('Bolsillo secreto: una sola ficha con el nivel actual y el siguiente con su precio', () => {
+    conProgreso({ reputacion: 500 });
+    abrirGuarida();
+    const ficha = () => screen.getByRole('heading', { name: 'Bolsillo secreto' }).closest('li')!;
+    expect(screen.getAllByRole('heading', { name: 'Bolsillo secreto' })).toHaveLength(1);
+    expect(within(ficha()).getByRole('button')).toHaveTextContent('Comprar · 120');
+    fireEvent.click(boton(/^Comprar Bolsillo secreto al nivel I/));
+    expect(ficha()).toHaveTextContent('Nivel 1 de 3');
+    expect(within(ficha()).getByRole('button')).toHaveTextContent('Mejorar · 180');
+    fireEvent.click(boton(/^Mejorar Bolsillo secreto al nivel II \(2 cartas\) por 180/));
+    expect(ficha()).toHaveTextContent('Nivel 2 de 3');
+    // 500 − 120 − 180 = 200: no llega al nivel III.
+    expect(within(ficha()).getByRole('button')).toHaveTextContent('250 · faltan 50');
+    expect(within(ficha()).getByRole('button')).toBeDisabled();
+    expect(guardado()).toMatchObject({ reputacion: 200, nivelBolsillo: 2, mejoras: ['bolsillo-secreto'] });
+  });
+
+  it('Bolsillo secreto al nivel III: al máximo, sin botón', () => {
+    conProgreso({ reputacion: 999, mejoras: ['bolsillo-secreto'], nivelBolsillo: 3 });
+    abrirGuarida();
+    const ficha = screen.getByRole('heading', { name: 'Bolsillo secreto' }).closest('li')!;
+    expect(ficha).toHaveTextContent('Nivel 3 de 3');
+    expect(within(ficha).getByText('✓ Al máximo')).toBeInTheDocument();
+    expect(within(ficha).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('migración: un progreso guardado con el Bolsillo comprado (sin nivel) queda en el nivel I', () => {
+    guardar({ version: VERSION_PROGRESO, reputacion: 0, mejoras: ['bolsillo-secreto'], coleccion: [] });
+    useProgreso.getState().recargar();
+    expect(useProgreso.getState().progreso.nivelBolsillo).toBe(1);
+    abrirGuarida();
+    expect(screen.getByRole('heading', { name: 'Bolsillo secreto' }).closest('li')).toHaveTextContent('Nivel 1 de 3');
+  });
+
   it('vitrina: carta estrella y medallas conseguidas; las demás, silueta y apagadas', () => {
     conProgreso({ estrellas: ['base5-4'], medallas: { 'run-a': { completada: true, objetivos: false, secretos: true } } });
     abrirGuarida();
@@ -257,13 +291,40 @@ describe('Selección de run', () => {
     fireEvent.click(screen.getByLabelText(/Mazo inicial de Lucha/));
     // La carta estrella de Giovanni no se ofrece.
     expect(screen.queryByRole('button', { name: 'Elegir Dark Charizard' })).not.toBeInTheDocument();
+    expect(screen.getByText('0 de 1 carta')).toBeInTheDocument();
     fireEvent.click(boton('Elegir Dark Gloom'));
     expect(boton('Elegir Dark Gloom')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(boton('Empezar'));
     const run = useRun.getState().run!;
     expect(run.mazoInicial).toBe('inicialLucha');
-    expect(run.bolsillo).toBe('base5-36');
+    expect(run.bolsillo).toEqual(['base5-36']);
     expect(run.coleccion).toContain('base5-36');
+    useRun.getState().salir();
+  });
+
+  it('con el Bolsillo al nivel III se eligen hasta 3 cartas; la cuarta queda bloqueada', async () => {
+    const { useRun } = await import('../run/almacen');
+    useRun.getState().salir();
+    // Dark Gloom, Ekans, Dark Kadabra y The Boss's Way.
+    conProgreso({ mejoras: ['bolsillo-secreto'], nivelBolsillo: 3, coleccion: ['base5-36', 'base5-56', 'base5-39', 'base5-73'] });
+    render(<App />);
+    fireEvent.click(boton(/^Nueva run/));
+    fireEvent.click(boton('Infiltrarse'));
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ladrona' } });
+    fireEvent.click(boton('Empezar'));
+    expect(screen.getByText(/Elige hasta 3 cartas de tu colección, con nombres distintos/)).toBeInTheDocument();
+    for (const nombre of ['Dark Gloom', 'Ekans', 'Dark Kadabra']) fireEvent.click(boton(`Elegir ${nombre}`));
+    expect(screen.getByText('3 de 3 cartas')).toBeInTheDocument();
+    // La cuarta no se puede elegir: el toque abre su detalle.
+    const cuarta = boton("Ver The Boss's Way");
+    expect(cuarta).toHaveTextContent('Ya llevas 3');
+    // Quitar una deja elegir otra.
+    fireEvent.click(boton('Elegir Ekans'));
+    fireEvent.click(boton("Elegir The Boss's Way"));
+    fireEvent.click(boton('Empezar'));
+    const run = useRun.getState().run!;
+    expect(run.bolsillo).toEqual(['base5-36', 'base5-39', 'base5-73']);
+    expect(run.coleccion.filter((id) => run.bolsillo.includes(id))).toHaveLength(3);
     useRun.getState().salir();
   });
 });

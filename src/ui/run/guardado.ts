@@ -98,12 +98,15 @@ function validarRunGuardada(datos: unknown): (RunGuardada & { def: DefinicionRun
   if (!esObjeto(run) || !esTexto(run.run)) return null;
   const def = RUNS.find((r) => r.definicion.id === run.run)?.definicion;
   if (!def) return null;
+  // Antes de los niveles del Bolsillo se guardaba una sola carta o null: pasa a lista.
+  if (run.bolsillo === null || run.bolsillo === undefined) run.bolsillo = [];
+  else if (esTexto(run.bolsillo)) run.bolsillo = [run.bolsillo];
   const ok =
     esTexto(run.nombre) &&
     esTexto(run.mazoInicial) &&
     def.mazosIniciales.includes(run.mazoInicial) &&
     esEntero(run.opcionesBotin, 1) &&
-    (run.bolsillo === null || (esTexto(run.bolsillo) && sonCartas([run.bolsillo]))) &&
+    sonCartas(run.bolsillo) &&
     esEntero(run.escena) &&
     run.escena < def.escenas.length &&
     esEntero(run.rng) &&
