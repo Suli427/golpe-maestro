@@ -18,6 +18,7 @@ import {
   pokemonEnJuego,
 } from './consultas';
 import { AccionInvalida } from './errores';
+import { alJugarBasicoConEstadio, costeRetirada } from './estadio';
 import { capturarEventos, tirarEnergia, finalizarTurno, iniciarTurno, pasarAlSiguienteTurno, registrar } from './flujo';
 import { decidir, iniciarCarta, iniciarPoder, iniciarPoderAlJugar, iniciarRetirada, procesarCola } from './interprete';
 import { MANO_INICIAL, MAX_BANCA, ULTIMO_TURNO_SIN_EVOLUCION } from './reglas';
@@ -116,6 +117,7 @@ function crearJugador(
       haRetirado: false,
       partidarioJugado: false,
       energiaEspecialJugada: false,
+      estadioJugado: false,
       poderesUsados: [],
     },
   };
@@ -147,6 +149,7 @@ export function crearDuelo(config: ConfigDuelo): EstadoDuelo {
     decision: null,
     resultado: null,
     rng: moneda.rng,
+    estadio: null,
   };
 }
 
@@ -207,8 +210,10 @@ function jugarBasico(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'jugar
   }
   if (jugador.banca.length >= MAX_BANCA) throw new AccionInvalida(`La Banca está llena (${MAX_BANCA}).`);
   jugador.mano = jugador.mano.filter((uid) => uid !== accion.carta);
-  jugador.banca.push(nuevoPokemon(accion.carta, estado.turno));
+  const pokemon = nuevoPokemon(accion.carta, estado.turno);
+  jugador.banca.push(pokemon);
   registrar(estado, { tipo: 'jugarBasico', jugador: accion.jugador, carta: accion.carta });
+  alJugarBasicoConEstadio(estado, pokemon);
   if (iniciarPoderAlJugar(estado, accion.jugador, accion.carta)) procesarCola(estado);
 }
 
@@ -255,7 +260,7 @@ function retirar(estado: EstadoDuelo, accion: Extract<Accion, { tipo: 'retirar' 
   const i = jugador.banca.findIndex((p) => p.carta === accion.nuevoActivo);
   const nuevo = jugador.banca[i];
   if (!nuevo) throw new AccionInvalida(`La carta ${accion.nuevoActivo} no está en tu Banca.`);
-  const coste = cartaDe(estado, activo.carta).costeRetirada;
+  const coste = costeRetirada(estado, activo);
   if (activo.energias.length < coste) {
     throw new AccionInvalida(`Retirar cuesta ${coste} Energías y solo tiene ${activo.energias.length}.`);
   }

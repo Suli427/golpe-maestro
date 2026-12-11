@@ -1,6 +1,7 @@
 // Paneles del duelo: preparación, retirada, nuevo Activo, fin de partida, historial y detalle de carta.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { costeRetiradaCon, idEstadioVisible } from '../../cards/estadios';
 import type { CartaPokemon } from '../../cards/catalogo';
 import type { Accion, IdJugador, PokemonEnJuego, VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
@@ -132,7 +133,7 @@ export function PanelRetirada({ vista, legales }: { vista: VistaJugador; legales
     <Hoja
       titulo={`Retirar a ${textoDe(carta.id).nombre}`}
       etiqueta="Decides tú"
-      texto={`Coste de retirada: ${carta.costeRetirada}. Elige el nuevo Activo.`}
+      texto={`Coste de retirada: ${costeRetiradaCon(carta, idEstadioVisible(vista))}${costeRetiradaCon(carta, idEstadioVisible(vista)) > carta.costeRetirada ? ' (con el Estadio)' : ''}. Elige el nuevo Activo.`}
     >
       <div className="opciones">
         {posibles.map((a) => (

@@ -97,6 +97,10 @@ export function describirEvento(evento: EventoVisible, n: Nombres): string | nul
       return `${segun(evento.jugador, 'Bajas', 'El rival baja')} a ${n(evento.carta)} a la Banca`;
     case 'jugarCarta':
       return `${segun(evento.jugador, 'Juegas', 'El rival juega')} ${n(evento.carta)}`;
+    case 'estadio':
+      return `${n(evento.carta)} queda en juego como Estadio`;
+    case 'estadioDescartado':
+      return `${n(evento.carta)} se descarta`;
     case 'eleccion':
       return null;
     case 'evolucionar':
@@ -133,7 +137,7 @@ export function describirEvento(evento: EventoVisible, n: Nombres): string | nul
     case 'ataqueBloqueado':
       return `${n(evento.carta)} no podrá usar ${n.ataque(evento.carta, evento.ataque)}`;
     case 'dano': {
-      const origen = { ataque: '', propio: ' (a sí mismo)', banca: ' (Banca)', veneno: ' por el veneno', quemadura: ' por la quemadura', poder: ' (Poder)' }[
+      const origen = { ataque: '', propio: ' (a sí mismo)', banca: ' (Banca)', veneno: ' por el veneno', quemadura: ' por la quemadura', poder: ' (Poder)', estadio: ' (Estadio)' }[
         evento.origen
       ];
       return `${n(evento.carta)} recibe ${evento.dano} de daño${evento.debilidad ? ' (Debilidad)' : ''}${origen}`;

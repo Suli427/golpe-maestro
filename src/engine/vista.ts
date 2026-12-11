@@ -12,6 +12,7 @@ import type { Accion } from './acciones';
 import { otro } from './consultas';
 import { accionesLegales } from './legales';
 import type {
+  EstadioEnJuego,
   Decision,
   EstadoDuelo,
   Evento,
@@ -39,6 +40,7 @@ export interface JugadorVisible {
   haRetirado: boolean;
   partidarioJugado: boolean;
   energiaEspecialJugada: boolean;
+  estadioJugado: boolean;
   poderesUsados: string[];
 }
 
@@ -73,6 +75,8 @@ export interface VistaJugador {
   mazoPropio: string[];
   /** Definiciones de catálogo de las cartas visibles. */
   definiciones: Record<string, Carta>;
+  /** Estadio en juego (público), con quién lo jugó; su carta está en `cartas`. */
+  estadio: EstadioEnJuego | null;
 }
 
 /** ¿Es la decisión completa (con opciones)? */
@@ -111,6 +115,7 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
       haRetirado: j.haRetirado,
       partidarioJugado: j.partidarioJugado,
       energiaEspecialJugada: j.energiaEspecialJugada,
+      estadioJugado: j.estadioJugado ?? false,
       poderesUsados: [...j.poderesUsados],
     };
   };
@@ -127,6 +132,7 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
     ...estado.jugadores[jugador].mano,
     ...jugadores.flatMap((j) => [...j.descarte, ...[j.activo, ...j.banca].flatMap((p) => (p ? idsEnJuego(p) : []))]),
     ...(cartaEnCurso ? [cartaEnCurso] : []),
+    ...(estado.estadio ? [estado.estadio.carta] : []),
   ];
   const cartas: Record<string, string> = {};
   for (const uid of ids) {
@@ -165,6 +171,7 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
     cartas,
     mazoPropio,
     definiciones,
+    estadio: estado.estadio ? { ...estado.estadio } : null,
   };
 }
 

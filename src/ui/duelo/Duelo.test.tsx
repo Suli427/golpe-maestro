@@ -133,6 +133,18 @@ describe('Pantalla de duelo', () => {
     expect(useDuelo.getState().estado.jugadores[0].mano).toHaveLength(2);
   });
 
+  it('un Estadio jugado desde la mano queda en el tablero, compartido, y abre su carta', () => {
+    montar({ activo: ID.machop, mano: ['ex4-78'] }, { activo: NEUTRO });
+    expect(screen.queryByRole('button', { name: /^Estadio en juego/ })).toBeNull();
+    const carta = screen.getByRole('button', { name: /^Team Aqua Hideout \(Estadio\)/ });
+    act(() => {
+      fireEvent.click(carta, { detail: 0 });
+    });
+    const estadio = screen.getByRole('button', { name: 'Estadio en juego: Team Aqua Hideout, tuyo. Ver la carta' });
+    fireEvent.click(estadio);
+    expect(useDuelo.getState().detalle).toBe('ex4-78');
+  });
+
   it('el contador de descartes abre la pila, de la más reciente a la más antigua, con su detalle', () => {
     // Tu descarte: j0-02 Machop, j0-03 Bill (la más reciente). El del rival: j1-02 Diglett.
     montar({ activo: ID.hitmonchan, descarte: [ID.machop, 'base1-91'] }, { activo: NEUTRO, descarte: [ID.diglett] });

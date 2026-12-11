@@ -265,6 +265,7 @@ export function clase(id: string, cuentaComoPartidario: boolean | undefined): st
   const carta = cartaDeCatalogo(id);
   if (carta.categoria === 'Pokémon') return carta.fase;
   if (carta.categoria === 'Energía') return 'Energía esp.';
+  if (carta.subtipo === 'Estadio') return 'Estadio';
   return cuentaComoPartidario ? 'Partidario' : 'Objeto';
 }
 

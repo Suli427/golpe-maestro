@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import datosCatalogo from '../../data/era-original.json';
+import datosEx from '../../data/era-ex.json';
 import type { Catalogo } from './catalogo';
 import { REGISTRO, ataqueSimple, cartaJugable, definicionAtaque } from './registro';
 
 const catalogo = datosCatalogo as Catalogo;
-const porId = new Map(catalogo.cartas.map((c) => [c.id, c]));
+const porId = new Map([...catalogo.cartas, ...(datosEx as Catalogo).cartas].map((c) => [c.id, c]));
 const pokemonBase1 = catalogo.cartas.filter((c) => c.serie === 'base1' && c.categoria === 'Pokémon');
 
 describe('Registro de efectos', () => {

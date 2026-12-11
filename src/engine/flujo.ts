@@ -71,7 +71,7 @@ export function hacerDano(
   estado: EstadoDuelo,
   pokemon: PokemonEnJuego,
   dano: number,
-  origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder',
+  origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder' | 'estadio',
   opciones: { debilidad?: boolean; desdeRival?: boolean; atacante?: PokemonEnJuego } = {},
 ): number {
   if (dano <= 0) return 0;
@@ -162,6 +162,7 @@ export function iniciarTurno(estado: EstadoDuelo, indice: IdJugador): void {
   jugador.haRetirado = false;
   jugador.partidarioJugado = false;
   jugador.energiaEspecialJugada = false;
+  jugador.estadioJugado = false;
   jugador.poderesUsados = [];
   // Los efectos de ataques que ya caducaron se borran.
   for (const j of estado.jugadores) {

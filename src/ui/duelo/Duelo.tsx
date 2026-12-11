@@ -1,13 +1,14 @@
 // Pantalla de duelo: tú contra la IA. Solo pinta la vista del humano y sus acciones legales.
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { costeRetiradaCon, idEstadioVisible } from '../../cards/estadios';
 import tutorial from '../../story/tutorial.json';
 import type { CartaPokemon } from '../../cards/catalogo';
 import { REGISTRO } from '../../cards/registro';
 import { esDecisionPropia, type Accion, type IdJugador, type PokemonEnJuego, type VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 import { PAUSA_IA_MS, leTocaALaIA, useDuelo, type Seleccion } from './almacen';
-import { CartaMano, HuecoBanca, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
+import { CartaMano, HuecoBanca, ImagenCarta, PokemonEnJuegoVisual, PuntoEnergia, clase } from './Cartas';
 import type { EfectoVisual } from './efectos';
 import { ajustarCompacto, useDisposicion } from './disposicion';
 import { accionesUtiles, guiaDelTurno, motivoAtaque } from './guia';
@@ -212,6 +213,34 @@ function Franja({ vista }: { vista: VistaJugador }) {
         {texto}
       </span>
     </button>
+  );
+}
+
+/** El Estadio en juego (compartido), junto a la franja; abre su detalle. */
+function EstadioEnJuego({ vista }: { vista: VistaJugador }) {
+  const verDetalle = useDuelo((s) => s.verDetalle);
+  const id = idEstadioVisible(vista);
+  if (!id || !vista.estadio) return null;
+  const nombre = textoDe(id).nombre;
+  const de = vista.estadio.dueno === HUMANO ? 'tuyo' : 'del rival';
+  return (
+    <button type="button" className="estadio-en-juego" data-carta={id} onClick={() => verDetalle(id)} aria-label={`Estadio en juego: ${nombre}, ${de}. Ver la carta`}>
+      <ImagenCarta id={id} clase="estadio-imagen" />
+      <span className="estadio-texto" aria-hidden="true">
+        <span className="estadio-etiqueta">Estadio · {de}</span>
+        <span className="estadio-nombre">{nombre}</span>
+      </span>
+    </button>
+  );
+}
+
+/** La franja del último evento y, si hay, el Estadio en juego. */
+function FilaCentral({ vista }: { vista: VistaJugador }) {
+  return (
+    <div className="fila-central">
+      <Franja vista={vista} />
+      <EstadioEnJuego vista={vista} />
+    </div>
   );
 }
 
@@ -454,7 +483,7 @@ function Acciones({ vista, legales }: { vista: VistaJugador; legales: readonly A
   // Dorado solo cuando ya no queda nada útil por hacer.
   const listo = accionesUtiles(legales).length === 0;
   const activo = vista.jugadores[HUMANO].activo;
-  const coste = activo ? (cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon).costeRetirada : 0;
+  const coste = activo ? costeRetiradaCon(cartaDeCatalogo(vista.cartas[activo.carta]!) as CartaPokemon, idEstadioVisible(vista)) : 0;
   const puedeRetirar = legales.some((a) => a.tipo === 'retirar');
   const pasar = legales.find((a) => a.tipo === 'pasar');
   return (
@@ -745,7 +774,7 @@ export function Duelo() {
         >
           <div className="tablero-escritorio">
             <Rival vista={vista} conInfo={false} />
-            <Franja vista={vista} />
+            <FilaCentral vista={vista} />
             <Propio vista={vista} legales={legales} burbuja={null} conAtaques={false} />
             {burbuja('propio')}
             <ZonaYPuntos vista={vista} legales={legales} conInfo={false} />
@@ -774,7 +803,7 @@ export function Duelo() {
         {nombres.jugador} contra {nombres.rival}
       </h1>
       <Rival vista={vista} />
-      <Franja vista={vista} />
+      <FilaCentral vista={vista} />
       <BandaGuia vista={vista} legales={legales} />
       <Propio vista={vista} legales={legales} burbuja={burbuja('ataques')} />
       {burbuja('propio')}

@@ -8,6 +8,7 @@
 import type { Carta, TipoEnergia } from '../cards/catalogo';
 import type { Accion } from '../engine/acciones';
 import { claveAccion } from '../engine/controlador';
+import { costeRetiradaCon, esEstadio, estadioAfecta, idEstadioVisible } from '../cards/estadios';
 import { MAX_MANO } from '../engine/reglas';
 import type { Decision, IdJugador, OpcionDecision, PokemonEnJuego } from '../engine/tipos';
 import { esDecisionPropia, type VistaJugador } from '../engine/vista';
@@ -51,6 +52,21 @@ interface Contexto {
 
 function carta(ctx: Contexto, uid: string): Carta | null {
   return ctx.vista.definiciones[ctx.vista.cartas[uid] ?? ''] ?? null;
+}
+
+/**
+ * Lo que un Estadio favorece a la IA: +1 por cada Pokémon rival en juego al que perjudica y −1
+ * por cada uno propio (Team Aqua Hideout encarece la retirada; Team Magma Hideout pone daño).
+ */
+function valorEstadio(ctx: Contexto, id: string | null): number {
+  if (!id) return 0;
+  const cuenta = (lista: PokemonEnJuego[]) =>
+    lista.filter((p) => {
+      const c = carta(ctx, p.carta);
+      return c !== null && estadioAfecta(id, c);
+    }).length;
+  const j = ctx.vista.jugadores[ctx.rival];
+  return cuenta([...(j.activo ? [j.activo] : []), ...j.banca]) - cuenta(propios(ctx));
 }
 
 function propios(ctx: Contexto): PokemonEnJuego[] {
@@ -122,7 +138,7 @@ function valorEnergia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly TipoEne
   const activo = esActivo(ctx, p.carta);
   const c = cartaPokemon(ctx.vista, p.carta);
   // Energía para poder retirarse, por si hace falta.
-  const retirada = activo && c && p.energias.length < c.costeRetirada ? 1 : 0;
+  const retirada = activo && c && p.energias.length < costeRetiradaCon(c, idEstadioVisible(ctx.vista)) ? 1 : 0;
   const peso = activo ? ctx.pesos.energiaActivo : ctx.pesos.energiaBanca;
   return peso * (ganancia(ctx, p, nuevas) / 10) + retirada + (activo ? 1 : 0.5);
 }
@@ -154,6 +170,12 @@ function puntuarEntrenador(ctx: Contexto, uid: string): number {
     // Energía especial: al mejor Pokémon propio.
     const aporta: TipoEnergia[] = c.nombre === 'Double Colorless Energy' ? ['Incoloro', 'Incoloro'] : ['Incoloro'];
     return Math.max(...propios(ctx).map((p) => valorEnergia(ctx, p, aporta))) - 0.5;
+  }
+
+  if (esEstadio(c.id)) {
+    // Solo si favorece más que el Estadio que hay (que se descartaría).
+    const mejora = valorEstadio(ctx, c.id) - valorEstadio(ctx, idEstadioVisible(vista));
+    return mejora > 0 ? 1 + mejora : -1;
   }
 
   let valor: number;
@@ -318,7 +340,8 @@ function puntuarRetirada(ctx: Contexto, nuevo: string): number {
   const activo = ctx.vista.jugadores[ctx.yo].activo;
   const candidato = buscar(ctx, nuevo);
   if (!activo || !candidato) return -1;
-  const coste = cartaPokemon(ctx.vista, activo.carta)?.costeRetirada ?? 0;
+  const cartaActivo = cartaPokemon(ctx.vista, activo.carta);
+  const coste = cartaActivo ? costeRetiradaCon(cartaActivo, idEstadioVisible(ctx.vista)) : 0;
   const mejora = valorComoActivo(ctx, candidato) - valorComoActivo(ctx, activo);
   if (mejora <= 0) return -1;
   // Se retira si va a caer, o si no puede hacer nada y hay alguien listo en la Banca.
@@ -443,6 +466,8 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       return dueno ? -valor : valor;
     }
     case 'carta':
+      // Knock Over: descartar el Estadio solo si perjudica más a la IA que al rival.
+      if (decision.que === 'estadio') return -valorEstadio(ctx, opcion.carta);
       // Descartar o devolver de la mano: la menos valiosa. Buscar o recuperar: la más valiosa.
       return decision.que === 'mano' ? -valorCarta(ctx, opcion.carta) : valorCarta(ctx, opcion.carta);
     case 'ataque': {

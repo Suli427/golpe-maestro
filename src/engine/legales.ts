@@ -5,6 +5,7 @@ import type { Accion } from './acciones';
 import { comprobarAtaque } from './ataque';
 import { cartaDe, enJuego, esBasico, inmovilizado } from './consultas';
 import { motivoNoEvolucion } from './duelo';
+import { costeRetirada } from './estadio';
 import { motivoNoJugarCarta, motivoNoUsarPoder } from './interprete';
 import { MAX_BANCA } from './reglas';
 import type { EstadoDuelo, IdJugador } from './tipos';
@@ -71,7 +72,7 @@ function accionesTurno(estado: EstadoDuelo): Accion[] {
   const activo = jugador.activo;
   if (activo) {
     const carta = cartaDe(estado, activo.carta);
-    if (!jugador.haRetirado && !inmovilizado(activo) && activo.energias.length >= carta.costeRetirada) {
+    if (!jugador.haRetirado && !inmovilizado(activo) && activo.energias.length >= costeRetirada(estado, activo)) {
       for (const p of jugador.banca) acciones.push({ tipo: 'retirar', jugador: indice, nuevoActivo: p.carta });
     }
     carta.ataques.forEach((_, i) => {

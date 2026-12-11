@@ -353,6 +353,71 @@
   border-color: var(--borde);
 }
 
+/* Franja del último evento y, a su lado, el Estadio en juego (compartido por los dos). */
+.fila-central {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.fila-central > .franja {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.estadio-en-juego {
+  flex: 0 1 auto;
+  max-width: 46%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--dorado);
+  background: var(--dorado-fondo);
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.estadio-imagen {
+  height: 38px;
+  aspect-ratio: 63 / 88;
+  width: auto;
+  border-radius: 3px;
+  flex: none;
+  object-fit: contain;
+}
+
+.estadio-imagen.imagen-hueco {
+  width: 27px;
+  font-size: 0;
+}
+
+.estadio-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.estadio-etiqueta {
+  font-size: 10px;
+  color: var(--dorado);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.estadio-nombre {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .franja-turno {
   color: var(--dorado);
   font-weight: 600;

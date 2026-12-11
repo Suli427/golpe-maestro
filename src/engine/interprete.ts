@@ -22,6 +22,7 @@ import {
   quitarCartasDeEnergia,
 } from './consultas';
 import { AccionInvalida } from './errores';
+import { costeRetirada, descartarEstadio, motivoNoJugarEstadio, ponerEstadio } from './estadio';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
 import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, estadoQueAnulaPoder, puntosPorKO } from './reglas';
 import { barajar } from './rng';
@@ -201,6 +202,8 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
       if (!pokemon || pokemon.debajo.length === 0) return [];
       return [...pokemon.debajo.slice(1), pokemon.carta].map((uid) => ({ id: uid, equivalencia: uid, unidades: 1 }));
     }
+    case 'estadio':
+      return estado.estadio ? [opcionCarta(estado, estado.estadio.carta)] : [];
     case 'cantidad': {
       const tope = seleccion.limite === 'mazo' ? Math.min(seleccion.hasta, propio.mazo.length) : seleccion.hasta;
       return Array.from({ length: tope + 1 }, (_, n) => ({ id: String(n), equivalencia: String(n), unidades: 1 }));
@@ -355,7 +358,7 @@ function validasDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Seleccio
   if (seleccion.de === 'energiaRetirada') {
     // Combinaciones mínimas de cartas de Energía que pagan el coste de retirada.
     const activo = estado.jugadores[ctx.jugador].activo;
-    const coste = activo ? cartaDe(estado, activo.carta).costeRetirada : 0;
+    const coste = activo ? costeRetirada(estado, activo) : 0;
     if (coste === 0) return [[]];
     return combinaciones(opciones, 1, coste, (cuentas, grupos) => {
       const unidades = (j: number) => grupos[j]![0]!.unidades;
@@ -405,6 +408,7 @@ export function motivoNoJugarCarta(estado: EstadoDuelo, indice: IdJugador, uid: 
   const definicion = entrada?.entrenador;
   if (!definicion) return `${carta.nombre} no está implementada.`;
   if (definicion.cuentaComoPartidario && jugador.partidarioJugado) return 'Solo se puede jugar un Partidario por turno.';
+  if (definicion.estadio) return motivoNoJugarEstadio(estado, indice, uid);
   const ctx: ContextoEfecto = { jugador: indice, carta: uid, ataque: null, elecciones: {} };
   const falla = (definicion.requisitos ?? []).find((r) => !cumpleRequisito(estado, ctx, r));
   return falla ? `No se cumplen las condiciones para jugar ${carta.nombre}.` : null;
@@ -441,6 +445,13 @@ export function iniciarCarta(estado: EstadoDuelo, indice: IdJugador, uid: string
     return;
   }
   const definicion = entrada.entrenador!;
+  if (definicion.estadio) {
+    // Se queda en juego: no pasa por la cola ni va al descarte.
+    ponerEstadio(estado, indice, uid);
+    estado.contexto = null;
+    estado.cola = [];
+    return;
+  }
   if (definicion.cuentaComoPartidario) jugador.partidarioJugado = true;
   estado.cola = [...definicion.efectos.map((paso): Tarea => ({ tipo: 'paso', paso })), { tipo: 'finCarta' }];
 }
@@ -1104,6 +1115,11 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       origen.energias = origen.energias.filter((e, i) => (carta.carta === null ? i !== indice : e.carta !== carta.carta));
       for (const tipo of carta.tipos) destino.energias.push({ tipo, carta: carta.carta });
       registrar(estado, { tipo: 'energiaMovida', de: origen.carta, a: destino.carta, energias: carta.tipos });
+      break;
+    }
+    case 'descartarEstadio': {
+      const elegido = eleccion(ctx, paso.clave)[0];
+      if (elegido !== undefined && estado.estadio?.carta === elegido) descartarEstadio(estado);
       break;
     }
     case 'unirEnergiaExtra': {

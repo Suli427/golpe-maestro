@@ -65,7 +65,9 @@ export type Seleccion =
   /** Cartas de evolución de la pila de un Pokémon (Devolution Spray). */
   | { de: 'evolucion'; en: RefPokemon }
   /** Un número de 0 a `hasta` («hasta N»); con `limite: 'mazo'`, no más que las cartas del mazo propio (Third Eye). */
-  | { de: 'cantidad'; hasta: number; limite?: 'mazo' };
+  | { de: 'cantidad'; hasta: number; limite?: 'mazo' }
+  /** El Estadio en juego (como mucho uno). */
+  | { de: 'estadio' };
 
 /**
  * Cómo se calcula el daño principal a partir del daño impreso (el número de "30+", "10×", "50-").
@@ -151,6 +153,8 @@ export type Paso =
   | { tipo: 'cambiarDebilidadDefensor' }
   /** Pone al defensor la Debilidad elegida con esa clave (uso interno de cambiarDebilidadDefensor). */
   | { tipo: 'fijarDebilidad'; clave: string }
+  /** Descarta el Estadio elegido con esa clave a la pila de descartes de su dueño (Knock Over). */
+  | { tipo: 'descartarEstadio'; clave: string }
 
   // --- Poderes Pokémon ---
   /** Mueve 1 contador de daño (10) entre los Pokémon elegidos (Damage Swap). */
@@ -283,6 +287,19 @@ export interface DefinicionEntrenador {
   cuentaComoPartidario: boolean;
   requisitos?: RequisitoEntrenador[];
   efectos: Paso[];
+  /** Si es un Estadio: se queda en juego, compartido, hasta que entra otro. */
+  estadio?: DefinicionEstadio;
+}
+
+/**
+ * Efecto continuo de un Estadio. `salvoNombre`: no afecta a los Pokémon cuyo nombre contiene
+ * ese texto («Team Aqua» en Team Aqua Hideout).
+ */
+export interface DefinicionEstadio {
+  /** Cada Pokémon (de los dos jugadores) paga tantas Energías más para retirarse. */
+  retiradaExtra?: { cantidad: number; salvoNombre?: string };
+  /** Al jugar un Básico desde la mano, su jugador le pone tantos contadores de daño. */
+  contadoresAlJugarBasico?: { cantidad: number; salvoNombre?: string };
 }
 
 /** Energía especial: se une desde la mano (máximo 1 por turno, sin gastar la Zona). */

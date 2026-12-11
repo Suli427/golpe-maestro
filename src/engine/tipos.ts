@@ -93,6 +93,8 @@ export interface Jugador {
   energiaEspecialJugada: boolean;
   /** Poderes con límite usados este turno: "<pokemon>:<índice>" o "jugador:<nombre del poder>". */
   poderesUsados: string[];
+  /** Ya jugó un Estadio este turno (opcional en duelos guardados antes de los Estadios). */
+  estadioJugado?: boolean;
 }
 
 /** `decision`: el motor espera la respuesta de un jugador en mitad de una acción. */
@@ -143,7 +145,7 @@ export interface ContextoEfecto {
 export type ZonaCarta = 'mano' | 'descarte' | 'mazo' | 'juego';
 
 /** Qué se elige en una decisión. */
-export type QueSeElige = 'pokemon' | 'mano' | 'mazo' | 'topeMazo' | 'descarte' | 'energia' | 'ataque' | 'tipoEnergia' | 'evolucion' | 'cantidad';
+export type QueSeElige = 'pokemon' | 'mano' | 'mazo' | 'topeMazo' | 'descarte' | 'energia' | 'ataque' | 'tipoEnergia' | 'evolucion' | 'cantidad' | 'estadio';
 
 /**
  * Una opción de una decisión, con lo necesario para dibujarla sin consultar el estado.
@@ -201,6 +203,8 @@ export type Evento =
   | { tipo: 'unirEnergiaEspecial'; jugador: IdJugador; destino: string; carta: string }
   | { tipo: 'jugarBasico'; jugador: IdJugador; carta: string }
   | { tipo: 'jugarCarta'; jugador: IdJugador; carta: string }
+  | { tipo: 'estadio'; jugador: IdJugador; carta: string }
+  | { tipo: 'estadioDescartado'; jugador: IdJugador; carta: string }
   | { tipo: 'eleccion'; jugador: IdJugador; motivo: string; que: QueSeElige; eleccion: string[] }
   | { tipo: 'evolucionar'; jugador: IdJugador; carta: string; sobre: string }
   | { tipo: 'retirar'; jugador: IdJugador; anterior: string; nuevo: string; descartadas: TipoEnergia[] }
@@ -225,7 +229,7 @@ export type Evento =
   | { tipo: 'ataqueFallido'; jugador: IdJugador; atacante: string; ataque: string; motivo: 'confundido' | 'monedaAlAtacar' }
   | { tipo: 'ataqueAnulado'; jugador: IdJugador; atacante: string; ataque: string }
   | { tipo: 'ataqueBloqueado'; carta: string; ataque: string }
-  | { tipo: 'dano'; carta: string; dano: number; debilidad: boolean; origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder' }
+  | { tipo: 'dano'; carta: string; dano: number; debilidad: boolean; origen: 'ataque' | 'propio' | 'banca' | 'veneno' | 'quemadura' | 'poder' | 'estadio' }
   | { tipo: 'poder'; jugador: IdJugador; pokemon: string; poder: string }
   | { tipo: 'contadorMovido'; de: string; a: string }
   | { tipo: 'energiaMovida'; de: string; a: string; energias: TipoEnergia[] }
@@ -272,4 +276,12 @@ export interface EstadoDuelo {
   decision: Decision | null;
   resultado: Resultado | null;
   rng: EstadoRng;
+  /** Estadio en juego, compartido por los dos jugadores (opcional en duelos guardados antes de los Estadios). */
+  estadio?: EstadioEnJuego | null;
+}
+
+/** El Estadio en juego: su carta y quién lo jugó (a su descarte va al irse). */
+export interface EstadioEnJuego {
+  carta: string;
+  dueno: IdJugador;
 }
