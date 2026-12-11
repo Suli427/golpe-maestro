@@ -198,6 +198,22 @@ describe('decisiones tipadas', () => {
     expect(d.opciones.map((o) => (o.tipo === 'tipoEnergia' ? o.energia : null))).toEqual(['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha']);
   });
 
+  it('incluye las cartas que quedan en tu mazo, ordenadas por id, pero no las del rival', () => {
+    const e = estadoDePrueba({
+      jugadores: [
+        { activo: ID.machop, mazo: [ID.rattata, ID.machop, 'base1-94'] },
+        { activo: ID.machop, mazo: ['base1-91', 'base1-91'] },
+      ],
+    });
+    const vista = vistaJugador(e, 0);
+    expect(vista.mazoPropio).toEqual([ID.rattata, ID.machop, 'base1-94'].sort());
+    // Sin ids de instancia: no dice qué carta va en qué posición.
+    for (const uid of e.jugadores[0].mazo) expect(vista.cartas[uid]).toBeUndefined();
+    expect(vista.definiciones['base1-94']?.nombre).toBe('Potion');
+    expect(vista.definiciones['base1-91']).toBeUndefined();
+    expect(vistaJugador(e, 1).mazoPropio).toEqual(['base1-91', 'base1-91']);
+  });
+
   it('las opciones del mazo no revelan su orden', () => {
     // El mazo tiene Potion encima de Machop; las opciones salen ordenadas por carta.
     const e = duelo({ activo: ID.machop, mano: ['base1-71', ID.rattata, ID.diglett, ID.hitmonchan], mazo: ['base1-94', ID.machop] }, { activo: ID.rattata });

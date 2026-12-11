@@ -58,6 +58,23 @@ function propios(ctx: Contexto): PokemonEnJuego[] {
   return [...(j.activo ? [j.activo] : []), ...j.banca];
 }
 
+/**
+ * ¿Queda en tu mazo una evolución Dark que puedas usar pronto (su Pokémon previo está en juego o
+ * en tu mano) y que no tengas ya en la mano? Usa `mazoPropio`, que no revela el orden.
+ */
+function hayEvolucionDarkUtil(ctx: Contexto): boolean {
+  const { vista } = ctx;
+  const nombre = (id: string | undefined) => (id ? vista.definiciones[id]?.nombre : undefined);
+  const enMano = new Set(vista.mano.map((uid) => nombre(vista.cartas[uid])));
+  const previos = new Set([...propios(ctx).map((p) => nombre(vista.cartas[p.carta])), ...enMano]);
+  return vista.mazoPropio.some((id) => {
+    const c = vista.definiciones[id];
+    return (
+      c?.categoria === 'Pokémon' && c.fase !== 'Básico' && c.nombre.startsWith('Dark ') && c.evolucionaDe !== null && previos.has(c.evolucionaDe) && !enMano.has(c.nombre)
+    );
+  });
+}
+
 function buscar(ctx: Contexto, uid: string): PokemonEnJuego | null {
   for (const j of ctx.vista.jugadores) {
     for (const p of [j.activo, ...j.banca]) if (p?.carta === uid) return p;
@@ -209,12 +226,17 @@ function puntuarEntrenador(ctx: Contexto, uid: string): number {
       break;
     // --- Team Rocket ---
     case "The Boss's Way":
-      valor = yo.cartasEnMazo > 0 ? 7 : -1;
+      // Gasta el Partidario del turno: solo si encuentra algo que se pueda usar pronto.
+      valor = hayEvolucionDarkUtil(ctx) ? 7 : -1;
       break;
-    case "Imposter Oak's Revenge":
-      // Cuesta una carta de la mano; vale la pena si el rival tiene muchas.
-      valor = rival.cartasEnMano - 4;
+    case "Imposter Oak's Revenge": {
+      // Gasta el Partidario y una carta de la mano, y el rival se queda con 4 nuevas: solo
+      // compensa con su mano muy llena, descontando lo que vale la carta que descartas (la de
+      // menos valor; un Entrenador resta 1,5 y un Básico que te hace falta, 3).
+      const descarte = Math.min(...vista.mano.filter((x) => x !== uid).map((x) => valorCarta(ctx, vista.cartas[x] ?? null))) / 2;
+      valor = rival.cartasEnMano >= 7 ? rival.cartasEnMano - 4 - descarte : -1;
       break;
+    }
     case 'Nightly Garbage Run':
       valor = yo.cartasEnMazo < 6 ? 3 : 1;
       break;

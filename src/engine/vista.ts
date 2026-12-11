@@ -2,6 +2,8 @@
 // usan esta vista, los eventos filtrados y las acciones legales; nunca el estado completo.
 //
 // La vista no incluye la semilla ni el orden de los mazos, ni las cartas de la mano rival.
+// Sí incluye qué cartas quedan en tu propio mazo, ordenadas por id: cualquier jugador conoce
+// su lista y lo deduce restando lo que ya ha visto.
 // Los ids de instancia se asignan al azar al crear el duelo, así que un id no revela qué
 // carta es: el mapa `cartas` dice qué carta es cada id visible.
 
@@ -67,6 +69,8 @@ export interface VistaJugador {
   cartaEnCurso: string | null;
   /** Id de catálogo de cada id de instancia visible. */
   cartas: Record<string, string>;
+  /** Ids de catálogo de las cartas que quedan en tu mazo, ordenados por id (sin revelar el orden del mazo). */
+  mazoPropio: string[];
   /** Definiciones de catálogo de las cartas visibles. */
   definiciones: Record<string, Carta>;
 }
@@ -130,7 +134,8 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
     if (id !== undefined) cartas[uid] = id;
   }
 
-  const catalogo = new Set(Object.values(cartas));
+  const mazoPropio = estado.jugadores[jugador].mazo.map((uid) => estado.instancias[uid]!).sort();
+  const catalogo = new Set([...Object.values(cartas), ...mazoPropio]);
   if (decision) {
     if (decision.fuente.carta) catalogo.add(decision.fuente.carta);
     if (esDecisionPropia(decision)) {
@@ -158,6 +163,7 @@ export function vistaJugador(estado: EstadoDuelo, jugador: IdJugador): VistaJuga
     decision,
     cartaEnCurso,
     cartas,
+    mazoPropio,
     definiciones,
   };
 }

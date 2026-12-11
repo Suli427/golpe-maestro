@@ -22,13 +22,16 @@ export const BOTIN: { quitar: string[]; poner: [string, number][] } = {
 };
 
 /**
- * Bolsillo secreto al nivel III: las 3 mejores cartas robables en la run A para cada mazo inicial,
- * en lugar de los dos Rattata y Defender. Psíquico: Dark Kadabra y Dark Alakazam (sobre sus Abra)
- * y The Boss's Way. Lucha: The Boss's Way, Imposter Oak's Revenge y una segunda Super Potion.
+ * Bolsillo secreto al nivel III, con una sustitución realista: las 3 mejores cartas robables en la
+ * run A para cada mazo inicial, en lugar de Raticate, un Rattata y Nightly Garbage Run (Defender se
+ * queda: no es una carta floja, y sin los dos Rattata faltaban Básicos y Raticate no servía).
+ * Psíquico: Dark Kadabra y Dark Alakazam (sobre sus Abra) y The Boss's Way. Lucha: Switch,
+ * Imposter Oak's Revenge y una segunda Super Potion (The Boss's Way no le sirve: no tiene
+ * evoluciones Dark).
  */
 export const BOLSILLO: Record<'inicial' | 'inicialLucha', { quitar: string[]; poner: [string, number][] }> = {
-  inicial: { quitar: ['base1-61', 'base1-61', 'base1-80'], poner: [['base5-39', 1], ['base5-18', 1], ['base5-73', 1]] },
-  inicialLucha: { quitar: ['base1-61', 'base1-61', 'base1-80'], poner: [['base5-73', 1], ['base5-76', 1], ['base1-90', 1]] },
+  inicial: { quitar: ['base1-40', 'base1-61', 'base5-77'], poner: [['base5-39', 1], ['base5-18', 1], ['base5-73', 1]] },
+  inicialLucha: { quitar: ['base1-40', 'base1-61', 'base5-77'], poner: [['base1-95', 1], ['base5-76', 1], ['base1-90', 1]] },
 };
 
 /** Mazo inicial con 4 cartas de botín de los dos primeros rivales. */

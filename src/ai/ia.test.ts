@@ -205,6 +205,42 @@ describe('IA con las cartas de base5', () => {
     expect(decide(evolucion).accion).toEqual({ tipo: 'decidir', jugador: 0, eleccion: expect.arrayContaining(['j0-04', 'j0-05']) });
   });
 
+  // Abra base1-43, Dark Kadabra base5-39, Dark Alakazam base5-18, The Boss's Way base5-73,
+  // Imposter Oak's Revenge base5-76, Potion base1-94.
+  const jugaBoss = (j0: JugadorDePrueba) => {
+    const e = duelo({ energiaDisponible: null, ...j0 }, { activo: ID.machop });
+    const boss = Object.entries(e.instancias).find(([uid, id]) => id === 'base5-73' && e.jugadores[0].mano.includes(uid))![0];
+    const { accion } = decide(e);
+    return accion.tipo === 'jugarCarta' && accion.carta === boss;
+  };
+
+  it("The Boss's Way: solo si queda en el mazo una evolución Dark utilizable que no está en la mano", () => {
+    // Abra en juego y Dark Kadabra en el mazo: la busca.
+    expect(jugaBoss({ activo: 'base1-43', mano: ['base5-73'], mazo: [ID.machop, 'base5-39'] })).toBe(true);
+    // Sin evoluciones Dark en el mazo (el mazo de Lucha), no gasta el Partidario.
+    expect(jugaBoss({ activo: ID.machop, mano: ['base5-73'], mazo: [ID.machop, ID.rattata] })).toBe(false);
+    // Dark Alakazam en el mazo, pero sin Dark Kadabra en juego ni en la mano: no la puede usar pronto.
+    expect(jugaBoss({ activo: 'base1-43', mano: ['base5-73'], mazo: ['base5-18'] })).toBe(false);
+    // Con Dark Kadabra en juego, Dark Alakazam sí es utilizable pronto.
+    expect(jugaBoss({ activo: { id: 'base5-39', debajo: ['base1-43'] }, mano: ['base5-73'], mazo: ['base5-18'] })).toBe(true);
+    // La única Dark Kadabra del mazo ya tiene una copia en la mano: no la busca.
+    expect(jugaBoss({ activo: ID.machop, banca: [ID.machop], mano: ['base5-73', 'base5-39', 'base1-43'], mazo: ['base5-39'] })).toBe(false);
+  });
+
+  it("Imposter Oak's Revenge: solo con el rival a 7 cartas o más", () => {
+    const jugaImposter = (cartasRival: number) => {
+      const e = duelo(
+        { activo: ID.machop, energiaDisponible: null, mano: ['base5-76', 'base1-94'], mazo: [ID.rattata] },
+        { activo: ID.machop, mano: Array.from({ length: cartasRival }, () => ID.rattata) },
+      );
+      const { accion } = decide(e);
+      return accion.tipo === 'jugarCarta' && e.instancias[accion.carta] === 'base5-76';
+    };
+    expect(jugaImposter(6)).toBe(false);
+    expect(jugaImposter(7)).toBe(true);
+    expect(jugaImposter(9)).toBe(true);
+  });
+
   it('Pollen Stench: lo usa si su Activo no va a atacar, y no si puede atacar', () => {
     // j0-01 Machop Activo, j0-02 Dark Gloom en Banca
     const sinEnergia = duelo({ activo: ID.machop, banca: ['base5-36'], energiaDisponible: null }, { activo: ID.machop });
