@@ -2794,17 +2794,35 @@
     "texto": null
   },
   "ex1-33": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Hariyama",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Empellón",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      },
+      {
+        "nombre": "Bofetón Bajo",
+        "texto": "Lanza 2 monedas. Este ataque hace 40 de daño más 10 por cada cara."
+      }
+    ],
     "texto": null
   },
   "ex1-34": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Kirlia",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Exterminador",
+        "texto": "Lanza una moneda. Si sale cara, descarta 1 carta de Energía unida al Pokémon Defensor."
+      },
+      {
+        "nombre": "Superpsíquico",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-35": {
@@ -2815,10 +2833,19 @@
     "texto": null
   },
   "ex1-36": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Lairon",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Placaje",
+        "texto": null
+      },
+      {
+        "nombre": "Garra Metal",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-37": {
@@ -2857,10 +2884,19 @@
     "texto": null
   },
   "ex1-42": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Mightyena",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      },
+      {
+        "nombre": "Emboscada",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 30 de daño más 30."
+      }
+    ],
     "texto": null
   },
   "ex1-43": {
@@ -2885,10 +2921,20 @@
     "texto": null
   },
   "ex1-46": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Swellow",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [
+      {
+        "nombre": "Fuga",
+        "texto": "Una vez durante tu turno (antes de atacar), si Swellow es tu Pokémon Activo, puedes cambiar el Pokémon Defensor por 1 de los Pokémon de la Banca de tu rival. Tu rival elige el Pokémon de su Banca. Este Poder no funciona si Swellow está afectado por un estado especial."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Ataque Ala",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-47": {
@@ -2913,10 +2959,15 @@
     "texto": null
   },
   "ex1-50": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Aron",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Roer",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-51": {
@@ -2962,10 +3013,19 @@
     "texto": null
   },
   "ex1-57": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Makuhita",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Lanzamiento",
+        "texto": "Tu rival cambia su Pokémon Defensor por 1 de los Pokémon de su Banca."
+      },
+      {
+        "nombre": "Patada Baja",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-58": {
@@ -2997,17 +3057,31 @@
     "texto": null
   },
   "ex1-62": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Phanpy",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Estampida",
+        "texto": null
+      },
+      {
+        "nombre": "Temblor",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 10 de daño al Pokémon Defensor, que pasa a estar Paralizado. Si sale cruz, el ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "ex1-63": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Poochyena",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-64": {
@@ -3032,10 +3106,19 @@
     "texto": null
   },
   "ex1-67": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Ralts",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Cabezazo",
+        "texto": null
+      },
+      {
+        "nombre": "Hipnoexplosión",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      }
+    ],
     "texto": null
   },
   "ex1-68": {
@@ -3067,10 +3150,19 @@
     "texto": null
   },
   "ex1-72": {
-    "origen": "tcgdex-nombre",
+    "origen": "manual",
     "nombre": "Taillow",
-    "poderes": null,
-    "ataques": null,
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Picotazo",
+        "texto": null
+      },
+      {
+        "nombre": "Ataque Ala",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex1-73": {
@@ -3123,11 +3215,11 @@
     "texto": null
   },
   "ex1-80": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Extracción de Energía 2",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Lanza una moneda. Si sale cara, elige 1 carta de Energía unida a 1 de los Pokémon de tu rival y descártala."
   },
   "ex1-81": {
     "origen": "pendiente",
@@ -3165,11 +3257,11 @@
     "texto": null
   },
   "ex1-86": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Poké Ball",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Lanza una moneda. Si sale cara, busca en tu mazo una carta de Pokémon Básico o de Evolución, enséñasela a tu rival y ponla en tu mano. Después baraja tu mazo."
   },
   "ex1-87": {
     "origen": "pendiente",
@@ -3179,18 +3271,18 @@
     "texto": null
   },
   "ex1-88": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "PokéNav",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Mira las 3 primeras cartas de tu mazo y elige un Pokémon Básico, una carta de Evolución o una carta de Energía. Enséñasela a tu rival y ponla en tu mano. Las otras 2 cartas se quedan encima de tu mazo."
   },
   "ex1-89": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Profesor Abedul",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo puedes jugar 1 carta de Partidario por turno. Roba cartas de tu mazo hasta que tengas 6 cartas en tu mano."
   },
   "ex1-90": {
     "origen": "pendiente",
@@ -3200,18 +3292,18 @@
     "texto": null
   },
   "ex1-91": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Poción",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Quita 2 contadores de daño de 1 de tus Pokémon (quita solo 1 contador de daño si ese Pokémon solo tiene 1)."
   },
   "ex1-92": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Cambio",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Cambia tu Pokémon Activo por 1 de los Pokémon de tu Banca."
   },
   "ex1-93": {
     "origen": "pendiente",
@@ -4285,10 +4377,19 @@
     "texto": null
   },
   "ex3-37": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Meditite",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Puñetazo",
+        "texto": null
+      },
+      {
+        "nombre": "Meditación",
+        "texto": "Hace 10 de daño más 10 por cada contador de daño del Pokémon Defensor."
+      }
+    ],
     "texto": null
   },
   "ex3-38": {
@@ -4313,10 +4414,20 @@
     "texto": null
   },
   "ex3-41": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Shelgon",
+    "poderes": [
+      {
+        "nombre": "Guardia Energía",
+        "texto": "Mientras Shelgon tenga alguna Energía básica unida, el daño que le hacen los ataques de tu rival se reduce en 10 (después de aplicar la Debilidad)."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Desenrollar",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex3-42": {
@@ -4369,10 +4480,19 @@
     "texto": null
   },
   "ex3-49": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Bagon",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Cabezazo",
+        "texto": null
+      },
+      {
+        "nombre": "Llamarada",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex3-50": {
@@ -4439,10 +4559,19 @@
     "texto": null
   },
   "ex3-59": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Houndour",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rugido",
+        "texto": "Tu rival cambia su Pokémon Defensor por 1 de los Pokémon de su Banca."
+      },
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex3-60": {
@@ -4579,10 +4708,19 @@
     "texto": null
   },
   "ex3-79": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Trapinch",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Atadura",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      },
+      {
+        "nombre": "Golpe Roca",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 10 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex3-80": {
@@ -4747,24 +4885,57 @@
     "texto": null
   },
   "ex4-3": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Kyogre",
+    "poderes": [
+      {
+        "nombre": "Power Saver",
+        "texto": "Team Aqua's Kyogre solo puede atacar si hay 3 o más Pokémon con «Team Aqua» en su nombre en juego, contando los tuyos, los de tu rival y al propio Team Aqua's Kyogre."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Viaje Aqua",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Confundido. Si sale cruz, pasa a estar Dormido."
+      },
+      {
+        "nombre": "Golpe Aqua",
+        "texto": "Si el Pokémon Defensor está afectado por un estado especial, este ataque hace 50 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex4-4": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Manectric",
+    "poderes": [
+      {
+        "nombre": "Power Shift",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes mover las Energías básicas que quieras unidas a 1 de tus Pokémon con «Team Aqua» en su nombre a otro de tus Pokémon. Este Poder no funciona si Team Aqua's Manectric está afectado por un estado especial."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Chispa Trueno",
+        "texto": "Hace 10 de daño a cada Pokémon en Banca (tuyos y de tu rival) que tenga cartas de Energía unidas. (No se aplica la Debilidad a los Pokémon en Banca.)"
+      }
+    ],
     "texto": null
   },
   "ex4-5": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Sharpedo",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Furia",
+        "texto": "Hace 10 de daño más 10 por cada contador de daño de Team Aqua's Sharpedo."
+      },
+      {
+        "nombre": "Tajo Aqua",
+        "texto": "Team Aqua's Sharpedo no puede atacar durante tu próximo turno."
+      }
+    ],
     "texto": null
   },
   "ex4-6": {
@@ -4782,17 +4953,41 @@
     "texto": null
   },
   "ex4-8": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Claydol",
+    "poderes": [
+      {
+        "nombre": "Magma Switch",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes mover 1 carta de Energía unida a 1 de tus Pokémon con «Team Magma» en su nombre a otro de tus Pokémon. Este Poder no funciona si Team Magma's Claydol está afectado por un estado especial."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Mano Oscura",
+        "texto": "Si tienes más cartas en tu mano que tu rival, este ataque hace 40 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex4-9": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Groudon",
+    "poderes": [
+      {
+        "nombre": "Power Saver",
+        "texto": "Team Magma's Groudon solo puede atacar si hay 3 o más Pokémon con «Team Magma» en su nombre en juego, contando los tuyos, los de tu rival y al propio Team Magma's Groudon."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Ataque Lineal",
+        "texto": "Elige 1 de los Pokémon de tu rival. Este ataque le hace 20 de daño. (No se aplica la Debilidad a los Pokémon en Banca.)"
+      },
+      {
+        "nombre": "Pulverizar",
+        "texto": "Si el Pokémon Defensor ya tiene al menos 2 contadores de daño, este ataque hace 50 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex4-10": {
@@ -4803,10 +4998,19 @@
     "texto": null
   },
   "ex4-11": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Rhydon",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Golpe Magma",
+        "texto": "La Resistencia no afecta al daño de este ataque."
+      },
+      {
+        "nombre": "Derribo",
+        "texto": "Si el Pokémon Defensor tiene «Team Aqua» en su nombre, pasa a estar Confundido."
+      }
+    ],
     "texto": null
   },
   "ex4-12": {
@@ -4824,17 +5028,35 @@
     "texto": null
   },
   "ex4-14": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Crawdaunt",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Reacción Venenosa",
+        "texto": "Si el Pokémon Defensor está Envenenado, este ataque hace 20 de daño más 20."
+      },
+      {
+        "nombre": "Garra Doble",
+        "texto": "Lanza 2 monedas. Este ataque hace 30 de daño más 20 por cada cara."
+      }
+    ],
     "texto": null
   },
   "ex4-15": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Mightyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Mordisco",
+        "texto": null
+      },
+      {
+        "nombre": "Colmillo Místico",
+        "texto": "Si el Pokémon Defensor es un Pokémon-ex, pasa a estar Confundido."
+      }
+    ],
     "texto": null
   },
   "ex4-16": {
@@ -4859,17 +5081,36 @@
     "texto": null
   },
   "ex4-19": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Camerupt",
+    "poderes": [
+      {
+        "nombre": "Overheat",
+        "texto": "Una vez durante tu turno (antes de atacar), puedes unir a Team Magma's Camerupt 1 Energía de uno de los tipos de tu Zona de Energía (no sale de la Zona). Después pon 2 contadores de daño en Team Magma's Camerupt. Este Poder no funciona si Team Magma's Camerupt está afectado por un estado especial."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Bola de Fuego",
+        "texto": "Puedes mover 1 Energía Fuego unida a Team Magma's Camerupt a 1 de los Pokémon de tu Banca."
+      }
+    ],
     "texto": null
   },
   "ex4-20": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Lairon",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Golpe Cuerpo",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      },
+      {
+        "nombre": "Placaje",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-21": {
@@ -4880,17 +5121,35 @@
     "texto": null
   },
   "ex4-22": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Rhydon",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Segundo Golpe",
+        "texto": "Si el Pokémon Defensor ya tiene al menos 2 contadores de daño, este ataque hace 20 de daño más 20."
+      },
+      {
+        "nombre": "Aplastamiento",
+        "texto": "Lanza una moneda. Si sale cruz, descarta 1 carta de Energía unida a Team Magma's Rhydon."
+      }
+    ],
     "texto": null
   },
   "ex4-23": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Zangoose",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Llamada Familiar",
+        "texto": "Busca en tu mazo un Pokémon Básico de tipo Incoloro o un Pokémon Básico con «Team Magma» en su nombre y ponlo en tu Banca. Después baraja tu mazo."
+      },
+      {
+        "nombre": "Juego en Equipo",
+        "texto": "Hace 10 de daño por cada Pokémon en juego (tuyos y de tu rival) con «Team Magma» en su nombre."
+      }
+    ],
     "texto": null
   },
   "ex4-24": {
@@ -4908,10 +5167,19 @@
     "texto": null
   },
   "ex4-26": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Corphish",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Doble Tenaza",
+        "texto": "Lanza 2 monedas. Este ataque hace 10 de daño por cada cara."
+      },
+      {
+        "nombre": "Veneno Oscuro",
+        "texto": "Descarta 1 Energía básica unida a Team Aqua's Corphish o este ataque no hace nada. El Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "ex4-27": {
@@ -4929,73 +5197,164 @@
     "texto": null
   },
   "ex4-29": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Manectric",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Aqua",
+        "texto": "Si el Pokémon Defensor tiene «Team Magma» en su nombre, pasa a estar Confundido."
+      },
+      {
+        "nombre": "Golpe Caos",
+        "texto": "Si el Pokémon Defensor está Confundido, descarta 1 carta de Energía unida a él."
+      }
+    ],
     "texto": null
   },
   "ex4-30": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Mightyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Llamada Aqua",
+        "texto": "Busca en tu mazo hasta 3 Pokémon con «Team Aqua» en su nombre, enséñaselos a tu rival y ponlos en tu mano. Después baraja tu mazo."
+      },
+      {
+        "nombre": "Salpicadura",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-31": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Sealeo",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Aurora",
+        "texto": null
+      },
+      {
+        "nombre": "Derribar",
+        "texto": "Puedes descartar la carta de Estadio que haya en juego."
+      }
+    ],
     "texto": null
   },
   "ex4-32": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Baltoy",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Niebla Psíquica",
+        "texto": "Lanza 2 monedas. Por cada cara, elige 1 de los Pokémon de tu rival y pon 1 contador de daño en él."
+      },
+      {
+        "nombre": "Amplificador de Dolor",
+        "texto": "Pon 1 contador de daño en cada Pokémon de tu rival que ya tenga contadores de daño."
+      }
+    ],
     "texto": null
   },
   "ex4-33": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Claydol",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Maldición de Arcilla",
+        "texto": "Pon 2 contadores de daño en los Pokémon de tu rival como quieras."
+      },
+      {
+        "nombre": "Pulso de Arcilla",
+        "texto": "Hace 10 de daño a cada Pokémon de la Banca de tu rival que tenga contadores de daño. (No se aplica la Debilidad a los Pokémon en Banca.)"
+      }
+    ],
     "texto": null
   },
   "ex4-34": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Houndoom",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Quemadura Dirigida",
+        "texto": "Si el Pokémon Defensor tiene «Team Aqua» en su nombre, pasa a estar Quemado."
+      },
+      {
+        "nombre": "Quemadura Dañina",
+        "texto": "Si el Pokémon Defensor ya tiene contadores de daño, este ataque hace 40 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex4-35": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Houndour",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Chamuscar",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Quemado."
+      },
+      {
+        "nombre": "Descarga Oscura",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "ex4-36": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Lairon",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Roer",
+        "texto": null
+      },
+      {
+        "nombre": "Sónico Terrestre",
+        "texto": "Si el Pokémon Defensor ya tiene contadores de daño, pasa a estar Confundido."
+      }
+    ],
     "texto": null
   },
   "ex4-37": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Mightyena",
+    "poderes": [
+      {
+        "nombre": "Call for Help",
+        "texto": "Una vez durante tu turno (antes de atacar), si Team Magma's Mightyena es tu Pokémon Activo, puedes buscar en tu mazo un Pokémon con «Team Magma» en su nombre, enseñárselo a tu rival y ponerlo en tu mano. Después baraja tu mazo. Este Poder no funciona si Team Magma's Mightyena está afectado por un estado especial."
+      }
+    ],
+    "ataques": [
+      {
+        "nombre": "Embestida",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "ex4-38": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Rhyhorn",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Daño Doble",
+        "texto": "Hace 10 de daño al Pokémon Defensor."
+      },
+      {
+        "nombre": "Cornada",
+        "texto": "Lanza una moneda. Si sale cruz, este ataque no hace nada."
+      }
+    ],
     "texto": null
   },
   "ex4-39": {
@@ -5055,10 +5414,19 @@
     "texto": null
   },
   "ex4-47": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Carvanha",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Confuso",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Confundido."
+      },
+      {
+        "nombre": "Colmillo Venenoso",
+        "texto": "El Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "ex4-48": {
@@ -5069,17 +5437,31 @@
     "texto": null
   },
   "ex4-49": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Chinchou",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rayo Confuso",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Confundido."
+      },
+      {
+        "nombre": "Salpicadura",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-50": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Corphish",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Agarre Tóxico",
+        "texto": "El Pokémon Defensor pasa a estar Envenenado."
+      }
+    ],
     "texto": null
   },
   "ex4-51": {
@@ -5090,10 +5472,19 @@
     "texto": null
   },
   "ex4-52": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Electrike",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Arañazo",
+        "texto": null
+      },
+      {
+        "nombre": "Impactrueno",
+        "texto": "Lanza una moneda. Si sale cara, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "ex4-53": {
@@ -5104,24 +5495,47 @@
     "texto": null
   },
   "ex4-54": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Poochyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Doble Arañazo",
+        "texto": "Lanza 2 monedas. Este ataque hace 10 de daño por cada cara."
+      },
+      {
+        "nombre": "Coletazo",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-55": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Poochyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Rugido",
+        "texto": "Tu rival cambia su Pokémon Defensor por 1 de los Pokémon de su Banca, si tiene."
+      },
+      {
+        "nombre": "Golpe Aqua",
+        "texto": "Lanza una moneda. Si sale cara, descarta 1 carta de Energía unida al Pokémon Defensor."
+      }
+    ],
     "texto": null
   },
   "ex4-56": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Aqua's Spheal",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Nieve Polvo",
+        "texto": "El Pokémon Defensor pasa a estar Dormido."
+      }
+    ],
     "texto": null
   },
   "ex4-57": {
@@ -5132,10 +5546,19 @@
     "texto": null
   },
   "ex4-58": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Aron",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Bofetón Lodo",
+        "texto": null
+      },
+      {
+        "nombre": "Placaje",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-59": {
@@ -5146,10 +5569,19 @@
     "texto": null
   },
   "ex4-60": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Baltoy",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Picotazo",
+        "texto": null
+      },
+      {
+        "nombre": "Giro Doble",
+        "texto": "Lanza 2 monedas. Este ataque hace 20 de daño por cada cara."
+      }
+    ],
     "texto": null
   },
   "ex4-61": {
@@ -5160,10 +5592,19 @@
     "texto": null
   },
   "ex4-62": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Houndour",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Combustión",
+        "texto": null
+      },
+      {
+        "nombre": "Superquemadura",
+        "texto": "El Pokémon Defensor pasa a estar Quemado."
+      }
+    ],
     "texto": null
   },
   "ex4-63": {
@@ -5174,31 +5615,63 @@
     "texto": null
   },
   "ex4-64": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Numel",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Recoger",
+        "texto": "Roba 1 carta."
+      },
+      {
+        "nombre": "Combustión",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-65": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Poochyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Gruñido",
+        "texto": "Lanza una moneda. Si sale cara, este ataque hace 10 de daño al Pokémon Defensor. Si sale cruz, el Pokémon Defensor pasa a estar Paralizado."
+      }
+    ],
     "texto": null
   },
   "ex4-66": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Poochyena",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Llamada Oscura",
+        "texto": "Tu rival cambia su Pokémon Defensor por 1 de los Pokémon de su Banca, si tiene."
+      },
+      {
+        "nombre": "Colmillo Afilado",
+        "texto": null
+      }
+    ],
     "texto": null
   },
   "ex4-67": {
-    "origen": "pendiente",
-    "nombre": null,
-    "poderes": null,
-    "ataques": null,
+    "origen": "manual",
+    "nombre": "Team Magma's Rhyhorn",
+    "poderes": [],
+    "ataques": [
+      {
+        "nombre": "Doble Ataque",
+        "texto": "Lanza 2 monedas. Este ataque hace 10 de daño por cada cara."
+      },
+      {
+        "nombre": "Segundo Golpe",
+        "texto": "Si el Pokémon Defensor ya tiene al menos 2 contadores de daño, este ataque hace 10 de daño más 20."
+      }
+    ],
     "texto": null
   },
   "ex4-68": {
@@ -5209,18 +5682,18 @@
     "texto": null
   },
   "ex4-69": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Aqua Schemer",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo puedes jugar 1 carta de Partidario por turno. Descarta 1 Pokémon de tu mano. Después roba 3 cartas. Si descartaste un Pokémon con «Team Aqua» en su nombre, roba 4 cartas en su lugar."
   },
   "ex4-70": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Magma Schemer",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo puedes jugar 1 carta de Partidario por turno. Descarta 1 Pokémon de tu mano. Después roba 3 cartas. Si descartaste un Pokémon con «Team Magma» en su nombre, roba 4 cartas en su lugar."
   },
   "ex4-71": {
     "origen": "pendiente",
@@ -5251,11 +5724,11 @@
     "texto": null
   },
   "ex4-75": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Aqua Ball",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Lanza una moneda. Si sale cara, busca en tu mazo un Pokémon con «Team Aqua» en su nombre, enséñaselo a tu rival y ponlo en tu mano. Si sale cruz, busca en tu mazo un Pokémon Básico con «Team Aqua» en su nombre, enséñaselo a tu rival y ponlo en tu mano. Después baraja tu mazo."
   },
   "ex4-76": {
     "origen": "pendiente",
@@ -5265,18 +5738,18 @@
     "texto": null
   },
   "ex4-77": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Aqua Conspirator",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo puedes jugar 1 carta de Partidario por turno. Busca en tu mazo hasta 2 Pokémon Básicos con «Team Aqua» en su nombre, enséñaselos a tu rival y ponlos en tu mano. Después baraja tu mazo. (La Energía básica no va en el mazo: la genera la Zona de Energía.)"
   },
   "ex4-78": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Aqua Hideout",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Esta carta se queda en juego. Descártala si entra en juego otra carta de Estadio. Cada Pokémon (tuyo o de tu rival) que no tenga «Team Aqua» en su nombre paga 1 Energía Incolora más para retirarse."
   },
   "ex4-79": {
     "origen": "pendiente",
@@ -5286,11 +5759,11 @@
     "texto": null
   },
   "ex4-80": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Magma Ball",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Lanza una moneda. Si sale cara, busca en tu mazo un Pokémon con «Team Magma» en su nombre, enséñaselo a tu rival y ponlo en tu mano. Si sale cruz, busca en tu mazo un Pokémon Básico con «Team Magma» en su nombre, enséñaselo a tu rival y ponlo en tu mano. Después baraja tu mazo."
   },
   "ex4-81": {
     "origen": "pendiente",
@@ -5300,18 +5773,18 @@
     "texto": null
   },
   "ex4-82": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Magma Conspirator",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo puedes jugar 1 carta de Partidario por turno. Busca en tu mazo hasta 2 Pokémon Básicos con «Team Magma» en su nombre, enséñaselos a tu rival y ponlos en tu mano. Después baraja tu mazo. (La Energía básica no va en el mazo: la genera la Zona de Energía.)"
   },
   "ex4-83": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Team Magma Hideout",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Esta carta se queda en juego. Descártala si entra en juego otra carta de Estadio. Cada vez que un jugador juega desde su mano un Pokémon Básico que no tiene «Team Magma» en su nombre, pone 1 contador de daño en ese Pokémon."
   },
   "ex4-84": {
     "origen": "pendiente",
@@ -5328,25 +5801,25 @@
     "texto": null
   },
   "ex4-86": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Aqua Energy",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo se puede unir a un Pokémon con «Team Aqua» en su nombre. Aporta 2 Energías a la vez; cada una cuenta como Energía Agua u Oscura. No tiene más efecto que aportar Energía. Al final de tu turno, descarta esta carta."
   },
   "ex4-87": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Magma Energy",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo se puede unir a un Pokémon con «Team Magma» en su nombre. Aporta 2 Energías a la vez; cada una cuenta como Energía Lucha u Oscura. No tiene más efecto que aportar Energía. Al final de tu turno, descarta esta carta."
   },
   "ex4-88": {
-    "origen": "pendiente",
-    "nombre": null,
+    "origen": "manual",
+    "nombre": "Double Rainbow Energy",
     "poderes": null,
     "ataques": null,
-    "texto": null
+    "texto": "Solo se puede unir a un Pokémon evolucionado que no sea un Pokémon-ex. Aporta 2 Energías a la vez, cada una de cualquier tipo. El daño que hacen los ataques de ese Pokémon a los Pokémon de tu rival se reduce en 10 (después de aplicar la Debilidad). Si ese Pokémon deja de estar evolucionado, descarta esta carta."
   },
   "ex4-89": {
     "origen": "pendiente",

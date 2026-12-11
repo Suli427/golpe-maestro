@@ -377,6 +377,12 @@ function puntuarPoder(ctx: Contexto, pokemon: string, poder: number): number {
       const reales = tiposDe(p, ctx.vista.turno);
       return c.ataques.some((_, i) => !pagable(c, i, reales)) ? 4 : -1;
     }
+    case 'Drive Off': {
+      // Aparta al Activo rival si amenaza con dejar fuera de combate al propio (el rival elige el sustituto).
+      const rivalActivo = ctx.vista.jugadores[ctx.rival].activo;
+      if (!activo || !rivalActivo) return -1;
+      return amenaza(ctx.vista, activo) >= restante(ctx.vista, activo) ? 4 : -1;
+    }
     case 'Call for Help':
       // Busca un Pokémon del Team Magma: solo si queda alguno en el mazo.
       return ctx.vista.mazoPropio.some((id) => ctx.vista.definiciones[id]?.categoria === 'Pokémon' && ctx.vista.definiciones[id]?.nombre.includes('Team Magma'))

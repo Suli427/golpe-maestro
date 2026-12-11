@@ -85,6 +85,15 @@ export function hacerDano(
       if (dano === 0) return 0;
     }
   }
+  // Energy Guard: el Pokémon con Energía básica recibe menos daño de los ataques rivales.
+  if (opciones.desdeRival && (origen === 'ataque' || origen === 'banca')) {
+    const guarda = reduccionPorPoder(estado, pokemon);
+    if (guarda > 0) {
+      registrar(estado, { tipo: 'danoReducido', carta: pokemon.carta, cantidad: Math.min(dano, guarda) });
+      dano = Math.max(0, dano - guarda);
+      if (dano === 0) return 0;
+    }
+  }
   // Double Rainbow Energy: el atacante hace menos daño a los Pokémon rivales.
   if (opciones.desdeRival && opciones.atacante && (origen === 'ataque' || origen === 'banca')) {
     const menos = menosDanoHecho(estado, opciones.atacante);
@@ -309,6 +318,19 @@ function descartarTemporales(estado: EstadoDuelo): void {
       p.temporales = p.temporales.filter((t) => t.turno > estado.turno);
     }
   }
+}
+
+/** Reducción del daño recibido por un Poké-Body pasivo (Energy Guard), con la regla de su tipo de Poder. */
+function reduccionPorPoder(estado: EstadoDuelo, pokemon: PokemonEnJuego): number {
+  const carta = cartaDe(estado, pokemon.carta);
+  let total = 0;
+  for (const [i, poder] of Object.entries(REGISTRO[carta.id]?.poderes ?? {})) {
+    if (poder.tipo !== 'pasivo' || poder.efecto.tipo !== 'reducirDano') continue;
+    if (estadoQueAnulaPoder(carta.poderes[Number(i)]?.tipo ?? 'Poder Pokémon', pokemon.estados) !== null) continue;
+    if (poder.efecto.conEnergiaBasica && !pokemon.energias.some((e) => e.carta === null)) continue;
+    total += poder.efecto.cantidad;
+  }
+  return total;
 }
 
 /** Reducción del daño que hace un Pokémon por sus Energías especiales (Double Rainbow Energy). */

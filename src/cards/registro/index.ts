@@ -5,11 +5,15 @@ import type { Ataque, Carta, CartaPokemon } from '../catalogo';
 import type { DefinicionAtaque, RegistroCarta } from '../efectos';
 import { REGISTRO_BASE1 } from './base1';
 import { REGISTRO_BASE5 } from './base5';
+import { REGISTRO_EX1 } from './ex1';
+import { REGISTRO_EX3 } from './ex3';
 import { REGISTRO_EX4 } from './ex4';
 
 export const REGISTRO: Readonly<Record<string, RegistroCarta>> = {
   ...REGISTRO_BASE1,
   ...REGISTRO_BASE5,
+  ...REGISTRO_EX1,
+  ...REGISTRO_EX3,
   ...REGISTRO_EX4,
 };
 

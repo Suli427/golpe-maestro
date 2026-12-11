@@ -136,6 +136,8 @@ function cumpleFiltroCarta(estado: EstadoDuelo, ctx: ContextoEfecto, uid: string
   switch (filtro) {
     case 'pokemon':
       return carta.categoria === 'Pokémon';
+    case 'pokemonOEnergia':
+      return carta.categoria === 'Pokémon' || carta.categoria === 'Energía';
     case 'basico':
       return carta.categoria === 'Pokémon' && carta.fase === 'Básico';
     case 'entrenador':
@@ -187,7 +189,7 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
       // Ordenadas por carta y no por posición, para que la decisión no revele el orden del mazo.
       return cartas(propio.mazo, seleccion.filtro).sort((a, b) => a.equivalencia.localeCompare(b.equivalencia) || a.id.localeCompare(b.id));
     case 'topeMazo':
-      return cartas(propio.mazo.slice(seleccion.desde, seleccion.hasta + 1));
+      return cartas(propio.mazo.slice(seleccion.desde, seleccion.hasta + 1), seleccion.filtro);
     case 'energia': {
       const pokemon = resolverRef(estado, ctx, seleccion.en);
       if (!pokemon) return [];
@@ -853,7 +855,8 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       if (!defensorProtegido()) ataqueEnCurso(estado).defensor.efectos.monedaAlAtacar = { turno: estado.turno + 1 };
       break;
     case 'cambiarActivoRival':
-      if (defensorProtegido()) break;
+      // Desde un ataque, las protecciones del defensor lo evitan; desde un Poder (Drive Off), no.
+      if (ctx.ataque !== null && defensorProtegido()) break;
       estado.cola.unshift(
         ...pasos(
           {
@@ -917,6 +920,11 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       const indice = jugadorDeLado(ctx, paso.lado);
       const cantidad = typeof paso.cantidad === 'number' ? paso.cantidad : Number(eleccion(ctx, paso.cantidad.clave)[0] ?? 0);
       for (let i = 0; i < cantidad; i++) robar(estado, indice);
+      break;
+    }
+    case 'robarHastaTener': {
+      const jugador = estado.jugadores[ctx.jugador];
+      while (jugador.mano.length < paso.cantidad && jugador.mazo.length > 0) robar(estado, ctx.jugador);
       break;
     }
     case 'barajarManoEnMazo': {

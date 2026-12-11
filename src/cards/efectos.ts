@@ -46,6 +46,8 @@ export type FiltroCarta =
   | 'evolucionOscura'
   /** Fase 2 con un Básico propio en juego sobre el que se podría poner (Pokémon Breeder). */
   | 'fase2ConBasicoEnJuego'
+  /** Pokémon (Básico o evolución) o carta de Energía (PokéNav). */
+  | 'pokemonOEnergia'
   /** Pokémon (o solo Básico) con ese texto en el nombre (Team Aqua Ball, Conspirator, Aqua Call). */
   | { pokemonConNombre: string; basico?: boolean }
   /** Básico de ese tipo o con ese texto en el nombre (Call for Family). */
@@ -79,7 +81,7 @@ export type Seleccion =
   | { de: 'descarte'; lado: Lado; filtro?: FiltroCarta }
   | { de: 'mazo'; filtro?: FiltroCarta }
   /** Cartas del mazo propio entre las posiciones `desde` y `hasta` (Pokédex). */
-  | { de: 'topeMazo'; desde: number; hasta: number }
+  | { de: 'topeMazo'; desde: number; hasta: number; filtro?: FiltroCarta }
   /** Cartas de Energía unidas a un Pokémon (la Energía de la Zona cuenta como una carta por unidad). */
   /** Con `soloBasica`, solo la Energía básica (la de la Zona), sin las cartas de Energía especial. */
   | { de: 'energia'; en: RefPokemon; tipo?: TipoEnergia; soloBasica?: boolean }
@@ -232,6 +234,8 @@ export type Paso =
   | { tipo: 'elegir'; clave: string; seleccion: Seleccion; minimo: number; maximo: number; elige?: Lado; motivo: string; limitarBanca?: boolean }
   /** Con `{ clave }`, roba el número elegido antes con una selección de cantidad. */
   | { tipo: 'robar'; lado: Lado; cantidad: number | { clave: string } }
+  /** Roba hasta tener `cantidad` cartas en la mano (Professor Birch). */
+  | { tipo: 'robarHastaTener'; cantidad: number }
   /** Baraja la mano (o solo sus Entrenadores) en el mazo. */
   | { tipo: 'barajarManoEnMazo'; lado: Lado; soloEntrenadores?: boolean; publica?: boolean }
   | { tipo: 'descartarMano' }
@@ -336,8 +340,13 @@ export type DefinicionPoder =
        * `contraataque`: cuando un ataque rival le hace daño, hace `cantidad` de daño al atacante (Strikes Back).
        * `requiereEquipo`: no puede atacar si hay menos de `minimo` Pokémon en juego (de los dos lados, él incluido)
        * con `nombre` en el suyo (Power Saver, con la regla de la run B: 3 o más).
+       * `reducirDano`: el daño que le hacen los ataques rivales baja `cantidad`, después de la Debilidad,
+       * mientras tenga alguna Energía básica unida (Energy Guard).
        */
-      efecto: { tipo: 'contraataque'; cantidad: number } | { tipo: 'requiereEquipo'; nombre: string; minimo: number };
+      efecto:
+        | { tipo: 'contraataque'; cantidad: number }
+        | { tipo: 'requiereEquipo'; nombre: string; minimo: number }
+        | { tipo: 'reducirDano'; cantidad: number; conEnergiaBasica: true };
     };
 
 export interface DefinicionEntrenador {
