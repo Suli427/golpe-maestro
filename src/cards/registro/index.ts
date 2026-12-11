@@ -13,6 +13,17 @@ export const REGISTRO: Readonly<Record<string, RegistroCarta>> = {
   ...REGISTRO_EX4,
 };
 
+/**
+ * Power Saver: si un Poké-Body de la carta le impide atacar sin bastantes Pokémon de su equipo en
+ * juego, el texto del nombre y el mínimo (contando los dos lados y a sí mismo).
+ */
+export function requisitoDeEquipo(carta: CartaPokemon): { nombre: string; minimo: number } | null {
+  for (const poder of Object.values(REGISTRO[carta.id]?.poderes ?? {})) {
+    if (poder.tipo === 'pasivo' && poder.efecto.tipo === 'requiereEquipo') return { nombre: poder.efecto.nombre, minimo: poder.efecto.minimo };
+  }
+  return null;
+}
+
 /** Un ataque simple (sin texto y con daño fijo) funciona sin entrada en el registro. */
 export function ataqueSimple(ataque: Ataque): boolean {
   return ataque.texto === null && ataque.dano !== null && /^\d+$/.test(ataque.dano);

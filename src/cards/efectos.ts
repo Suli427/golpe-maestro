@@ -30,7 +30,9 @@ export type FiltroPokemon =
   /** Con alguna carta de Energía de ese tipo unida (Energy Trans). */
   | { conEnergiaTipo: TipoEnergia }
   /** Pokémon de ese tipo (Rain Dance). */
-  | { deTipo: TipoEnergia };
+  | { deTipo: TipoEnergia }
+  /** Con ese texto en el nombre («Team Aqua»); con `conEnergia`, solo si tiene Energía básica unida (Power Shift). */
+  | { nombreContiene: string; conEnergia?: 'basica' | 'cualquiera' };
 
 export type FiltroCarta =
   | 'pokemon'
@@ -41,7 +43,31 @@ export type FiltroCarta =
   /** Carta de evolución con «Dark» en el nombre (The Boss's Way). */
   | 'evolucionOscura'
   /** Fase 2 con un Básico propio en juego sobre el que se podría poner (Pokémon Breeder). */
-  | 'fase2ConBasicoEnJuego';
+  | 'fase2ConBasicoEnJuego'
+  /** Pokémon (o solo Básico) con ese texto en el nombre (Team Aqua Ball, Conspirator, Aqua Call). */
+  | { pokemonConNombre: string; basico?: boolean }
+  /** Básico de ese tipo o con ese texto en el nombre (Call for Family). */
+  | { basicoDeTipoONombre: { tipo: TipoEnergia; nombre: string } };
+
+/**
+ * Condición de un paso `si` o de un cálculo `masSi`. En un ataque, las que no dependen de una
+ * elección se comprueban antes del daño («already has damage counters»).
+ */
+export type Condicion =
+  /** El defensor tiene algún estado especial, o ese en concreto. */
+  | { tipo: 'defensorConEstado'; estado?: EstadoEspecial }
+  /** El defensor tiene al menos `minimo` contadores de daño. */
+  | { tipo: 'defensorConContadores'; minimo: number }
+  | { tipo: 'defensorEx' }
+  | { tipo: 'defensorConNombre'; nombre: string }
+  /** Tienes más cartas en la mano que el rival (Dark Hand). */
+  | { tipo: 'masCartasEnManoQueRival' }
+  /** El atacante tiene alguna Energía (básica, con `soloBasica`) unida. */
+  | { tipo: 'atacanteConEnergia'; soloBasica?: boolean }
+  /** Se eligió algo con esa clave (no se comprueba antes del daño). */
+  | { tipo: 'elegido'; clave: string }
+  /** La carta elegida con esa clave lleva ese texto en el nombre (Schemer). */
+  | { tipo: 'elegidoConNombre'; clave: string; nombre: string };
 
 /** Qué se puede elegir en un paso `elegir`. */
 export type Seleccion =
@@ -60,8 +86,8 @@ export type Seleccion =
   /** Ataques de un Pokémon. */
   /** Ataques de un Pokémon; con `copiable`, sin los que copian ataques (Metronome). */
   | { de: 'ataque'; en: RefPokemon; copiable?: boolean }
-  /** Un tipo de Energía (sin Incoloro). */
-  | { de: 'tipoEnergia' }
+  /** Un tipo de Energía (sin Incoloro); con `deLaZona`, solo los que genera tu Zona (Overheat). */
+  | { de: 'tipoEnergia'; deLaZona?: boolean }
   /** Cartas de evolución de la pila de un Pokémon (Devolution Spray). */
   | { de: 'evolucion'; en: RefPokemon }
   /** Un número de 0 a `hasta` («hasta N»); con `limite: 'mazo'`, no más que las cartas del mazo propio (Third Eye). */
@@ -100,7 +126,17 @@ export type CalculoDano =
   /** Impreso × número de contadores de daño propios. */
   | { tipo: 'porContadoresPropios' }
   /** La mitad de los PS que le quedan al defensor, redondeada a la decena superior. */
-  | { tipo: 'mitadPSRestantesDefensor' };
+  | { tipo: 'mitadPSRestantesDefensor' }
+  /** Un daño fijo aunque la carta no lo imprima (Double Damage; Snarl, con 0 y `sumarDano` según la moneda). */
+  | { tipo: 'cantidad'; cantidad: number }
+  /** Impreso + `cantidad` si se cumple la condición (Aqua Smash, Second Strike, Dark Hand). */
+  | { tipo: 'masSi'; condicion: Condicion; cantidad: number }
+  /** Impreso + 10 por cada Energía unida al atacante (Power Blow). */
+  | { tipo: 'masPorEnergiasAtacante' }
+  /** Impreso + `porCara` por cada cara al lanzar `monedas` monedas (Double Claw). */
+  | { tipo: 'masPorCaras'; monedas: number; porCara: number }
+  /** Impreso × número de Pokémon en juego (de los dos lados) con ese texto en el nombre (Team Play). */
+  | { tipo: 'porPokemonConNombre'; nombre: string };
 
 /** Efecto que dura hasta el final del siguiente turno del rival. */
 export type Proteccion =
@@ -127,8 +163,10 @@ export type Paso =
   | { tipo: 'estado'; estado: EstadoEspecial; danoVeneno?: number; objetivo?: RefPokemon }
   /** El atacante se hace daño a sí mismo (sin Debilidad). */
   | { tipo: 'danoPropio'; cantidad: number }
-  /** Daño a cada Pokémon de la Banca indicada (sin Debilidad). */
-  | { tipo: 'danoBanca'; banca: 'rival' | 'propia' | 'ambas'; cantidad: number }
+  /** Daño a cada Pokémon de la Banca indicada (sin Debilidad); con `filtro`, solo a los que lo cumplen (Thunderspark). */
+  | { tipo: 'danoBanca'; banca: 'rival' | 'propia' | 'ambas'; cantidad: number; filtro?: FiltroPokemon }
+  /** El atacante no puede atacar en tu siguiente turno (Aqua Slash). */
+  | { tipo: 'sinAtacarSiguienteTurno' }
   /** El atacante elige y descarta Energías del defensor. */
   | { tipo: 'descartarEnergiaDefensor'; cantidad: number }
   /** Cura daño del atacante; con `siHizoDano`, solo si el ataque hizo daño. */
@@ -153,6 +191,16 @@ export type Paso =
   | { tipo: 'cambiarDebilidadDefensor' }
   /** Pone al defensor la Debilidad elegida con esa clave (uso interno de cambiarDebilidadDefensor). */
   | { tipo: 'fijarDebilidad'; clave: string }
+  /** Ejecuta `entonces` si se cumple la condición; si no, `sino`. */
+  | { tipo: 'si'; condicion: Condicion; entonces: Paso[]; sino?: Paso[] }
+  /** Descarta las `cantidad` cartas de arriba del mazo de ese lado (Magma Burn). */
+  | { tipo: 'descartarTopeMazo'; lado: Lado; cantidad: number }
+  /** Pone contadores de daño (no es daño: sin Debilidad ni protecciones) al Pokémon indicado (Night Attack, Overheat). */
+  | { tipo: 'ponerContadores'; objetivo: RefPokemon; cantidad: number }
+  /** Pone contadores a cada Pokémon en juego de ese lado que cumple el filtro (Pain Amplifier). */
+  | { tipo: 'ponerContadoresATodos'; lado: Lado; filtro?: FiltroPokemon; cantidad: number }
+  /** Une 1 Energía del tipo elegido con esa clave, que no sale de la Zona (Overheat). */
+  | { tipo: 'unirEnergiaElegida'; clave: string; destino: RefPokemon }
   /** Descarta el Estadio elegido con esa clave a la pila de descartes de su dueño (Knock Over). */
   | { tipo: 'descartarEstadio'; clave: string }
 
@@ -196,7 +244,7 @@ export type Paso =
    * Descarta Energías del atacante: todas, `cantidad` elegidas o tantas como caras salieron
    * en el cálculo del daño (`caras`, Continuous Fireball).
    */
-  | { tipo: 'descartarEnergiaAtacante'; cantidad: number | 'todas' | 'caras'; tipoEnergia?: TipoEnergia }
+  | { tipo: 'descartarEnergiaAtacante'; cantidad: number | 'todas' | 'caras'; tipoEnergia?: TipoEnergia; soloBasica?: boolean }
   /** Cambia el Activo del dueño del Pokémon elegido por ese Pokémon de su Banca. */
   | { tipo: 'cambiarActivo'; clave: string }
   /** Une la carta jugada a un Pokémon con un efecto temporal sobre el daño (PlusPower, Defender). */
@@ -232,7 +280,9 @@ export type RequisitoEntrenador =
   | { tipo: 'bancaLibre'; lado: Lado }
   | { tipo: 'pokemonEnJuego'; minimo: number }
   | { tipo: 'cartasEnMazo'; minimo: number }
-  | { tipo: 'activoConEstado' };
+  | { tipo: 'activoConEstado' }
+  /** El Pokémon que usa el Poder es el Activo (Call for Help). */
+  | { tipo: 'usuarioActivo' };
 
 export interface DefinicionAtaque {
   /** Nombre del ataque en el catálogo (se comprueba en un test). */
@@ -275,8 +325,12 @@ export type DefinicionPoder =
   | {
       nombre: string;
       tipo: 'pasivo';
-      /** Cuando un ataque rival le hace daño, hace `cantidad` de daño al atacante (Strikes Back). */
-      efecto: { tipo: 'contraataque'; cantidad: number };
+      /**
+       * `contraataque`: cuando un ataque rival le hace daño, hace `cantidad` de daño al atacante (Strikes Back).
+       * `requiereEquipo`: no puede atacar si hay menos de `minimo` Pokémon en juego (de los dos lados, él incluido)
+       * con `nombre` en el suyo (Power Saver, con la regla de la run B: 3 o más).
+       */
+      efecto: { tipo: 'contraataque'; cantidad: number } | { tipo: 'requiereEquipo'; nombre: string; minimo: number };
     };
 
 export interface DefinicionEntrenador {

@@ -101,7 +101,7 @@ function reaccionarAlDano(estado: EstadoDuelo, pokemon: PokemonEnJuego, atacante
   const carta = cartaDe(estado, pokemon.carta);
   // Poderes pasivos, con la regla de la época de su tipo (estadoQueAnulaPoder).
   for (const [i, poder] of Object.entries(REGISTRO[carta.id]?.poderes ?? {})) {
-    if (poder.tipo !== 'pasivo') continue;
+    if (poder.tipo !== 'pasivo' || poder.efecto.tipo !== 'contraataque') continue;
     if (estadoQueAnulaPoder(carta.poderes[Number(i)]?.tipo ?? 'Poder Pokémon', pokemon.estados) !== null) continue;
     registrar(estado, { tipo: 'poder', jugador: duenoDe(pokemon.carta), pokemon: pokemon.carta, poder: poder.nombre });
     // Daño del poder: sin Debilidad, y no es daño de ataque (Defender y las protecciones no lo evitan).

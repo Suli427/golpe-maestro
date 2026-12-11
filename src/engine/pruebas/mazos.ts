@@ -52,3 +52,13 @@ export const MAZO_PODERES_PLANTA = [
   // Ivysaur, Venusaur, Charmeleon, Charizard, Machoke, Machamp, Professor Oak, Switch
   ...una(['base1-30', 'base1-15', 'base1-24', 'base1-4', 'base1-34', 'base1-8', 'base1-88', 'base1-95']),
 ];
+
+// Mazos de los equipos de ex4 (fase B2c): Estadios, Poké-Powers, Power Saver y los bloques nuevos.
+export const MAZO_TEAM_AQUA = una([
+  'ex4-3', 'ex4-56', 'ex4-56', 'ex4-31', 'ex4-31', 'ex4-52', 'ex4-52', 'ex4-4', 'ex4-29', 'ex4-54',
+  'ex4-55', 'ex4-15', 'ex4-30', 'ex4-26', 'ex4-26', 'ex4-14', 'ex4-75', 'ex4-69', 'ex4-77', 'ex4-78',
+]); // Kyogre, Spheal, Sealeo, Electrike, Manectric, Poochyena, Mightyena, Corphish, Crawdaunt, Ball, Schemer, Conspirator, Hideout
+export const MAZO_TEAM_MAGMA = una([
+  'ex4-23', 'ex4-23', 'ex4-58', 'ex4-58', 'ex4-20', 'ex4-36', 'ex4-32', 'ex4-61', 'ex4-8', 'ex4-33',
+  'ex4-64', 'ex4-64', 'ex4-19', 'ex4-19', 'ex4-35', 'ex4-62', 'ex4-65', 'ex4-37', 'ex4-80', 'ex4-83',
+]); // Zangoose, Aron, Lairon, Baltoy, Claydol, Numel, Camerupt, Houndour, Poochyena, Mightyena, Ball, Hideout

@@ -330,6 +330,28 @@ function puntuarPoder(ctx: Contexto, pokemon: string, poder: number): number {
       const reales = tiposDe(p, ctx.vista.turno);
       return c.ataques.some((_, i) => !pagable(c, i, reales) && pagable(c, i, [...reales, 'Fuego'])) ? 6 : -1;
     }
+    case 'Overheat': {
+      // 1 Energía a cambio de 2 contadores: solo si le falta Energía para algún ataque y aguanta bien el daño.
+      const p = buscar(ctx, pokemon);
+      if (!c || !p || c.ps - p.dano <= 40) return -1;
+      const reales = tiposDe(p, ctx.vista.turno);
+      return c.ataques.some((_, i) => !pagable(c, i, reales)) ? 4 : -1;
+    }
+    case 'Call for Help':
+      // Busca un Pokémon del Team Magma: solo si queda alguno en el mazo.
+      return ctx.vista.mazoPropio.some((id) => ctx.vista.definiciones[id]?.categoria === 'Pokémon' && ctx.vista.definiciones[id]?.nombre.includes('Team Magma'))
+        ? 5
+        : -1;
+    case 'Power Shift':
+    case 'Magma Switch': {
+      // Mueve Energía al Activo si le falta para atacar y otro Pokémon del equipo tiene Energía.
+      if (!activo) return -1;
+      const ac = cartaPokemon(ctx.vista, activo.carta);
+      const equipo = nombre === 'Power Shift' ? 'Team Aqua' : 'Team Magma';
+      const leFalta = ac?.ataques.some((_, i) => !pagable(ac, i, tiposDe(activo, ctx.vista.turno)));
+      const hayEnergia = ctx.vista.jugadores[ctx.yo].banca.some((p) => p.energias.length > 0 && cartaPokemon(ctx.vista, p.carta)?.nombre.includes(equipo));
+      return leFalta && hayEnergia ? 5 : -1;
+    }
     default:
       // Damage Swap, Buzzap y los que no conoce: no los usa.
       return -1;
@@ -434,7 +456,7 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       }
       // Pokémon propio que pierde algo: el que menos importa.
       if (
-        (fuente === 'Energy Trans' && decision.clave === 'origen') ||
+        ((fuente === 'Energy Trans' || fuente === 'Power Shift' || fuente === 'Magma Switch') && decision.clave === 'origen') ||
         (fuente === 'Super Energy Removal' && decision.clave === 'propio') ||
         fuente === 'Devolution Spray'
       ) {
@@ -452,6 +474,7 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       if (fuente === 'Rain Dance') return valorEnergia(ctx, p, ['Agua']);
       if (fuente === 'Double Colorless Energy') return valorEnergia(ctx, p, ['Incoloro', 'Incoloro']);
       if (fuente === 'Energy Trans') return valorEnergia(ctx, p, ['Planta']);
+      if (fuente === 'Power Shift' || fuente === 'Magma Switch') return valorEnergia(ctx, p, ['Incoloro']);
       if (fuente === 'Buzzap' || fuente === 'Defender') return esActivo(ctx, p.carta) ? 10 : potencial(vista, p) / 10;
       // Nuevo Activo propio (Whirlwind rival, Switch...): el mejor para ese puesto.
       return valorComoActivo(ctx, p);

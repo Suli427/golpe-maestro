@@ -29,6 +29,8 @@ export interface EfectosTemporales {
   debilidad: TipoEnergia | null;
   /** Si un ataque lo deja fuera de combate en ese turno, el atacante también queda KO (Destiny Bond). */
   destinoCompartido: { turno: number } | null;
+  /** No puede atacar en ese turno (Aqua Slash). Opcional en duelos guardados antes de la época EX. */
+  sinAtacar?: { turno: number } | null;
   /** Último ataque rival recibido: daño final y estados (Mirror Move). */
   ataqueRecibido: { turno: number; dano: number; estados: { estado: EstadoEspecial; danoVeneno?: number }[] } | null;
 }

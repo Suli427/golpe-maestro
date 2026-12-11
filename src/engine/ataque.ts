@@ -7,8 +7,9 @@
 
 import type { Ataque, CartaPokemon } from '../cards/catalogo';
 import type { DefinicionAtaque, Paso } from '../cards/efectos';
-import { definicionAtaque } from '../cards/registro';
-import { buscarPokemon, cartaDe, cartasDeEnergia, debilidadesDe, inmovilizado, otro, tiposUnidos } from './consultas';
+import { definicionAtaque, requisitoDeEquipo } from '../cards/registro';
+import { cumpleCondicion, dependeDeEleccion } from './condiciones';
+import { buscarPokemon, cartaDe, cartasDeEnergia, debilidadesDe, enJuego, inmovilizado, otro, tiposUnidos } from './consultas';
 import { AccionInvalida, AtaqueNoSoportado } from './errores';
 import { hacerDano, lanzar, registrar } from './flujo';
 import { calcularDano, energiaExtra, puedePagar } from './reglas';
@@ -46,6 +47,14 @@ export function comprobarAtaque(
   const bloqueado = activo.efectos.ataqueBloqueado;
   if (bloqueado && bloqueado.turno === estado.turno && bloqueado.indice === indice) {
     return { error: new AccionInvalida(`${carta.nombre} no puede usar ${ataque.nombre} este turno.`) };
+  }
+  if (activo.efectos.sinAtacar?.turno === estado.turno) {
+    return { error: new AccionInvalida(`${carta.nombre} no puede atacar este turno.`) };
+  }
+  const equipo = requisitoDeEquipo(carta);
+  if (equipo) {
+    const faltan = equipo.minimo - pokemonConNombreEnJuego(estado, equipo.nombre);
+    if (faltan > 0) return { error: new AccionInvalida(`Faltan ${faltan} Pokémon del ${equipo.nombre} en juego para que ${carta.nombre} pueda atacar.`) };
   }
   if (definicion.unaVezEnJuego && activo.ataquesAgotados.includes(indice)) {
     return { error: new AccionInvalida(`${carta.nombre} ya no puede volver a usar ${ataque.nombre}.`) };
@@ -126,6 +135,11 @@ export function iniciarAtaque(estado: EstadoDuelo, jugador: IdJugador, indice: n
   estado.cola = cola;
 }
 
+/** Pokémon en juego de los dos jugadores con ese texto en el nombre (Power Saver, Team Play). */
+export function pokemonConNombreEnJuego(estado: EstadoDuelo, nombre: string): number {
+  return estado.jugadores.flatMap(enJuego).filter((p) => cartaDe(estado, p.carta).nombre.includes(nombre)).length;
+}
+
 /** Datos del ataque en curso. */
 export function ataqueEnCurso(estado: EstadoDuelo): {
   ataque: AtaqueEnCurso;
@@ -152,6 +166,7 @@ function danoPrincipal(
 ): number | null {
   const impreso = danoImpreso(ataque);
   const calculo = definicion.dano ?? { tipo: 'fijo' };
+  const ctx = estado.contexto!;
   switch (calculo.tipo) {
     case 'fijo':
       return ataque.dano === null ? null : impreso;
@@ -188,6 +203,19 @@ function danoPrincipal(
       const restantes = Math.max(0, cartaDe(estado, defensor.carta).ps - defensor.dano);
       return Math.ceil(restantes / 20) * 10;
     }
+    case 'cantidad':
+      return calculo.cantidad;
+    case 'masSi':
+      return impreso + (cumpleCondicion(estado, ctx, calculo.condicion) ? calculo.cantidad : 0);
+    case 'masPorEnergiasAtacante':
+      return impreso + 10 * atacante.energias.length;
+    case 'masPorCaras': {
+      let caras = 0;
+      for (let i = 0; i < calculo.monedas; i++) if (lanzar(estado, jugador, ataque.nombre)) caras++;
+      return impreso + calculo.porCara * caras;
+    }
+    case 'porPokemonConNombre':
+      return impreso * pokemonConNombreEnJuego(estado, calculo.nombre);
     default: {
       const desconocido: never = calculo;
       throw new Error(`Cálculo de daño desconocido: ${JSON.stringify(desconocido)}`);
@@ -227,6 +255,11 @@ export function prepararDano(estado: EstadoDuelo): Tarea[] {
           break;
         case 'sumarDano':
           enCurso.danoExtra += paso.cantidad;
+          break;
+        case 'si':
+          // Las condiciones que no dependen de una elección se comprueban antes del daño.
+          if (dependeDeEleccion(paso.condicion)) pendientes.push(paso);
+          else evaluar(cumpleCondicion(estado, estado.contexto!, paso.condicion) ? paso.entonces : (paso.sino ?? []));
           break;
         default:
           pendientes.push(paso);

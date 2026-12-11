@@ -22,6 +22,7 @@ import {
   quitarCartasDeEnergia,
 } from './consultas';
 import { AccionInvalida } from './errores';
+import { cumpleCondicion } from './condiciones';
 import { costeRetirada, descartarEstadio, motivoNoJugarEstadio, ponerEstadio } from './estadio';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
 import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, estadoQueAnulaPoder, puntosPorKO } from './reglas';
@@ -97,6 +98,11 @@ function cumpleFiltroPokemon(estado: EstadoDuelo, ctx: ContextoEfecto, p: Pokemo
       return fase2 !== undefined && admiteFase2(estado, p, fase2);
     }
     if ('conEnergiaTipo' in filtro) return cartasDeEnergia(estado, p).some((c) => c.tipos.includes(filtro.conEnergiaTipo));
+    if ('nombreContiene' in filtro) {
+      if (!cartaDe(estado, p.carta).nombre.includes(filtro.nombreContiene)) return false;
+      if (filtro.conEnergia === 'basica') return p.energias.some((e) => e.carta === null);
+      return filtro.conEnergia === undefined || p.energias.length > 0;
+    }
     return cartaDe(estado, p.carta).tipos.includes(filtro.deTipo);
   }
   switch (filtro) {
@@ -118,6 +124,12 @@ function cumpleFiltroPokemon(estado: EstadoDuelo, ctx: ContextoEfecto, p: Pokemo
 function cumpleFiltroCarta(estado: EstadoDuelo, ctx: ContextoEfecto, uid: string, filtro?: FiltroCarta): boolean {
   if (filtro === undefined) return true;
   const carta = definicionDe(estado, uid);
+  if (typeof filtro === 'object') {
+    if (carta.categoria !== 'Pokémon') return false;
+    if ('pokemonConNombre' in filtro) return carta.nombre.includes(filtro.pokemonConNombre) && (!filtro.basico || carta.fase === 'Básico');
+    const { tipo, nombre } = filtro.basicoDeTipoONombre;
+    return carta.fase === 'Básico' && (carta.tipos.includes(tipo) || carta.nombre.includes(nombre));
+  }
   switch (filtro) {
     case 'pokemon':
       return carta.categoria === 'Pokémon';
@@ -196,7 +208,7 @@ function opcionesDe(estado: EstadoDuelo, ctx: ContextoEfecto, seleccion: Selecci
         .filter((o) => !seleccion.copiable || !copiaAtaques(definicionAtaque(carta, Number(o.id))?.efectos ?? []));
     }
     case 'tipoEnergia':
-      return TIPOS_BASICOS.map((tipo) => ({ id: tipo, equivalencia: tipo, unidades: 1 }));
+      return (seleccion.deLaZona ? propio.tiposEnergia : TIPOS_BASICOS).map((tipo) => ({ id: tipo, equivalencia: tipo, unidades: 1 }));
     case 'evolucion': {
       const pokemon = resolverRef(estado, ctx, seleccion.en);
       if (!pokemon || pokemon.debajo.length === 0) return [];
@@ -390,6 +402,8 @@ function cumpleRequisito(estado: EstadoDuelo, ctx: ContextoEfecto, requisito: Re
       const e = jugador.activo?.estados;
       return e !== undefined && (e.veneno !== null || e.quemado || e.rotacion !== null);
     }
+    case 'usuarioActivo':
+      return ctx.usuario !== undefined && jugador.activo?.carta === ctx.usuario;
   }
 }
 
@@ -731,14 +745,50 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       hacerDano(estado, ataqueEnCurso(estado).atacante, paso.cantidad, 'propio');
       break;
     case 'danoBanca': {
+      const cumple = (p: PokemonEnJuego) => cumpleFiltroPokemon(estado, ctx, p, paso.filtro);
       if (paso.banca === 'rival' || paso.banca === 'ambas') {
-        for (const p of estado.jugadores[otro(ctx.jugador)].banca) {
+        for (const p of estado.jugadores[otro(ctx.jugador)].banca.filter(cumple)) {
           hacerDano(estado, p, paso.cantidad, 'banca', { desdeRival: true, atacante: ataqueEnCurso(estado).atacante });
         }
       }
       if (paso.banca === 'propia' || paso.banca === 'ambas') {
-        for (const p of propio.banca) hacerDano(estado, p, paso.cantidad, 'banca');
+        for (const p of propio.banca.filter(cumple)) hacerDano(estado, p, paso.cantidad, 'banca');
       }
+      break;
+    }
+    case 'sinAtacarSiguienteTurno': {
+      const { atacante } = ataqueEnCurso(estado);
+      atacante.efectos.sinAtacar = { turno: estado.turno + 2 };
+      break;
+    }
+    case 'si':
+      estado.cola.unshift(...pasos(...(cumpleCondicion(estado, ctx, paso.condicion) ? paso.entonces : (paso.sino ?? []))));
+      break;
+    case 'descartarTopeMazo': {
+      const indice = jugadorDeLado(ctx, paso.lado);
+      const jugador = estado.jugadores[indice];
+      for (const uid of jugador.mazo.splice(0, paso.cantidad)) {
+        jugador.descarte.push(uid);
+        registrar(estado, { tipo: 'moverCarta', jugador: indice, carta: uid, desde: 'mazo', a: 'descarte', publica: true });
+      }
+      break;
+    }
+    case 'ponerContadores': {
+      const objetivo = resolverRef(estado, ctx, paso.objetivo);
+      if (objetivo) hacerDano(estado, objetivo, paso.cantidad * 10, 'poder');
+      break;
+    }
+    case 'ponerContadoresATodos': {
+      const lado = estado.jugadores[jugadorDeLado(ctx, paso.lado)];
+      for (const p of enJuego(lado).filter((q) => cumpleFiltroPokemon(estado, ctx, q, paso.filtro))) hacerDano(estado, p, paso.cantidad * 10, 'poder');
+      break;
+    }
+    case 'unirEnergiaElegida': {
+      const destino = resolverRef(estado, ctx, paso.destino);
+      const energia = eleccion(ctx, paso.clave)[0] as TipoEnergia | undefined;
+      if (!destino || energia === undefined) break;
+      destino.energias.push({ tipo: energia, carta: null });
+      registrar(estado, { tipo: 'energiaExtra', destino: destino.carta, energia });
       break;
     }
     case 'descartarEnergiaDefensor':
@@ -933,10 +983,12 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       }
       const cantidad = paso.cantidad === 'caras' ? (ataqueEnCurso(estado).ataque.caras ?? 0) : paso.cantidad;
       if (cantidad === 0) break;
-      const seleccion: Seleccion =
-        paso.tipoEnergia === undefined
-          ? { de: 'energia', en: 'atacante' }
-          : { de: 'energia', en: 'atacante', tipo: paso.tipoEnergia };
+      const seleccion: Seleccion = {
+        de: 'energia',
+        en: 'atacante',
+        ...(paso.tipoEnergia === undefined ? {} : { tipo: paso.tipoEnergia }),
+        ...(paso.soloBasica ? { soloBasica: true } : {}),
+      };
       estado.cola.unshift(
         ...pasos(
           { tipo: 'elegir', clave: 'coste', seleccion, minimo: cantidad, maximo: cantidad, motivo: 'Energías que descartar' },
@@ -1109,12 +1161,15 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       );
       if (id === undefined || !destino || !origen) break;
       if (ctx.ataque && origen.carta === ctx.ataque.defensor && defensorProtegido()) break;
-      const carta = cartasDeEnergia(estado, origen).find((c) => c.id === id)!;
-      // Se quitan las unidades sin descartarlas y se unen al destino.
-      const indice = carta.carta === null ? Number(id.split('/e')[1]) : -1;
-      origen.energias = origen.energias.filter((e, i) => (carta.carta === null ? i !== indice : e.carta !== carta.carta));
-      for (const tipo of carta.tipos) destino.energias.push({ tipo, carta: carta.carta });
-      registrar(estado, { tipo: 'energiaMovida', de: origen.carta, a: destino.carta, energias: carta.tipos });
+      // Todas las elegidas del mismo origen (Power Shift mueve varias): se quitan sin descartarlas y se unen al destino.
+      const ids = new Set(eleccion(ctx, paso.clave));
+      const cartas = cartasDeEnergia(estado, origen).filter((c) => ids.has(c.id));
+      const indices = new Set(cartas.flatMap((c) => (c.carta === null ? [Number(c.id.split('/e')[1])] : [])));
+      const especiales = new Set(cartas.flatMap((c) => (c.carta === null ? [] : [c.carta])));
+      origen.energias = origen.energias.filter((e, i) => (e.carta === null ? !indices.has(i) : !especiales.has(e.carta)));
+      const tipos = cartas.flatMap((c) => c.tipos);
+      for (const c of cartas) for (const tipo of c.tipos) destino.energias.push({ tipo, carta: c.carta });
+      registrar(estado, { tipo: 'energiaMovida', de: origen.carta, a: destino.carta, energias: tipos });
       break;
     }
     case 'descartarEstadio': {

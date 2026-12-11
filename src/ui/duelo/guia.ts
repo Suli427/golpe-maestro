@@ -3,7 +3,7 @@
 // acciones legales, nunca el estado completo del motor.
 
 import type { CartaPokemon, TipoEnergia } from '../../cards/catalogo';
-import { definicionAtaque } from '../../cards/registro';
+import { definicionAtaque, requisitoDeEquipo } from '../../cards/registro';
 import { puedePagar, type Accion, type PokemonEnJuego, type VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 
@@ -148,6 +148,13 @@ export function motivoAtaque(vista: VistaJugador, indice: number, legales: reado
   if (rotacion === 'dormido' || rotacion === 'paralizado') return `${nombre} está ${NOMBRE_ESTADO[rotacion]} y no puede atacar.`;
   const bloqueado = activo.efectos.ataqueBloqueado;
   if (bloqueado && bloqueado.turno === vista.turno && bloqueado.indice === indice) return `${nombre} no puede usar ${nombreAtaque} este turno.`;
+  if (activo.efectos.sinAtacar?.turno === vista.turno) return `${nombre} no puede atacar este turno.`;
+  const equipo = requisitoDeEquipo(carta);
+  if (equipo) {
+    const enJuego = vista.jugadores.flatMap((j) => [j.activo, ...j.banca]).filter((p) => p !== null);
+    const faltan = equipo.minimo - enJuego.filter((p) => cartaDeCatalogo(vista.cartas[p.carta] ?? '').nombre.includes(equipo.nombre)).length;
+    if (faltan > 0) return `Falta${faltan === 1 ? '' : 'n'} ${faltan} Pokémon del ${equipo.nombre} en juego (de los dos lados) para atacar.`;
+  }
   if (definicion.unaVezEnJuego && activo.ataquesAgotados.includes(indice)) return `${nombre} ya usó ${nombreAtaque} y no puede repetirlo.`;
   const unidas = tiposParaPagar(activo, vista.turno);
   if (!puedePagar(unidas, ataque.coste)) {
