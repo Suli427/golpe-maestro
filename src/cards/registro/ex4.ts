@@ -2,8 +2,6 @@
 // salen con los bloques actuales. Las cartas holo y no holo comparten id en esta serie.
 //
 // Pendientes (mecánicas nuevas, ver CLAUDE.md):
-// - Daño al Pokémon elegido: Linear Attack (Team Magma's Groudon, ex4-9), Overrun (Team Magma's
-//   Mightyena, ex4-21), Random Spark (Team Aqua's Electrike, ex4-27), Dig Under (Team Magma's Aron, ex4-59).
 // - Estados al final del siguiente turno rival: Aqua Trance (ex4-16, ex4-57) y Slow-Acting Poison
 //   (ex4-18, ex4-25, ex4-51); Team Aqua's Carvanha ex4-25 tiene además Dark Lift (Poké-Body de retirada).
 // - Cambio antes del daño: Aqua Reverse (Team Aqua's Crawdaunt, ex4-2).
@@ -11,6 +9,7 @@
 // - No encajan con Pocket (usan Energía básica de la mano o del mazo): Hydro Reverse (ex4-6),
 //   Magma Spurt (ex4-10), Auxiliary Light (ex4-28) y Self Charge (ex4-53).
 // - Entrenadores: Team Aqua Belt y Team Magma Belt (Herramientas) y las Technical Machine 01.
+// - Archie y Maxie (evolución jugada como Básico).
 import type { Condicion, DefinicionAtaque, DefinicionPoder, Paso, RegistroCarta, Seleccion } from '../efectos';
 import { elegirUno, estado, hay, moneda, monedaEstado, objeto, partidario, porCaras, remolino, siCara, siCruz } from './atajos';
 
@@ -36,6 +35,16 @@ const cruzDescarta = (nombre: string): DefinicionAtaque => ({ nombre, efectos: [
 const cambioRival = (nombre: string): DefinicionAtaque => ({ ...remolino, nombre });
 const conContadores = (minimo: number): Condicion => ({ tipo: 'defensorConContadores', minimo });
 const solo = (nombre: string, efectos: Paso[]): DefinicionAtaque => ({ nombre, efectos });
+
+/** «Choose 1 of your opponent's Pokémon [Benched Pokémon]. This attack does N damage to that Pokémon.» */
+const danoAlElegido = (nombre: string, cantidad: number, zona: 'todos' | 'banca', sinDebilidad = false): DefinicionAtaque =>
+  solo(nombre, [
+    elegirUno('objetivo', { de: 'pokemon', lado: 'rival', zona }, `Pokémon rival que recibe ${cantidad} de daño`),
+    sinDebilidad ? { tipo: 'danoElegido', clave: 'objetivo', cantidad, sinDebilidad } : { tipo: 'danoElegido', clave: 'objetivo', cantidad },
+  ]);
+
+/** Todos los tipos de Energía de la época EX (Double Rainbow Energy). */
+const TODOS_LOS_TIPOS = ['Planta', 'Fuego', 'Agua', 'Rayo', 'Psíquico', 'Lucha', 'Oscuro', 'Metálico'] as const;
 
 /** Knock Over: «You may discard any Stadium card in play» (se elige si descartarlo, de 0 a 1). */
 const KNOCK_OVER: DefinicionAtaque = solo('Knock Over', [
@@ -342,5 +351,39 @@ export const REGISTRO_EX4: Record<string, RegistroCarta> = {
   // Team Magma Hideout: al jugar desde la mano un Básico sin «Team Magma» en el nombre, su jugador le pone 1 contador.
   'ex4-83': {
     entrenador: { cuentaComoPartidario: false, efectos: [], estadio: { contadoresAlJugarBasico: { cantidad: 1, salvoNombre: MAGMA } } },
+  },
+
+  // --- Daño al Pokémon elegido (fase B3a) ---
+  // Team Magma's Groudon: Power Saver; Linear Attack (20 al Pokémon rival elegido); Pulverize (+20 con 2 contadores o más).
+  'ex4-9': {
+    poderes: { 0: powerSaver(MAGMA) },
+    ataques: { 0: danoAlElegido('Linear Attack', 20, 'todos'), 1: masSi('Pulverize', conContadores(2), 20) },
+  },
+  // Team Magma's Mightyena: Overrun (10 al defensor y 10 al Pokémon de la Banca elegido); Bite Off (+40 a un Pokémon-ex).
+  'ex4-21': {
+    ataques: { 0: danoAlElegido('Overrun', 10, 'banca'), 1: masSi('Bite Off', { tipo: 'defensorEx' }, 40) },
+  },
+  // Team Aqua's Electrike: Random Spark; Plasma (con cara, 1 Energía Rayo que no sale de la Zona: no hay Energía básica en el descarte).
+  'ex4-27': {
+    ataques: {
+      0: danoAlElegido('Random Spark', 10, 'todos'),
+      1: solo('Plasma', [siCara({ tipo: 'unirEnergiaExtra', destino: 'atacante', energia: 'Rayo' })]),
+    },
+  },
+  // Team Magma's Aron: Dig Under (10 al Pokémon rival elegido, sin Debilidad).
+  'ex4-59': { ataques: { 0: danoAlElegido('Dig Under', 10, 'todos', true) } },
+
+  // --- Energías especiales comodín (fase B3a) ---
+  // Aqua Energy: solo en Pokémon del Team Aqua; 2 unidades, cada una Agua u Oscuro; se descarta al final de tu turno.
+  'ex4-86': {
+    energiaEspecial: { aporta: ['Agua', 'Agua'], comodin: ['Agua', 'Oscuro'], soloEn: { nombreContiene: AQUA }, descartarFinTurno: true },
+  },
+  // Magma Energy: solo en Pokémon del Team Magma; 2 unidades, cada una Lucha u Oscuro; se descarta al final de tu turno.
+  'ex4-87': {
+    energiaEspecial: { aporta: ['Lucha', 'Lucha'], comodin: ['Lucha', 'Oscuro'], soloEn: { nombreContiene: MAGMA }, descartarFinTurno: true },
+  },
+  // Double Rainbow Energy: solo en Pokémon evolucionados que no son ex; 2 unidades de cualquier tipo; −10 al daño que hace; se descarta si deja de estar evolucionado.
+  'ex4-88': {
+    energiaEspecial: { aporta: ['Incoloro', 'Incoloro'], comodin: [...TODOS_LOS_TIPOS], soloEn: 'evolucionadoNoEx', menosDanoHecho: 10 },
   },
 };

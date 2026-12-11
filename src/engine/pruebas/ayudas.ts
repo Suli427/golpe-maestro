@@ -136,7 +136,8 @@ export function estadoDePrueba(opciones: {
         const uid = instancia(id);
         const definicion = REGISTRO[id]?.energiaEspecial;
         if (!definicion) throw new Error(`${id} no es una Energía especial registrada`);
-        for (const tipo of definicion.aporta) pokemon.energias.push({ tipo, carta: uid });
+        const comodin = definicion.comodin;
+        for (const tipo of definicion.aporta) pokemon.energias.push(comodin ? { tipo, carta: uid, comodin: [...comodin] } : { tipo, carta: uid });
       }
       pokemon.dano = d.dano ?? 0;
       pokemon.estados = { ...pokemon.estados, ...d.estados };

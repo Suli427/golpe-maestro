@@ -9,7 +9,8 @@ import type { Carta, TipoEnergia } from '../cards/catalogo';
 import type { Accion } from '../engine/acciones';
 import { claveAccion } from '../engine/controlador';
 import { costeRetiradaCon, esEstadio, estadioAfecta, idEstadioVisible } from '../cards/estadios';
-import { MAX_MANO } from '../engine/reglas';
+import { REGISTRO, requisitoDeEquipo } from '../cards/registro';
+import { MAX_MANO, type UnidadEnergia } from '../engine/reglas';
 import type { Decision, IdJugador, OpcionDecision, PokemonEnJuego } from '../engine/tipos';
 import { esDecisionPropia, type VistaJugador } from '../engine/vista';
 import {
@@ -98,6 +99,42 @@ function buscar(ctx: Contexto, uid: string): PokemonEnJuego | null {
   return null;
 }
 
+/** Energía especial: unidades que aporta, si se descarta al final del turno y a qué Pokémon se puede unir. */
+function energiaEspecial(ctx: Contexto, id: string): { unidades: UnidadEnergia[]; deUnTurno: boolean; admite: (p: PokemonEnJuego) => boolean } {
+  const def = REGISTRO[id]?.energiaEspecial;
+  const unidades = (def?.aporta ?? ['Incoloro']).map((t): UnidadEnergia => def?.comodin ?? t);
+  const soloEn = def?.soloEn;
+  const admite = (p: PokemonEnJuego): boolean => {
+    const c = cartaPokemon(ctx.vista, p.carta);
+    if (!c || soloEn === undefined) return c !== null;
+    if (soloEn === 'evolucionadoNoEx') return p.debajo.length > 0 && !c.esEx;
+    if (typeof soloEn === 'object' && 'nombreContiene' in soloEn) return c.nombre.includes(soloEn.nombreContiene);
+    return true;
+  };
+  return { unidades, deUnTurno: def?.descartarFinTurno === true, admite };
+}
+
+/** Energía que solo dura el turno (Aqua Energy): vale si deja atacar ya al Activo con un ataque mejor. */
+function valorEnergiaDeUnTurno(ctx: Contexto, p: PokemonEnJuego, unidades: readonly UnidadEnergia[]): number {
+  if (!esActivo(ctx, p.carta)) return -1;
+  const c = cartaPokemon(ctx.vista, p.carta);
+  if (!c) return -1;
+  // Power Saver: sin bastantes Pokémon del equipo en juego no podrá atacar igualmente.
+  const equipo = requisitoDeEquipo(c);
+  if (equipo) {
+    const enJuego = ctx.vista.jugadores.flatMap((j) => [j.activo, ...j.banca]).filter((q) => q !== null);
+    if (enJuego.filter((q) => cartaPokemon(ctx.vista, q.carta)?.nombre.includes(equipo.nombre)).length < equipo.minimo) return -1;
+  }
+  const yo = ctx.vista.jugadores[ctx.yo];
+  const antes = [...tiposDe(p, ctx.vista.turno), ...(yo.energiaDisponible ? [yo.energiaDisponible] : [])];
+  const despues = [...antes, ...unidades];
+  const objetivo = ctx.vista.jugadores[ctx.rival].activo;
+  const mejor = (energias: readonly UnidadEnergia[]) =>
+    Math.max(0, ...c.ataques.map((_, i) => (pagable(c, i, energias) ? danoEsperado(ctx.vista, p, i, objetivo) : 0)));
+  const mejora = mejor(despues) - mejor(antes);
+  return mejora > 0 ? 3 + mejora / 10 : -1;
+}
+
 function esActivo(ctx: Contexto, uid: string): boolean {
   return ctx.vista.jugadores.some((j) => j.activo?.carta === uid);
 }
@@ -128,13 +165,13 @@ function mejorAtaque(ctx: Contexto, objetivo: PokemonEnJuego | null, extra = 0):
 }
 
 /** Cuánto mejora el potencial de un Pokémon al unirle estas Energías. */
-function ganancia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly TipoEnergia[]): number {
+function ganancia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly UnidadEnergia[]): number {
   const antes = tiposDe(p, ctx.vista.turno);
   return potencial(ctx.vista, p, [...antes, ...nuevas]) - potencial(ctx.vista, p, antes);
 }
 
 /** Puntuación de unir Energía a un Pokémon propio. */
-function valorEnergia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly TipoEnergia[]): number {
+function valorEnergia(ctx: Contexto, p: PokemonEnJuego, nuevas: readonly UnidadEnergia[]): number {
   const activo = esActivo(ctx, p.carta);
   const c = cartaPokemon(ctx.vista, p.carta);
   // Energía para poder retirarse, por si hace falta.
@@ -167,9 +204,12 @@ function puntuarEntrenador(ctx: Contexto, uid: string): number {
   const enPeligro = activoEnPeligro(ctx);
 
   if (c.categoria === 'Energía') {
-    // Energía especial: al mejor Pokémon propio.
-    const aporta: TipoEnergia[] = c.nombre === 'Double Colorless Energy' ? ['Incoloro', 'Incoloro'] : ['Incoloro'];
-    return Math.max(...propios(ctx).map((p) => valorEnergia(ctx, p, aporta))) - 0.5;
+    // Energía especial: al mejor Pokémon propio que la admita.
+    const { unidades, deUnTurno, admite } = energiaEspecial(ctx, c.id);
+    const valores = propios(ctx)
+      .filter(admite)
+      .map((p) => (deUnTurno ? valorEnergiaDeUnTurno(ctx, p, unidades) : valorEnergia(ctx, p, unidades)));
+    return valores.length === 0 ? -1 : Math.max(...valores) - 0.5;
   }
 
   if (esEstadio(c.id)) {
@@ -450,6 +490,12 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       const vida = restante(vista, p);
       // Magnetic Lines: la Energía va al Pokémon rival que menos la aprovecha.
       if (opcion.dueno !== ctx.yo && fuente === 'Magnetic Lines') return -potencial(vista, p) / 10;
+      // Daño al Pokémon elegido (Linear Attack): el que quede fuera de combate y, si no, el más cargado.
+      const danoElegido = /recibe (\d+) de daño/.exec(decision.motivo);
+      if (opcion.dueno !== ctx.yo && danoElegido) {
+        const dano = Number(danoElegido[1]);
+        return (dano >= vida ? 30 + (cartaPokemon(vista, p.carta)?.esEx ? 10 : 0) : 0) + p.energias.length * 2 - vida / 20;
+      }
       if (opcion.dueno !== ctx.yo) {
         // Pokémon rival: el más fácil de dejar KO (Gust of Wind) o el más cargado de Energía.
         return -vida / 10 + p.energias.length * 2 + (mejorAtaque(ctx, p) >= vida ? 20 : 0);
@@ -472,7 +518,11 @@ function puntuarOpcion(ctx: Contexto, decision: Decision, opcion: OpcionDecision
       if (decision.motivo.includes('curar')) return p.dano / 10 + (esActivo(ctx, p.carta) ? 2 : 0);
       // Energía que se une (Energía especial, Rain Dance, Energy Trans, Buzzap...).
       if (fuente === 'Rain Dance') return valorEnergia(ctx, p, ['Agua']);
-      if (fuente === 'Double Colorless Energy') return valorEnergia(ctx, p, ['Incoloro', 'Incoloro']);
+      const especial = Object.values(vista.definiciones).find((d) => d.nombre === fuente && d.categoria === 'Energía');
+      if (especial) {
+        const { unidades, deUnTurno } = energiaEspecial(ctx, especial.id);
+        return deUnTurno ? valorEnergiaDeUnTurno(ctx, p, unidades) : valorEnergia(ctx, p, unidades);
+      }
       if (fuente === 'Energy Trans') return valorEnergia(ctx, p, ['Planta']);
       if (fuente === 'Power Shift' || fuente === 'Magma Switch') return valorEnergia(ctx, p, ['Incoloro']);
       if (fuente === 'Buzzap' || fuente === 'Defender') return esActivo(ctx, p.carta) ? 10 : potencial(vista, p) / 10;

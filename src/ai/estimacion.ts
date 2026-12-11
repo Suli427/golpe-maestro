@@ -3,8 +3,8 @@
 
 import type { CartaPokemon, TipoEnergia } from '../cards/catalogo';
 import type { Paso } from '../cards/efectos';
-import { definicionAtaque } from '../cards/registro';
-import { BONO_DEBILIDAD, energiaExtra, puedePagar } from '../engine/reglas';
+import { REGISTRO, definicionAtaque } from '../cards/registro';
+import { BONO_DEBILIDAD, energiaExtra, energiasQueFaltan, puedePagar, type UnidadEnergia } from '../engine/reglas';
 import type { IdJugador, PokemonEnJuego } from '../engine/tipos';
 import type { VistaJugador } from '../engine/vista';
 
@@ -22,26 +22,15 @@ export function restante(vista: VistaJugador, p: PokemonEnJuego): number {
   return (cartaPokemon(vista, p.carta)?.ps ?? 0) - p.dano;
 }
 
-export function tiposDe(p: PokemonEnJuego, turno: number): TipoEnergia[] {
+export function tiposDe(p: PokemonEnJuego, turno: number): UnidadEnergia[] {
   const como = p.efectos.energiaComo;
-  return p.energias.map((e) => (como && como.turno === turno ? como.tipo : e.tipo));
+  return p.energias.map((e) => (como && como.turno === turno ? como.tipo : (e.comodin ?? e.tipo)));
 }
 
 /** Energías que faltan para pagar un coste (las concretas primero, después las Incoloras). */
-export function faltantes(energias: readonly TipoEnergia[], coste: readonly TipoEnergia[]): number {
-  const restantes = [...energias];
-  let faltan = 0;
-  let incoloras = 0;
-  for (const tipo of coste) {
-    if (tipo === 'Incoloro') {
-      incoloras++;
-      continue;
-    }
-    const i = restantes.indexOf(tipo);
-    if (i === -1) faltan++;
-    else restantes.splice(i, 1);
-  }
-  return faltan + Math.max(0, incoloras - restantes.length);
+export function faltantes(energias: readonly UnidadEnergia[], coste: readonly TipoEnergia[]): number {
+  const { porTipo, cualquiera } = energiasQueFaltan(energias, coste);
+  return [...porTipo.values()].reduce((s, n) => s + n, cualquiera);
 }
 
 /** Factor de acierto y daño extra esperado de los pasos de un ataque (monedas a 50 %). */
@@ -51,6 +40,8 @@ function efectoDePasos(pasos: readonly Paso[], probabilidad = 1): { factor: numb
   for (const paso of pasos) {
     if (paso.tipo === 'anular') factor *= 1 - probabilidad;
     else if (paso.tipo === 'sumarDano') extra += paso.cantidad * probabilidad;
+    // Daño al Pokémon elegido (Linear Attack): se estima contra el Activo.
+    else if (paso.tipo === 'danoElegido') extra += paso.cantidad * probabilidad;
     else if (paso.tipo === 'moneda') {
       const cara = efectoDePasos(paso.cara ?? [], probabilidad * 0.5);
       const cruz = efectoDePasos(paso.cruz ?? [], probabilidad * 0.5);
@@ -170,6 +161,10 @@ export function danoEsperado(
   const debilidades = defensor.efectos.debilidad ? [defensor.efectos.debilidad] : cartaDefensor.debilidades.map((d) => d.tipo);
   if (!definicion.sinDebilidad && dano > 0 && debilidades.some((t) => carta.tipos.includes(t))) dano += BONO_DEBILIDAD;
   if (dano > 0) dano += atacante.temporales.filter((t) => t.efecto === 'masDano').reduce((s, t) => s + t.cantidad, 0);
+  // Double Rainbow Energy: −10 al daño que hace.
+  for (const uid of new Set(atacante.energias.flatMap((e) => (e.carta === null ? [] : [e.carta])))) {
+    dano -= REGISTRO[vista.cartas[uid] ?? '']?.energiaEspecial?.menosDanoHecho ?? 0;
+  }
   dano -= defensor.temporales.filter((t) => t.efecto === 'menosDano').reduce((s, t) => s + t.cantidad, 0);
   dano = Math.max(0, dano);
 
@@ -184,7 +179,7 @@ export function danoEsperado(
 }
 
 /** ¿Puede pagar el ataque con estas Energías? */
-export function pagable(carta: CartaPokemon, indice: number, energias: readonly TipoEnergia[]): boolean {
+export function pagable(carta: CartaPokemon, indice: number, energias: readonly UnidadEnergia[]): boolean {
   const ataque = carta.ataques[indice];
   return ataque !== undefined && definicionAtaque(carta, indice) !== null && puedePagar(energias, ataque.coste);
 }
@@ -224,14 +219,14 @@ export function danoMaximo(vista: VistaJugador, p: PokemonEnJuego): number {
  * Energías que aún le faltan (un ataque sin daño vale poco). Sirve para decidir dónde
  * unir Energía y quién debe ser el Activo.
  */
-export function potencial(vista: VistaJugador, p: PokemonEnJuego, energias: readonly TipoEnergia[] = tiposDe(p, vista.turno)): number {
+export function potencial(vista: VistaJugador, p: PokemonEnJuego, energias: readonly UnidadEnergia[] = tiposDe(p, vista.turno)): number {
   const carta = cartaPokemon(vista, p.carta);
   if (!carta) return 0;
   const defensor = vista.jugadores[rivalDe(vista)].activo;
   let mejor = 0;
   carta.ataques.forEach((ataque, i) => {
     if (definicionAtaque(carta, i) === null) return;
-    const dano = Math.max(3, danoEsperado(vista, { ...p, energias: energias.map((tipo) => ({ tipo, carta: null })) }, i, defensor));
+    const dano = Math.max(3, danoEsperado(vista, { ...p, energias: energias.map((u) => (typeof u === 'string' ? { tipo: u, carta: null } : { tipo: u[0] ?? 'Incoloro', carta: null, comodin: [...u] })) }, i, defensor));
     mejor = Math.max(mejor, dano / (1 + faltantes(energias, ataque.coste)));
   });
   return mejor;

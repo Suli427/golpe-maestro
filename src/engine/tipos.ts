@@ -43,6 +43,8 @@ export interface EfectosTemporales {
 export interface EnergiaUnida {
   tipo: TipoEnergia;
   carta: string | null;
+  /** Energía comodín: al pagar un coste, la unidad cuenta como cualquiera de estos tipos. */
+  comodin?: TipoEnergia[];
 }
 
 /** Entrenador unido a un Pokémon con un efecto temporal sobre el daño (PlusPower, Defender). */

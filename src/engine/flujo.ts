@@ -4,7 +4,7 @@
 import type { TipoEnergia } from '../cards/catalogo';
 import type { EstadoEspecial } from '../cards/efectos';
 import { REGISTRO } from '../cards/registro';
-import { cartaDe, cartasUnidas, duenoDe, enJuego, otro } from './consultas';
+import { cartaDe, cartasUnidas, duenoDe, enJuego, otro, quitarCartasDeEnergia } from './consultas';
 import { LIMITE_TURNOS, MAX_MANO, PUNTOS_VICTORIA, DANO_QUEMADURA, estadoQueAnulaPoder, puntosPorKO } from './reglas';
 import { enteroEntre, lanzarMoneda, type EstadoRng } from './rng';
 import type { EstadoDuelo, Evento, IdJugador, PokemonEnJuego, Resultado } from './tipos';
@@ -82,6 +82,14 @@ export function hacerDano(
     if (reduccion > 0) {
       registrar(estado, { tipo: 'danoReducido', carta: pokemon.carta, cantidad: Math.min(dano, reduccion) });
       dano = Math.max(0, dano - reduccion);
+      if (dano === 0) return 0;
+    }
+  }
+  // Double Rainbow Energy: el atacante hace menos daño a los Pokémon rivales.
+  if (opciones.desdeRival && opciones.atacante && (origen === 'ataque' || origen === 'banca')) {
+    const menos = menosDanoHecho(estado, opciones.atacante);
+    if (menos > 0) {
+      dano = Math.max(0, dano - menos);
       if (dano === 0) return 0;
     }
   }
@@ -303,11 +311,32 @@ function descartarTemporales(estado: EstadoDuelo): void {
   }
 }
 
+/** Reducción del daño que hace un Pokémon por sus Energías especiales (Double Rainbow Energy). */
+export function menosDanoHecho(estado: EstadoDuelo, atacante: PokemonEnJuego): number {
+  const cartas = new Set(atacante.energias.flatMap((e) => (e.carta === null ? [] : [e.carta])));
+  let total = 0;
+  for (const carta of cartas) total += REGISTRO[estado.instancias[carta] ?? '']?.energiaEspecial?.menosDanoHecho ?? 0;
+  return total;
+}
+
+/** Aqua Energy y Magma Energy: se descartan al final del turno de su jugador. */
+function descartarEnergiasDeUnTurno(estado: EstadoDuelo, indice: IdJugador): void {
+  for (const pokemon of enJuego(estado.jugadores[indice])) {
+    const cartas = [...new Set(pokemon.energias.flatMap((e) => (e.carta === null ? [] : [e.carta])))].filter(
+      (c) => REGISTRO[estado.instancias[c] ?? '']?.energiaEspecial?.descartarFinTurno,
+    );
+    if (cartas.length === 0) continue;
+    const energias = quitarCartasDeEnergia(estado, pokemon, cartas);
+    registrar(estado, { tipo: 'energiaDescartada', carta: pokemon.carta, energias });
+  }
+}
+
 /** Fin del turno: la Energía no unida se pierde, objetos temporales, revisión, KO y paso al siguiente turno. */
 export function finalizarTurno(estado: EstadoDuelo): void {
   const indice = estado.jugadorActual;
   const jugador = estado.jugadores[indice];
   descartarTemporales(estado);
+  descartarEnergiasDeUnTurno(estado, indice);
   if (jugador.energiaDisponible !== null) {
     registrar(estado, { tipo: 'energiaPerdida', jugador: indice, energia: jugador.energiaDisponible });
     jugador.energiaDisponible = null;

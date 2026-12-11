@@ -10,6 +10,7 @@ import { aplicarDanoPrincipal, ataqueEnCurso, prepararDano } from './ataque';
 import {
   buscarPokemon,
   cartaDe,
+  debilidadesDe,
   cartasDeEnergia,
   cartasUnidas,
   definicionDe,
@@ -25,7 +26,7 @@ import { AccionInvalida } from './errores';
 import { cumpleCondicion } from './condiciones';
 import { costeRetirada, descartarEstadio, motivoNoJugarEstadio, ponerEstadio } from './estadio';
 import { aplicarEstado, hacerDano, lanzar, proteccionEvitaEfectos, registrar, resolverKOs, robar, trasAtaque } from './flujo';
-import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, estadoQueAnulaPoder, puntosPorKO } from './reglas';
+import { MAX_BANCA, MAX_MANO, ULTIMO_TURNO_SIN_EVOLUCION, calcularDano, estadoQueAnulaPoder, puntosPorKO } from './reglas';
 import { barajar } from './rng';
 import type {
   ContextoEfecto,
@@ -118,6 +119,8 @@ function cumpleFiltroPokemon(estado: EstadoDuelo, ctx: ContextoEfecto, p: Pokemo
       return p.dano > 0 && p.energias.length > 0;
     case 'evolucionado':
       return p.debajo.length > 0;
+    case 'evolucionadoNoEx':
+      return p.debajo.length > 0 && !cartaDe(estado, p.carta).esEx;
   }
 }
 
@@ -417,7 +420,12 @@ export function motivoNoJugarCarta(estado: EstadoDuelo, indice: IdJugador, uid: 
   if (carta.categoria === 'Energía') {
     if (!entrada?.energiaEspecial) return `${carta.nombre} no se puede jugar.`;
     if (jugador.energiaEspecialJugada) return 'Solo se puede unir una Energía especial por turno.';
-    return enJuego(jugador).length > 0 ? null : 'No tienes Pokémon en juego.';
+    if (enJuego(jugador).length === 0) return 'No tienes Pokémon en juego.';
+    const soloEn = entrada.energiaEspecial.soloEn;
+    const ctx: ContextoEfecto = { jugador: indice, carta: uid, ataque: null, elecciones: {} };
+    return soloEn === undefined || enJuego(jugador).some((p) => cumpleFiltroPokemon(estado, ctx, p, soloEn))
+      ? null
+      : `No tienes ningún Pokémon al que se pueda unir ${carta.nombre}.`;
   }
   const definicion = entrada?.entrenador;
   if (!definicion) return `${carta.nombre} no está implementada.`;
@@ -447,7 +455,9 @@ export function iniciarCarta(estado: EstadoDuelo, indice: IdJugador, uid: string
         paso: {
           tipo: 'elegir',
           clave: 'destino',
-          seleccion: { de: 'pokemon', lado: 'propio', zona: 'todos' },
+          seleccion: entrada.energiaEspecial.soloEn
+            ? { de: 'pokemon', lado: 'propio', zona: 'todos', filtro: entrada.energiaEspecial.soloEn }
+            : { de: 'pokemon', lado: 'propio', zona: 'todos' },
           minimo: 1,
           maximo: 1,
           motivo: `Pokémon al que unir ${carta.nombre}`,
@@ -756,6 +766,27 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       }
       break;
     }
+    case 'danoElegido': {
+      const uid = eleccion(ctx, paso.clave)[0];
+      const rival = estado.jugadores[otro(ctx.jugador)];
+      const objetivo = enJuego(rival).find((p) => p.carta === uid);
+      if (!objetivo) break;
+      const { ataque, atacante } = ataqueEnCurso(estado);
+      if (objetivo !== rival.activo) {
+        hacerDano(estado, objetivo, paso.cantidad, 'banca', { desdeRival: true, atacante });
+        break;
+      }
+      const calculado = calcularDano(
+        cartaDe(estado, atacante.carta),
+        cartaDe(estado, objetivo.carta),
+        paso.cantidad,
+        paso.sinDebilidad ? [] : debilidadesDe(estado, objetivo),
+      );
+      const plusPower = atacante.temporales.filter((t) => t.efecto === 'masDano').reduce((suma, t) => suma + t.cantidad, 0);
+      const hecho = hacerDano(estado, objetivo, calculado.dano + plusPower, 'ataque', { debilidad: calculado.debilidad, desdeRival: true, atacante });
+      if (hecho > 0) ataque.hizoDano = true;
+      break;
+    }
     case 'sinAtacarSiguienteTurno': {
       const { atacante } = ataqueEnCurso(estado);
       atacante.efectos.sinAtacar = { turno: estado.turno + 2 };
@@ -1037,6 +1068,12 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       // Como al evolucionar: sin estados ni efectos de ataques.
       limpiarEstadosYEfectos(pokemon);
       registrar(estado, { tipo: 'desevolucionar', jugador: ctx.jugador, pokemon: pokemon.carta, descartadas });
+      // Double Rainbow Energy: se descarta si el Pokémon deja de estar evolucionado.
+      const sobran = cartasDeEnergia(estado, pokemon).filter((c) => {
+        const soloEn = c.carta === null ? undefined : REGISTRO[definicionDe(estado, c.carta).id]?.energiaEspecial?.soloEn;
+        return soloEn !== undefined && !cumpleFiltroPokemon(estado, ctx, pokemon, soloEn);
+      });
+      if (sobran.length > 0) descartarEnergias(estado, sobran.map((c) => c.id));
       break;
     }
     case 'devolverAMano': {
@@ -1067,8 +1104,9 @@ function ejecutarPaso(estado: EstadoDuelo, paso: Paso): void {
       const pokemon = uid === undefined ? undefined : buscarPokemon(estado, uid)?.pokemon;
       const carta = ctx.carta;
       if (!pokemon || carta === null) break;
-      const aporta = REGISTRO[definicionDe(estado, carta).id]?.energiaEspecial?.aporta ?? [];
-      for (const tipo of aporta) pokemon.energias.push({ tipo, carta });
+      const especial = REGISTRO[definicionDe(estado, carta).id]?.energiaEspecial;
+      const comodin = especial?.comodin;
+      for (const tipo of especial?.aporta ?? []) pokemon.energias.push(comodin ? { tipo, carta, comodin: [...comodin] } : { tipo, carta });
       registrar(estado, { tipo: 'unirEnergiaEspecial', jugador: ctx.jugador, destino: pokemon.carta, carta });
       ctx.carta = null;
       break;

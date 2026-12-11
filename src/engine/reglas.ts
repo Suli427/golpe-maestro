@@ -24,33 +24,65 @@ export const ULTIMO_TURNO_SIN_EVOLUCION = 2;
  * Comprueba si las Energías unidas pagan el coste. Primero se cubren los tipos
  * concretos y después las Incoloras con cualquier Energía sobrante.
  */
-export function puedePagar(energias: readonly TipoEnergia[], coste: readonly TipoEnergia[]): boolean {
-  const restantes = [...energias];
-  let incoloras = 0;
-  for (const tipo of coste) {
-    if (tipo === 'Incoloro') {
-      incoloras++;
-      continue;
+export function puedePagar(energias: readonly UnidadEnergia[], coste: readonly TipoEnergia[]): boolean {
+  const concretos = coste.filter((t) => t !== 'Incoloro');
+  const incoloras = coste.length - concretos.length;
+  if (energias.length < coste.length) return false;
+  // Las unidades de un solo tipo se asignan primero; los comodines, por búsqueda (pocas unidades).
+  const usadas: boolean[] = Array.from({ length: energias.length }, () => false);
+  const asignar = (i: number): boolean => {
+    if (i === concretos.length) return energias.length - concretos.length >= incoloras;
+    const tipo = concretos[i]!;
+    const fija = energias.findIndex((e, j) => !usadas[j] && e === tipo);
+    const candidatas = fija !== -1 ? [fija] : energias.flatMap((e, j) => (!usadas[j] && typeof e !== 'string' && e.includes(tipo) ? [j] : []));
+    for (const j of candidatas) {
+      usadas[j] = true;
+      if (asignar(i + 1)) return true;
+      usadas[j] = false;
     }
-    const i = restantes.indexOf(tipo);
-    if (i === -1) return false;
-    restantes.splice(i, 1);
-  }
-  return restantes.length >= incoloras;
+    return false;
+  };
+  return asignar(0);
 }
+
+/**
+ * Energías que faltan para pagar un coste: por tipo concreto y de cualquier tipo. Las unidades de
+ * un tipo pagan primero su tipo y los comodines cubren lo que quede; el resto paga las Incoloras.
+ */
+export function energiasQueFaltan(
+  unidas: readonly UnidadEnergia[],
+  coste: readonly TipoEnergia[],
+): { porTipo: Map<TipoEnergia, number>; cualquiera: number } {
+  const restantes = [...unidas];
+  const porTipo = new Map<TipoEnergia, number>();
+  const concretos = coste.filter((t) => t !== 'Incoloro');
+  const pendientes: TipoEnergia[] = [];
+  for (const tipo of concretos) {
+    const i = restantes.indexOf(tipo);
+    if (i === -1) pendientes.push(tipo);
+    else restantes.splice(i, 1);
+  }
+  for (const tipo of pendientes) {
+    const i = restantes.findIndex((u) => typeof u !== 'string' && u.includes(tipo));
+    if (i === -1) porTipo.set(tipo, (porTipo.get(tipo) ?? 0) + 1);
+    else restantes.splice(i, 1);
+  }
+  return { porTipo, cualquiera: Math.max(0, coste.length - concretos.length - restantes.length) };
+}
+
+/** Una unidad de Energía unida: su tipo o, si es comodín, los tipos que puede ser. */
+export type UnidadEnergia = TipoEnergia | readonly TipoEnergia[];
 
 /**
  * Energías de `tipo` unidas que no hacen falta para pagar el coste, pagando las
  * Incoloras primero con Energías de otros tipos.
  */
-export function energiaExtra(energias: readonly TipoEnergia[], coste: readonly TipoEnergia[], tipo: TipoEnergia): number {
-  const delTipo = energias.filter((t) => t === tipo).length;
-  const otras = energias.length - delTipo;
-  const costeDelTipo = coste.filter((c) => c === tipo).length;
-  const costeOtros = coste.filter((c) => c !== tipo && c !== 'Incoloro').length;
-  const incoloras = coste.filter((c) => c === 'Incoloro').length;
-  const incolorasConElTipo = Math.max(0, incoloras - Math.max(0, otras - costeOtros));
-  return Math.max(0, delTipo - costeDelTipo - incolorasConElTipo);
+export function energiaExtra(energias: readonly UnidadEnergia[], coste: readonly TipoEnergia[], tipo: TipoEnergia): number {
+  // La mayor cantidad de Energías de ese tipo que sobran después de pagar el coste.
+  for (let extra = energias.length - coste.length; extra > 0; extra--) {
+    if (puedePagar(energias, [...coste, ...Array.from({ length: extra }, (): TipoEnergia => tipo)])) return extra;
+  }
+  return 0;
 }
 
 /**

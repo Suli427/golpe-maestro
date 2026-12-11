@@ -147,12 +147,27 @@ export function PuntoEnergia({ tipo, tamano = 12 }: { tipo: TipoEnergia; tamano?
   );
 }
 
+/** Energía comodín: un punto con los colores de sus tipos («Energía Agua u Oscuro», «de cualquier tipo»). */
+function PuntoComodin({ tipos, tamano = 12 }: { tipos: readonly TipoEnergia[]; tamano?: number }) {
+  const cualquiera = tipos.length > 3;
+  const colores = cualquiera ? ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'] : tipos.map((t) => COLOR_TIPO[t]);
+  const paso = 100 / colores.length;
+  const fondo = `conic-gradient(${colores.map((c, i) => `${c} ${i * paso}% ${(i + 1) * paso}%`).join(', ')})`;
+  const nombre = cualquiera ? 'de cualquier tipo' : tipos.join(' u ');
+  return (
+    <span
+      className="punto-energia punto-comodin"
+      style={{ width: tamano, height: tamano, background: fondo }}
+      role="img"
+      aria-label={`Energía comodín: ${nombre}`}
+    />
+  );
+}
+
 export function Energias({ energias }: { energias: readonly EnergiaUnida[] }) {
   return (
     <span className="energias">
-      {energias.map((e, i) => (
-        <PuntoEnergia key={i} tipo={e.tipo} />
-      ))}
+      {energias.map((e, i) => (e.comodin ? <PuntoComodin key={i} tipos={e.comodin} /> : <PuntoEnergia key={i} tipo={e.tipo} />))}
     </span>
   );
 }

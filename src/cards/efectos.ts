@@ -21,6 +21,8 @@ export type FiltroPokemon =
   | 'conEnergia'
   | 'conDanoYEnergia'
   | 'evolucionado'
+  /** Evolucionado y que no es un Pokémon-ex (Double Rainbow Energy). */
+  | 'evolucionadoNoEx'
   /** Con daño y con otro Pokémon propio que pueda recibir un contador sin quedar fuera de combate (Damage Swap). */
   | 'puedeCederDano'
   /** Puede recibir un contador de daño sin quedar fuera de combate (Damage Swap). */
@@ -201,6 +203,11 @@ export type Paso =
   | { tipo: 'ponerContadoresATodos'; lado: Lado; filtro?: FiltroPokemon; cantidad: number }
   /** Une 1 Energía del tipo elegido con esa clave, que no sale de la Zona (Overheat). */
   | { tipo: 'unirEnergiaElegida'; clave: string; destino: RefPokemon }
+  /**
+   * Daño al Pokémon rival elegido con esa clave (Linear Attack, Random Spark, Dig Under). Si es el
+   * Activo, como el daño del ataque: con Debilidad (salvo `sinDebilidad`) y PlusPower; en la Banca, sin Debilidad.
+   */
+  | { tipo: 'danoElegido'; clave: string; cantidad: number; sinDebilidad?: boolean }
   /** Descarta el Estadio elegido con esa clave a la pila de descartes de su dueño (Knock Over). */
   | { tipo: 'descartarEstadio'; clave: string }
 
@@ -358,8 +365,16 @@ export interface DefinicionEstadio {
 
 /** Energía especial: se une desde la mano (máximo 1 por turno, sin gastar la Zona). */
 export interface DefinicionEnergiaEspecial {
-  /** Energía que aporta mientras está unida. */
+  /** Energía que aporta mientras está unida (una entrada por unidad; con `comodin`, el tipo que se dibuja). */
   aporta: TipoEnergia[];
+  /** Cada unidad cuenta, al pagar un coste, como cualquiera de estos tipos (Aqua Energy: Agua u Oscuro). */
+  comodin?: TipoEnergia[];
+  /** Solo se puede unir a un Pokémon que cumpla el filtro (y se descarta si deja de cumplirlo). */
+  soloEn?: FiltroPokemon;
+  /** Se descarta al final del turno de quien la unió (Aqua Energy, Magma Energy). */
+  descartarFinTurno?: boolean;
+  /** El daño que hacen los ataques del Pokémon a los Pokémon rivales baja esta cantidad, después de la Debilidad (Double Rainbow Energy). */
+  menosDanoHecho?: number;
 }
 
 /** Entrada del registro de una carta, indexada por id de catálogo. */

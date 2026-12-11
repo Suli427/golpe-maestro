@@ -3,6 +3,7 @@
 import type { Carta, CartaPokemon, TipoEnergia } from '../cards/catalogo';
 import { AccionInvalida } from './errores';
 import type { EfectosTemporales, EstadoDuelo, IdJugador, Jugador, PokemonEnJuego } from './tipos';
+import type { UnidadEnergia } from './reglas';
 
 export function otro(jugador: IdJugador): IdJugador {
   return jugador === 0 ? 1 : 0;
@@ -94,10 +95,10 @@ export function inmovilizado(pokemon: PokemonEnJuego): boolean {
 }
 
 /** Tipos de las Energías unidas (para pagar costes), con Energy Burn si está activo este turno. */
-export function tiposUnidos(estado: EstadoDuelo, pokemon: PokemonEnJuego): TipoEnergia[] {
+export function tiposUnidos(estado: EstadoDuelo, pokemon: PokemonEnJuego): UnidadEnergia[] {
   const como = pokemon.efectos.energiaComo;
   if (como && como.turno === estado.turno) return pokemon.energias.map(() => como.tipo);
-  return pokemon.energias.map((e) => e.tipo);
+  return pokemon.energias.map((e) => e.comodin ?? e.tipo);
 }
 
 /** Tipos de Debilidad efectivos del Pokémon (Conversion 1 la cambia si tiene). */

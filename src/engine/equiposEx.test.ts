@@ -252,7 +252,7 @@ describe('Cartas de los equipos jugables', () => {
     const equipos = (datosEx as Catalogo).cartas.filter((c) => /^Team (Aqua|Magma)/.test(c.nombre) && c.serie === 'ex4');
     const pendientes = equipos.filter((c) => !cartaJugable(c)).map((c) => c.id);
     expect(pendientes.sort()).toEqual(
-      ['ex4-2', 'ex4-6', 'ex4-7', 'ex4-9', 'ex4-10', 'ex4-16', 'ex4-18', 'ex4-21', 'ex4-25', 'ex4-27', 'ex4-28', 'ex4-51', 'ex4-53', 'ex4-57', 'ex4-59', 'ex4-76', 'ex4-79', 'ex4-81', 'ex4-84'].sort(),
+      ['ex4-2', 'ex4-6', 'ex4-7', 'ex4-10', 'ex4-16', 'ex4-18', 'ex4-25', 'ex4-28', 'ex4-51', 'ex4-53', 'ex4-57', 'ex4-76', 'ex4-79', 'ex4-81', 'ex4-84'].sort(),
     );
   });
 });
@@ -275,5 +275,115 @@ describe('Partidas con los mazos de los equipos', () => {
       const { estado: final } = jugarPartida(inicial, [crearIA(), otro]);
       expect(final.fase, `partida ${n}`).toBe('terminado');
     }
+  });
+});
+
+const GROUDON = 'ex4-9'; // Team Magma's Groudon: Power Saver; Linear Attack [Lucha, Incoloro]; Pulverize [Lucha ×2, Incoloro] 50+
+const MIGHTYENA_OVERRUN = 'ex4-21'; // Team Magma's Mightyena: Overrun [Lucha] 10
+const ARON_DIG = 'ex4-59'; // Team Magma's Aron: Dig Under [Lucha]
+const AQUA_ENERGY = 'ex4-86';
+const MAGMA_ENERGY = 'ex4-87';
+const DOUBLE_RAINBOW = 'ex4-88';
+
+describe('Daño al Pokémon elegido (fase B3a)', () => {
+  const groudon = () =>
+    estado(
+      { activo: { id: GROUDON, energias: ['Lucha', 'Lucha'] }, banca: [ARON, ARON] },
+      { activo: ID.rattata, banca: [ID.machop] }, // Rattata: Debilidad Lucha
+    );
+
+  it('Linear Attack: 20 al Pokémon de la Banca elegido, sin Debilidad', () => {
+    const e = aplicarAccion(groudon(), atacar(0));
+    expect(e.decision?.validas.flat().sort()).toEqual(['j1-01', 'j1-02']);
+    const tras = aplicarAccion(e, decidir(['j1-02']));
+    expect(tras.jugadores[1].banca[0]?.dano).toBe(20);
+    expect(tras.jugadores[1].activo?.dano).toBe(0);
+  });
+
+  it('Linear Attack al Activo: con Debilidad (20 + 20)', () => {
+    const tras = aplicarAccion(aplicarAccion(groudon(), atacar(0)), decidir(['j1-01']));
+    // Rattata (30 PS) queda fuera de combate con 40.
+    expect(tras.jugadores[1].descarte).toContain('j1-01');
+    expect(tras.jugadores[0].puntos).toBe(1);
+  });
+
+  it('Dig Under: sin Debilidad tampoco en el Activo', () => {
+    const e = estado({ activo: { id: ARON_DIG, energias: ['Lucha'] } }, { activo: ID.rattata });
+    // Sin Banca rival solo se puede elegir al Activo: se aplica sin preguntar.
+    const tras = aplicarAccion(e, atacar(0));
+    expect(tras.jugadores[1].activo?.dano).toBe(10);
+  });
+
+  it('Overrun: 10 al defensor y 10 al Pokémon de la Banca elegido; sin Banca, solo al defensor', () => {
+    const conBanca = aplicarAccion(estado({ activo: { id: MIGHTYENA_OVERRUN, energias: ['Lucha'] } }, { activo: NEUTRO, banca: [ID.machop] }), atacar(0));
+    expect(conBanca.jugadores[1].activo?.dano).toBe(10);
+    expect(conBanca.jugadores[1].banca[0]?.dano).toBe(10);
+    const sinBanca = aplicarAccion(estado({ activo: { id: MIGHTYENA_OVERRUN, energias: ['Lucha'] } }, { activo: NEUTRO }), atacar(0));
+    expect(sinBanca.decision).toBeNull();
+    expect(sinBanca.jugadores[1].activo?.dano).toBe(10);
+  });
+});
+
+describe('Energías comodín (fase B3a)', () => {
+  const jugar = (uid: string): Accion => ({ tipo: 'jugarCarta', jugador: 0, carta: uid });
+
+  it('Aqua Energy: 2 unidades de Agua u Oscuro, solo en Pokémon del Team Aqua, y se descarta al final del turno', () => {
+    let e = estado(
+      { activo: { id: KYOGRE, energias: ['Agua'] }, banca: [SPHEAL, ID.machop], mano: [AQUA_ENERGY], mazo: [ID.rattata, ID.rattata] },
+      { activo: NEUTRO, banca: [POOCHYENA_AQUA], mazo: [ID.rattata, ID.rattata] },
+    );
+    expect(accionesLegales(e)).not.toContainEqual(atacar(1));
+    e = aplicarAccion(e, jugar('j0-04'));
+    // Machop no es del Team Aqua: no se le puede unir.
+    expect(e.decision?.validas.flat().sort()).toEqual(['j0-01', 'j0-02']);
+    e = aplicarAccion(e, decidir(['j0-01']));
+    expect(accionesLegales(e)).toContainEqual(atacar(1));
+    expect(motivoAtaque(vistaJugador(e, 0), 1)).toBeNull();
+    e = aplicarAccion(e, { tipo: 'pasar', jugador: 0 });
+    expect(e.jugadores[0].activo?.energias).toEqual([{ tipo: 'Agua', carta: null }]);
+    expect(e.jugadores[0].descarte).toContain('j0-04');
+  });
+
+  it('Aqua Energy paga el Oscuro de Dark Poison y no se puede jugar sin Pokémon del Team Aqua', () => {
+    const corphish = estado({ activo: { id: CORPHISH, especiales: [AQUA_ENERGY] } }, { activo: NEUTRO });
+    expect(accionesLegales(corphish)).toContainEqual(atacar(1));
+    const sinEquipo = estado({ activo: ID.machop, mano: [AQUA_ENERGY] }, { activo: NEUTRO });
+    expect(accionesLegales(sinEquipo)).not.toContainEqual(jugar('j0-02'));
+  });
+
+  it('Magma Energy: paga Lucha u Oscuro, y el motivo del ataque la cuenta', () => {
+    const e = estado({ activo: { id: LAIRON, energias: ['Fuego'], especiales: [MAGMA_ENERGY] } }, { activo: NEUTRO });
+    expect(accionesLegales(e)).toContainEqual(atacar(1)); // Land Sonic [Lucha, Lucha, Incoloro]
+    const corta = estado({ activo: { id: LAIRON, especiales: [MAGMA_ENERGY] } }, { activo: NEUTRO });
+    expect(motivoAtaque(vistaJugador(corta, 0), 1)).toBe('Falta 1 Energía de cualquier tipo.');
+  });
+
+  it('Double Rainbow Energy: solo en evolucionados que no son ex, 2 de cualquier tipo y −10 al daño que hace', () => {
+    let e = estado(
+      { activo: { id: LAIRON, debajo: [ARON] }, banca: [ARON, KYOGRE], mano: [DOUBLE_RAINBOW] },
+      { activo: NEUTRO },
+    );
+    e = aplicarAccion(e, jugar('j0-05'));
+    // Solo Lairon está evolucionado: se une sin preguntar.
+    expect(e.decision).toBeNull();
+    expect(e.jugadores[0].activo?.energias).toHaveLength(2);
+    // Gnaw [Incoloro] 20 − 10.
+    e = aplicarAccion(e, atacar(0));
+    expect(e.jugadores[1].activo?.dano).toBe(10);
+  });
+
+  it('Double Rainbow Energy se descarta si el Pokémon deja de estar evolucionado (Devolution Spray)', () => {
+    let e = estado({ activo: { id: LAIRON, debajo: [ARON], especiales: [DOUBLE_RAINBOW] }, mano: ['base1-72'] }, { activo: NEUTRO });
+    e = aplicarAccion(e, jugar('j0-04'));
+    while (e.decision) e = aplicarAccion(e, decidir(e.decision.validas[0]!));
+    expect(e.jugadores[0].activo?.energias).toEqual([]);
+    expect(e.jugadores[0].descarte).toContain('j0-03');
+  });
+
+  it('la IA une Aqua Energy al Activo solo si así puede atacar este turno', () => {
+    const conAtaque = estado({ activo: { id: KYOGRE, energias: ['Agua'] }, banca: [SPHEAL, POOCHYENA_AQUA], mano: [AQUA_ENERGY] }, { activo: NEUTRO });
+    expect(elegirAccion(vistaJugador(conAtaque, 0), accionesLegales(conAtaque), EQUILIBRADA).accion).toEqual(jugar('j0-04'));
+    const sinAtaque = estado({ activo: { id: KYOGRE, energias: ['Agua'] }, banca: [SPHEAL], mano: [AQUA_ENERGY] }, { activo: NEUTRO });
+    expect(elegirAccion(vistaJugador(sinAtaque, 0), accionesLegales(sinAtaque), EQUILIBRADA).accion).not.toEqual(jugar('j0-03'));
   });
 });

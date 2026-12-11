@@ -4,7 +4,7 @@
 
 import type { CartaPokemon, TipoEnergia } from '../../cards/catalogo';
 import { definicionAtaque, requisitoDeEquipo } from '../../cards/registro';
-import { puedePagar, type Accion, type PokemonEnJuego, type VistaJugador } from '../../engine';
+import { energiasQueFaltan as faltanEnergias, puedePagar, type UnidadEnergia, type Accion, type PokemonEnJuego, type VistaJugador } from '../../engine';
 import { cartaDeCatalogo, textoDe } from '../catalogo';
 
 /** Lo que el humano tiene seleccionado (igual que `Seleccion` del almacén). */
@@ -75,20 +75,8 @@ function fraseDelTurno(
 }
 
 /** Energías que faltan para pagar un coste: por tipo concreto y de cualquier tipo (Incoloras). */
-export function energiasQueFaltan(unidas: readonly TipoEnergia[], coste: readonly TipoEnergia[]): { porTipo: Map<TipoEnergia, number>; cualquiera: number } {
-  const restantes = [...unidas];
-  const porTipo = new Map<TipoEnergia, number>();
-  let incoloras = 0;
-  for (const tipo of coste) {
-    if (tipo === 'Incoloro') {
-      incoloras++;
-      continue;
-    }
-    const i = restantes.indexOf(tipo);
-    if (i === -1) porTipo.set(tipo, (porTipo.get(tipo) ?? 0) + 1);
-    else restantes.splice(i, 1);
-  }
-  return { porTipo, cualquiera: Math.max(0, incoloras - restantes.length) };
+export function energiasQueFaltan(unidas: readonly UnidadEnergia[], coste: readonly TipoEnergia[]): { porTipo: Map<TipoEnergia, number>; cualquiera: number } {
+  return faltanEnergias(unidas, coste);
 }
 
 /** «Falta 1 Energía Lucha.», «Faltan 3 Energías: 2 Lucha y 1 de cualquier tipo.» */
@@ -105,10 +93,10 @@ export function fraseEnergiasQueFaltan(faltan: ReturnType<typeof energiasQueFalt
 }
 
 /** Tipos de las Energías unidas para pagar costes (con Energy Burn si está activo este turno). */
-function tiposParaPagar(pokemon: PokemonEnJuego, turno: number): TipoEnergia[] {
+function tiposParaPagar(pokemon: PokemonEnJuego, turno: number): UnidadEnergia[] {
   const como = pokemon.efectos.energiaComo;
   if (como && como.turno === turno) return pokemon.energias.map(() => como.tipo);
-  return pokemon.energias.map((e) => e.tipo);
+  return pokemon.energias.map((e) => e.comodin ?? e.tipo);
 }
 
 /** Cartas de Energía unidas (una unidad de la Zona o una Energía especial entera) y sus tipos. */
